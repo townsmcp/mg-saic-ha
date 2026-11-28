@@ -356,6 +356,8 @@ class TestEP21Climate(unittest.TestCase):
             "climate_control_scheme",
             "climate_status_fan_only",
             "battery_capacity_kwh",
+            # #533: no charging current setting on the Marvel R.
+            "supports_charging_current_limit",
         }
         for field, default_value in default.items():
             if field in changed_fields:

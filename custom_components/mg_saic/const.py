@@ -1079,7 +1079,14 @@ VEHICLE_PROFILES = {
         "fuel_tank_litres": None,  # BEV — no fuel (mirrors DEFAULT)
         "temp_idx_inverted": False,
         "supports_target_soc": True,
-        "supports_charging_current_limit": True,
+        # Not supported (#533, Luckyboy1975, Nov 2026): the iSmart app has no
+        # charge current setting, bmsAltngChrgCrntDspCmd reads 0 ("ignore")
+        # on every poll, and a set limit (8A) is accepted by the cloud but
+        # never applied, with the car still reporting 0 and charging at 16 A,
+        # with or without scheduled charging. Target SOC, through the same
+        # request, works. Hides the select and the status sensor, as for the
+        # HS PHEV.
+        "supports_charging_current_limit": False,
         "reliable_fuel_range_elec": True,
         "charging_capacity_correction": None,
         "model_year_override": None,

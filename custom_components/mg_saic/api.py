@@ -44,6 +44,35 @@ class CommandsLimitReachedException(Exception):
 saic_message = saic_message_of
 
 
+def _current_limit_label(code):
+    """The select's label for a reported limit code, e.g. 0 -> "0A (Ignore)"."""
+    for option in ChargeCurrentLimitOption:
+        if option.value == code:
+            return option.limit
+    return str(code)
+
+
+class ChargeCurrentLimitNotAppliedError(Exception):
+    """The car accepted a charging current limit but reports a different one.
+
+    Cars that support the limit carry it straight back in the reply's
+    bmsAltngChrgCrntDspCmd (an MG4 setting Max came back with 4, #137; an
+    MGS6 setting 16A then Max came back with 3 then 4, Nov 2026). A
+    Marvel R, which has no such setting, came back with 0 every time while
+    still charging at 16 A, and the integration said "set successfully"
+    (#533).
+    """
+
+    def __init__(self, requested, reported):
+        self.requested = requested
+        self.reported = reported
+        super().__init__(
+            f"The car accepted the request but didn't apply it: it reports its "
+            f"charging current limit as {reported}, not {requested}. This car "
+            f"may not support the setting."
+        )
+
+
 class VehicleNotLockedException(Exception):
     """Raised when the SAIC API rejects a command because the car isn't locked.
 
@@ -578,6 +607,13 @@ class SAICMGAPIClient:
                 external_charge_current_limit,
             )
 
+            reported = getattr(response, "bmsAltngChrgCrntDspCmd", None)
+            if isinstance(reported, int) and not isinstance(reported, bool) and (
+                reported != current_limit_code.value
+            ):
+                raise ChargeCurrentLimitNotAppliedError(
+                    current_limit_code.limit, _current_limit_label(reported)
+                )
             LOGGER.info("Charging current limit set successfully: %s", response)
             return response
 
@@ -587,6 +623,11 @@ class SAICMGAPIClient:
         except CommandsLimitReachedException:
             raise
         except VehicleNotLockedException:
+            raise
+        except ChargeCurrentLimitNotAppliedError as e:
+            LOGGER.warning(
+                "Charging current limit for VIN %s not applied: %s", vin, e
+            )
             raise
         except Exception as e:
             LOGGER.error("Error setting charging current limit for VIN %s: %s", vin, e)
