@@ -527,12 +527,15 @@ class SAICMGChargingSwitch(CoordinatorEntity, SwitchEntity):
         Unknown (None) when the latest poll got no charging data, rather than
         the last answer: whether it is charging is a live state. The switch
         stays usable (#419). Off when the car's status says it isn't
-        charging (#269).
+        charging (#269), on when it says it is (#520).
         """
         charging_data = self.coordinator.data.get("charging")
         if charging_data is None:
             if getattr(self.coordinator, "charging_stopped_per_status", False) is True:
                 return False
+            if getattr(self.coordinator, "charging_per_status", False) is True:
+                # The car's status says it's charging (#520).
+                return True
             return None
         if charging_data:
             chrgMgmtData = getattr(charging_data, "chrgMgmtData", None)

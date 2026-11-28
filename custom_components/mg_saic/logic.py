@@ -193,6 +193,22 @@ def status_says_not_charging(status, *, flag_trusted):
     return bool(flag_trusted) and status_charging_flag(status) == 0
 
 
+def status_says_charging(status, *, flag_trusted):
+    """True when the car's status says it's charging (#520).
+
+    The other half of status_says_not_charging, for when the charging request
+    fails mid-charge. @paulfcarney-ship-it's HS PHEV, 27 Nov 2026: from 08:02
+    every charging request got return code 4 until the charge finished at
+    10:46, while the status answered every poll with the flag at 1 and the
+    SOC climbing from 75% to 100%. Charging Status kept its 07:46 reading and
+    the interval dropped to the idle one.
+
+    Only believed once the flag has been seen at 1 while the charging data
+    said charging on this car (``flag_trusted``), as for the 0.
+    """
+    return bool(flag_trusted) and status_charging_flag(status) == 1
+
+
 def basic_status_says_not_charging(basic_status, *, flag_trusted):
     """status_says_not_charging, from the basicVehicleStatus part alone."""
     return bool(flag_trusted) and status_charging_flag(

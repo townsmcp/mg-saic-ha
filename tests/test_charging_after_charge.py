@@ -166,10 +166,23 @@ class SensorTests(unittest.TestCase):
              "status": "Not Charging"},
         )
 
-    def test_a_mid_charge_drop_out_still_holds_the_figures(self):
+    def test_a_mid_charge_drop_out_shows_charging_with_unknown_figures(self):
+        # #520: the status says charging, so Charging Status says so and the
+        # live figures are unknown rather than held (see
+        # test_charging_per_status).
+        self.c.data = {"status": _status(1, soc=6), "charging": _charging_0037()}
+        self._read()
+        self.c.data = {"status": _status(1, soc=40), "charging": None}
+        self.assertEqual(
+            self._read(),
+            {"power": None, "current": None, "voltage": None, "remaining": None,
+             "status": "Charging"},
+        )
+
+    def test_a_drop_out_with_no_status_flag_still_holds_the_figures(self):
         self.c.data = {"status": _status(1, soc=6), "charging": _charging_0037()}
         before = self._read()
-        self.c.data = {"status": _status(1, soc=40), "charging": None}
+        self.c.data = {"status": _status(None, soc=40), "charging": None}
         self.assertEqual(self._read(), before)
 
     def test_without_the_flag_confirmed_nothing_changes(self):
