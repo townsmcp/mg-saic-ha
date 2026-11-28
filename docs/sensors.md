@@ -714,7 +714,7 @@ This section lists every possible state for every status and control entity, so 
 | Entity | Possible states |
 |---|---|
 | Power Mode | `Off`, `Accessory`, `On`, `Start` |
-| Charging Status | `Unplugged`, `Charging (AC)`, `Charging Finished`, `Charging`, `Fault Charging`, `Connecting`, `Unrecognized Connection`, `Plugged In`, `Charging Stopped`, `Scheduled Charging`, `Charging (DC)`, `V2L Adapter Connected` *(was `Super Offboard Charging` before 1.5.0-beta12)*, `V2X Discharging`, `V2X Discharge Stopped` *(from 1.5.0-beta12)*, `Not Charging` *(the charging data is missing and the car's status says it isn't charging; from 1.4.0-beta9)* |
+| Charging Status | `Unplugged`, `Charging (AC)`, `Charging Finished`, `Charging`, `Fault Charging`, `Connecting`, `Unrecognized Connection`, `Plugged In`, `Charging Stopped`, `Scheduled Charging`, `Charging (DC)`, `V2L Adapter Connected` *(was `Super Offboard Charging` before 1.5.0-beta12)*, `V2X Discharging`, `V2X Discharge Stopped` *(from 1.5.0-beta12)*, `Not Charging` *(the charging data is missing and the car's status says it isn't charging; from 1.4.0-beta9)*. `Charging` also shows when the charging data is missing and the car's status says it's charging *(from 2.0.0-beta16)*; see [power management](power-management.md) |
 | Battery Heating Status | `Off`, `On` *(from 1.6.0-beta01 read from the field that really says whether it's heating; before, it could never show `On`, and `Error` actually meant "battery too low")* |
 | Front Left/Right Heated Seat Level | `Off`, `Low`, `Medium`, `High` |
 | Rear Left/Right Heated Seat Status | `On`, `Off` *(the rear seats have no levels — on/off only, in the app and in the car)* |

@@ -127,6 +127,14 @@ def _stopped_per_status(coordinator):
     return getattr(coordinator, "charging_stopped_per_status", False) is True
 
 
+def _charging_per_status(coordinator):
+    """No charging data, but the car's status says it's charging (#520).
+
+    Checked with ``is True`` so a stand-in coordinator never counts.
+    """
+    return getattr(coordinator, "charging_per_status", False) is True
+
+
 def _india_state_attributes(sensor):
     """Project the retained value's origin without exposing recursive history."""
     origin = getattr(sensor, "_india_origin", None)
@@ -165,6 +173,9 @@ def _india_charging_origin(sensor):
 # status says it isn't charging: whether it finished, stopped or was
 # unplugged isn't known.
 NOT_CHARGING_STATUS = "Not Charging"
+# Shown by Charging Status when the charging data is missing and the car's
+# status says it's charging (#520): AC or DC isn't known.
+CHARGING_PER_STATUS = "Charging"
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
@@ -2439,6 +2450,11 @@ class SAICMGChargingCurrentSensor(CoordinatorEntity, SensorEntity):
                     return calculated_value
                 else:
                     return None
+            elif _charging_per_status(self.coordinator):
+                # Charging, but no live reading: unknown rather than one
+                # from hours ago (#520).
+                self._kind = None
+                return None
             elif _stopped_per_status(self.coordinator):
                 self._last_valid_current = 0
                 if is_india_backend(getattr(self.coordinator, "client", None)):
@@ -2630,6 +2646,11 @@ class SAICMGChargingPowerSensor(CoordinatorEntity, SensorEntity):
                     return power
                 else:
                     return None
+            elif _charging_per_status(self.coordinator):
+                # Charging, but no live reading: unknown rather than one
+                # from hours ago (#520).
+                self._kind = None
+                return None
             elif _stopped_per_status(self.coordinator):
                 self._last_valid_power = 0
                 if is_india_backend(getattr(self.coordinator, "client", None)):
@@ -2727,6 +2748,11 @@ class SAICMGChargingSensor(CoordinatorEntity, SensorEntity):
     # and energy are left showing: they describe that charge, not now.
     _STOPPED_PER_STATUS_ZERO_FIELDS = frozenset(
         {"bmsPackVol", "bmsPackCrnt", "bmsChrgOtptCrntReq", "chrgngRmnngTime"}
+    )
+    # Live figures for the charge in progress: unknown while the car's status
+    # says it's charging but there's no charging data (#520).
+    _CHARGING_PER_STATUS_UNKNOWN_FIELDS = frozenset(
+        {"bmsPackVol", "bmsPackCrnt", "chrgngRmnngTime"}
     )
 
     # Fields whose companion "V" field says whether the value is live. A
@@ -3209,6 +3235,15 @@ class SAICMGChargingSensor(CoordinatorEntity, SensorEntity):
                         return result
                     # raw_value is None — fall through to retention below
 
+            elif _charging_per_status(self.coordinator) and (
+                self._field in self._CHARGING_PER_STATUS_UNKNOWN_FIELDS
+                or self._field == "bmsChrgSts"
+            ):
+                # Charging per the car's status, with no charging data (#520):
+                # Charging Status says so, and the live figures are unknown
+                # rather than held from hours ago. The held value stays for
+                # when the charging data answers again.
+                return CHARGING_PER_STATUS if self._field == "bmsChrgSts" else None
             elif _stopped_per_status(self.coordinator) and (
                 self._field in self._STOPPED_PER_STATUS_ZERO_FIELDS
                 or self._field == "bmsChrgSts"
@@ -5524,6 +5559,16 @@ class SAICMGChargingCompletionTimeSensor(_SAICMGSimpleSensor, RestoreEntity):
                 return None
             self._source = "estimated"
         return _to_minute(self._reading_time() + remaining)
+
+    @property
+    def native_value(self):
+        if _charging_per_status(self.coordinator):
+            # Charging per the car's status, but no time remaining without
+            # the charging data (#520).
+            self._charging = True
+            self._source = "unknown"
+            return None
+        return super().native_value
 
     def _charge_end_time(self):
         """When the charge ended, from the car, or None to keep the last value."""

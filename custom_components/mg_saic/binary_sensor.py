@@ -765,6 +765,14 @@ class SAICMGChargingBinarySensor(CoordinatorEntity, BinarySensorEntity):
                     state = bool(value)
                     self._last_valid_state = state
                     return state
+        # No charging data, but the car's status says it's charging (#520):
+        # the gun is in.
+        if (
+            self._field == "chargingGunState"
+            and getattr(self.coordinator, "charging_per_status", False) is True
+        ):
+            self._last_valid_state = True
+            return True
         # No fresh reading — retain the last known state rather than dropping to
         # 'unavailable' while the car is temporarily unreachable. See #238.
         return self._last_valid_state

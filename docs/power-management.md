@@ -107,7 +107,7 @@ To act only on a fresh reading, check `held` is `false`, for example `{{ not sta
 **The charging controls during an outage** *(from 1.4.0-beta5)*: the car can stop answering the charging request for hours while everything else works — and the iSmart app's charging page fails the same way (#419: 21 hours on an MG4). The controls stay usable instead of going unavailable:
 
 - **Target SOC**, **Charging Current Limit**, **Scheduled Charging Mode**, **Start** and **End** show the last values the car gave. The car still accepts the commands, so you can still change them.
-- **Charging** and **Battery Heating** stay usable but read unknown, because whether the car is charging (or heating) right now isn't known.
+- **Charging** and **Battery Heating** stay usable but read unknown, because whether the car is charging (or heating) right now isn't known. *(From 2.0.0-beta16)* the **Charging** switch reads on or off when the car's status says which (see below).
 
 They only go unavailable if the car has never answered the charging request since Home Assistant started.
 
@@ -119,7 +119,18 @@ They only go unavailable if the car has never answered the charging request sinc
 - **Charging Status** reads `Not Charging` (whether the charge finished, stopped or the car was unplugged isn't known).
 - The **Charging** switch reads off.
 
-**Charging Duration** and the since-charge figures keep the last charge's values. If the flag says the car is still charging, everything holds its last values as before.
+**Charging Duration** and the since-charge figures keep the last charge's values.
+
+**When the car's status says it's still charging** *(from 2.0.0-beta16)*: the outage can also start in the middle of a charge. On an HS PHEV (#520), every charging request failed from 08:02 until the charge finished at 10:46, while the status answered every poll with the charging flag on and the battery level climbing from 75% to 100%. Charging Status kept the last reading of `Charging (AC)`, the live figures their values from 07:46, and the polling dropped to the idle interval. Now, once the flag has been seen during a charge on your car, and it says the car is charging:
+
+- **Charging Status** reads `Charging` (AC or DC isn't known without the charging data).
+- **Charging Power**, **Charging Current**, **Charging Voltage**, **Remaining Charging Time** and **Charging Completion Time** read unknown, instead of figures from hours ago.
+- **Charging Gun State** reads on, and the **Charging** switch reads on.
+- The car is polled at your **charging** interval, as if the charging data had said it was charging.
+
+The other charging figures, like **Added Electric Range**, **Estimated Range After Charging** and **Charging Duration**, keep their last values. **Electric Range** may not move either: an HS PHEV sends no electric range in its status while it's charging asleep. **SOC** is the reliable figure during such a charge. When the charging data answers again, everything goes back to the car's own figures.
+
+*(From 2.0.0-beta16)* once the flag has been seen during a charge, it's remembered across restarts, so both cases above work straight after one.
 
 **Last Charge Energy after an outage** *(from 1.4.0-beta11)*: a charge can only be closed once the charging data comes back, which can be the next day, after a drive. The first reading whose status said the charge had stopped is kept, and if the battery has dropped or the car has moved by the time the charge is closed, the charge ends at that reading: its battery level and range, with the start and end times from the car's own charge record. Before, the battery level after the drive was used (#269: 91.8% instead of 100%).
  
