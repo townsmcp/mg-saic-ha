@@ -27,6 +27,7 @@ from .api import CommandsLimitReachedException, VehicleNotLockedException
 from .backends import Feature
 from .errors import is_india_backend, raise_india_command_error
 from .utils import create_device_info
+from .naming import use_translated_name
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
@@ -140,9 +141,7 @@ class SAICMGChargingCurrentSelect(CoordinatorEntity, SelectEntity):
         self._vin_info = vin_info
         self._icon = icon
 
-        self._attr_name = (
-            f"{vin_info.brandName} {vin_info.modelName} Charging Current Limit"
-        )
+        use_translated_name(self, "Charging Current Limit")
         self._attr_unique_id = f"{entry.entry_id}_{vin}_charging_current_limit"
         self._attr_options = [e.limit for e in ChargeCurrentLimitOption]
 
@@ -276,9 +275,7 @@ class SAICMGScheduledChargingModeSelect(CoordinatorEntity, SelectEntity):
         self._client = client
         self._vin = vin
         self._vin_info = vin_info
-        self._attr_name = (
-            f"{vin_info.brandName} {vin_info.modelName} Scheduled Charging Mode"
-        )
+        use_translated_name(self, "Scheduled Charging Mode")
         self._attr_unique_id = f"{entry.entry_id}_{vin}_scheduled_charging_mode"
         self._attr_icon = "mdi:battery-clock"
 
@@ -426,9 +423,7 @@ class SAICMGHeatedSeatLevelSelect(CoordinatorEntity, RestoreEntity, SelectEntity
         self._seat_key = seat_key          # "front_left" / "front_right"
         self._status_field = status_field
         self._icon = icon
-        self._attr_name = (
-            f"{vin_info.brandName} {vin_info.modelName} Heated Seat {seat_name} Level"
-        )
+        use_translated_name(self, f"Heated Seat {seat_name} Level")
         self._attr_unique_id = f"{entry.entry_id}_{vin}_heated_seat_{seat_key}_level"
         self._attr_options = ["Off", "Low", "Medium", "High"]
         self._device_info = create_device_info(coordinator, entry.entry_id)
@@ -529,7 +524,7 @@ class SAICMGClimateModeSelect(CoordinatorEntity, SelectEntity):
         self._client = client
         self._vin = vin
         self._vin_info = vin_info
-        self._attr_name = f"{vin_info.brandName} {vin_info.modelName} Climate Mode"
+        use_translated_name(self, "Climate Mode")
         self._attr_unique_id = f"{entry.entry_id}_{vin}_climate_mode"
         self._attr_icon = "mdi:hvac"
         self._attr_options = options

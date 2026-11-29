@@ -32,6 +32,7 @@ from unittest.mock import MagicMock
 
 from test_charge_stats import CSnap, ts as TRIP
 from test_erac_fallback import SENSOR
+from entity_names import full_name  # noqa: E402 - names from the translations (#535)
 
 UTC = timezone.utc
 CAPACITY = 23.2
@@ -303,7 +304,7 @@ class OtherShapesTests(unittest.TestCase):
 class SensorTests(unittest.TestCase):
     def test_identity(self):
         entity = _sensor(_manager())
-        self.assertEqual(entity.name, "MG HS Charge Session Duration")
+        self.assertEqual(full_name(entity), "MG HS Charge Session Duration")
         self.assertEqual(entity.unique_id, "e_VIN1_charge_session_duration")
         self.assertEqual(entity._attr_device_class, SENSOR.SensorDeviceClass.DURATION)
         self.assertEqual(

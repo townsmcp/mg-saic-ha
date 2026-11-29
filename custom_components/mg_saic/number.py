@@ -16,6 +16,7 @@ from .const import (
     LOGGER,
 )
 from .utils import create_device_info
+from .naming import use_translated_name
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
@@ -65,7 +66,7 @@ class SAICMGTargetSOCNumber(CoordinatorEntity, NumberEntity):
         self._vin = vin
         self._vin_info = vin_info
         self._last_valid_value = None
-        self._attr_name = f"{vin_info.brandName} {vin_info.modelName} Target SOC"
+        use_translated_name(self, "Target SOC")
         self._attr_unique_id = f"{entry.entry_id}_{vin}_target_soc"
         self._attr_native_min_value = 40
         self._attr_native_max_value = 100
@@ -180,9 +181,7 @@ class SAICMGClimateTargetTempNumber(CoordinatorEntity, RestoreEntity, NumberEnti
         self._client = client
         self._vin = vin
         self._vin_info = vin_info
-        self._attr_name = (
-            f"{vin_info.brandName} {vin_info.modelName} Climate Target Temperature"
-        )
+        use_translated_name(self, "Climate Target Temperature")
         self._attr_unique_id = f"{entry.entry_id}_{vin}_climate_target_temp"
         self._attr_native_step = 1
         self._attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS

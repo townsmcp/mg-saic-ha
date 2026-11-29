@@ -20,6 +20,7 @@ import test_setup_and_config_flow  # noqa: F401 - loads the stubbed mg_saic pack
 from test_erac_fallback import SENSOR
 from test_charge_stats import ts as TRIP
 from test_charge_reload import _loaded, _saved
+from entity_names import full_name  # noqa: E402 - names from the translations (#535)
 
 CF = sys.modules["mg_saic.config_flow"]
 CONST = sys.modules["mg_saic.const"]
@@ -167,7 +168,7 @@ class SensorTests(unittest.TestCase):
 
     def test_name_and_id(self):
         s = self._sensor(_manager())
-        self.assertEqual(s.name, "MG IM6 Battery Health (Estimated)")
+        self.assertEqual(full_name(s), "MG IM6 Battery Health (Estimated)")
         self.assertEqual(s.unique_id, "entry1_VIN1_battery_health")
         self.assertEqual(s._attr_native_unit_of_measurement, SENSOR.PERCENTAGE)
 

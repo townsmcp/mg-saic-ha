@@ -498,29 +498,239 @@
     }
   },
   "entity": {
-    "sensor": {
-      "vehicle_reachability": {
-        "state": {
-          "awake": "Wakker",
-          "likely_asleep": "Waarschijnlijk in slaap",
-          "unreachable": "Onbereikbaar"
-        }
+    "binary_sensor": {
+      "bonnet_status": {
+        "name": "Status motorkap"
       },
-      "data_freshness": {
-        "state": {
-          "live": "Live",
-          "cached": "Opgeslagen",
-          "failed": "Mislukt"
+      "boot_status": {
+        "name": "Status achterklep"
+      },
+      "charging_gun_state": {
+        "name": "Status laadstekker"
+      },
+      "data_refresh": {
+        "name": "Gegevens verversen"
+      },
+      "dipped_beam_status": {
+        "name": "Status dimlicht"
+      },
+      "door_front_left": {
+        "name": "Portier linksvoor"
+      },
+      "door_front_right": {
+        "name": "Portier rechtsvoor"
+      },
+      "door_rear_left": {
+        "name": "Portier linksachter"
+      },
+      "door_rear_right": {
+        "name": "Portier rechtsachter"
+      },
+      "engine_status": {
+        "name": "Status motor"
+      },
+      "handbrake": {
+        "name": "Handrem"
+      },
+      "hvac_status": {
+        "name": "Status klimaatregeling"
+      },
+      "lock_status": {
+        "name": "Status vergrendeling"
+      },
+      "main_beam_status": {
+        "name": "Status grootlicht"
+      },
+      "side_light_status": {
+        "name": "Status stadslicht"
+      },
+      "sunroof_status": {
+        "name": "Status schuifdak"
+      },
+      "tyre_pressure_low": {
+        "name": "Lage bandenspanning"
+      },
+      "ventilation": {
+        "name": "Ventilatie"
+      },
+      "wheel_tyre_monitor_status": {
+        "name": "Status bandenspanningscontrole"
+      },
+      "window_front_left": {
+        "name": "Raam linksvoor"
+      },
+      "window_front_right": {
+        "name": "Raam rechtsvoor"
+      },
+      "window_rear_left": {
+        "name": "Raam linksachter"
+      },
+      "window_rear_right": {
+        "name": "Raam rechtsachter"
+      }
+    },
+    "button": {
+      "close_boot": {
+        "name": "Achterklep sluiten"
+      },
+      "close_windows": {
+        "name": "Ramen sluiten"
+      },
+      "open_boot": {
+        "name": "Achterklep openen"
+      },
+      "open_windows": {
+        "name": "Ramen openen"
+      },
+      "trigger_alarm": {
+        "name": "Alarm activeren"
+      },
+      "update_vehicle_data": {
+        "name": "Voertuiggegevens bijwerken"
+      },
+      "ventilate_windows": {
+        "name": "Ramen ventileren"
+      }
+    },
+    "climate": {
+      "climate": {
+        "name": "Klimaatregeling",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "none": "Geen",
+              "low": "LAAG",
+              "high": "HOOG",
+              "front_windscreen": "Voorruit",
+              "rear_windscreen": "Achterruit"
+            }
+          }
         }
+      }
+    },
+    "datetime": {
+      "holiday_mode_until": {
+        "name": "Vakantiemodus tot"
+      }
+    },
+    "device_tracker": {
+      "gps_location": {
+        "name": "GPS-locatie"
+      }
+    },
+    "event": {
+      "command_errors": {
+        "name": "Commandofouten",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "command_error": "Commando mislukt",
+              "command_limit_reached": "Commandolimiet bereikt",
+              "vehicle_not_locked": "Voertuig niet vergrendeld",
+              "command_rejected": "Commando geweigerd"
+            }
+          }
+        }
+      }
+    },
+    "lock": {
+      "lock": {
+        "name": "Vergrendeling"
+      }
+    },
+    "number": {
+      "climate_target_temperature": {
+        "name": "Doeltemperatuur klimaatregeling"
+      },
+      "target_soc": {
+        "name": "Doel-SOC"
+      }
+    },
+    "select": {
+      "charging_current_limit": {
+        "name": "Laadstroomlimiet"
+      },
+      "climate_mode": {
+        "name": "Klimaatmodus"
+      },
+      "heated_seat_front_left_level": {
+        "name": "Niveau stoelverwarming linksvoor"
+      },
+      "heated_seat_front_right_level": {
+        "name": "Niveau stoelverwarming rechtsvoor"
+      },
+      "scheduled_charging_mode": {
+        "name": "Modus gepland laden"
+      }
+    },
+    "sensor": {
+      "added_electric_range": {
+        "name": "Toegevoegd elektrisch bereik"
+      },
+      "ancillary_battery_voltage": {
+        "name": "Spanning hulpaccu"
+      },
+      "battery_capacity_measured_over_time": {
+        "name": "Accucapaciteit (gemeten over tijd)"
+      },
+      "battery_energy": {
+        "name": "Energie in accu"
+      },
+      "battery_health_estimated": {
+        "name": "Accugezondheid (geschat)"
+      },
+      "battery_heating_status": {
+        "name": "Status accuverwarming"
+      },
+      "brand": {
+        "name": "Merk"
+      },
+      "charge_session_duration": {
+        "name": "Duur laadsessie"
+      },
+      "charger_input_current": {
+        "name": "Ingangsstroom lader"
+      },
+      "charger_input_power": {
+        "name": "Ingangsvermogen lader"
+      },
+      "charger_input_voltage": {
+        "name": "Ingangsspanning lader"
+      },
+      "charging_completion_time": {
+        "name": "Laden klaar om"
+      },
+      "charging_current": {
+        "name": "Laadstroom"
+      },
+      "charging_current_limit": {
+        "name": "Laadstroomlimiet"
       },
       "charging_data_freshness": {
+        "name": "Actualiteit laadgegevens",
         "state": {
           "live": "Live",
           "stale": "Verouderd",
           "no_data": "Geen gegevens"
         }
       },
+      "charging_data_last_updated": {
+        "name": "Laadgegevens laatst bijgewerkt"
+      },
+      "charging_duration": {
+        "name": "Laadduur"
+      },
+      "charging_power": {
+        "name": "Laadvermogen"
+      },
+      "charging_status": {
+        "name": "Laadstatus"
+      },
+      "charging_voltage": {
+        "name": "Laadspanning"
+      },
       "climate_mode": {
+        "name": "Klimaatmodus",
         "state": {
           "off": "Uit",
           "cool": "Koelen",
@@ -532,7 +742,124 @@
           "unknown": "Onbekend"
         }
       },
+      "colour": {
+        "name": "Kleur"
+      },
+      "data_freshness": {
+        "name": "Actualiteit gegevens",
+        "state": {
+          "live": "Live",
+          "cached": "Opgeslagen",
+          "failed": "Mislukt"
+        }
+      },
+      "efficiency_since_charge_soc": {
+        "name": "Efficiëntie sinds laden (SOC)"
+      },
+      "efficiency_since_last_charge_driving_and_parked": {
+        "name": "Efficiëntie sinds laatste laadbeurt (rijden en geparkeerd)"
+      },
+      "efficiency_since_last_charge_driving_only": {
+        "name": "Efficiëntie sinds laatste laadbeurt (alleen rijden)"
+      },
+      "electric_range": {
+        "name": "Elektrisch bereik"
+      },
+      "estimated_range_after_charging": {
+        "name": "Geschat bereik na laden"
+      },
+      "exterior_temperature": {
+        "name": "Buitentemperatuur"
+      },
+      "front_left_heated_seat_level": {
+        "name": "Niveau stoelverwarming linksvoor"
+      },
+      "front_right_heated_seat_level": {
+        "name": "Niveau stoelverwarming rechtsvoor"
+      },
+      "fuel_level": {
+        "name": "Brandstofniveau"
+      },
+      "fuel_range": {
+        "name": "Bereik op brandstof"
+      },
+      "instant_power": {
+        "name": "Actueel vermogen"
+      },
+      "interior_temperature": {
+        "name": "Binnentemperatuur"
+      },
+      "journey_distance": {
+        "name": "Ritafstand"
+      },
+      "last_charge_duration": {
+        "name": "Duur laatste laadbeurt"
+      },
+      "last_charge_energy": {
+        "name": "Energie laatste laadbeurt"
+      },
+      "last_charge_range_added": {
+        "name": "Bereik toegevoegd bij laatste laadbeurt"
+      },
+      "last_charging_stopped_push": {
+        "name": "Laatste pushmelding laden gestopt"
+      },
+      "last_key_seen": {
+        "name": "Sleutel laatst gezien"
+      },
+      "last_powered_off": {
+        "name": "Laatst uitgeschakeld"
+      },
+      "last_powered_on": {
+        "name": "Laatst ingeschakeld"
+      },
+      "last_push_received": {
+        "name": "Laatste pushmelding ontvangen"
+      },
+      "last_start_push": {
+        "name": "Laatste pushmelding bij starten"
+      },
+      "last_trip_distance": {
+        "name": "Afstand laatste rit"
+      },
+      "last_trip_efficiency": {
+        "name": "Efficiëntie laatste rit"
+      },
+      "last_trip_fuel_economy": {
+        "name": "Brandstofverbruik laatste rit"
+      },
+      "last_update_time": {
+        "name": "Tijd laatste update"
+      },
+      "last_vehicle_activity": {
+        "name": "Laatste voertuigactiviteit"
+      },
+      "mileage": {
+        "name": "Kilometerstand"
+      },
+      "mileage_since_last_charge": {
+        "name": "Afstand sinds laatste laadbeurt"
+      },
+      "model": {
+        "name": "Model"
+      },
+      "model_year": {
+        "name": "Modeljaar"
+      },
+      "next_update_time": {
+        "name": "Tijd volgende update"
+      },
+      "parked_energy_since_last_charge": {
+        "name": "Energieverbruik geparkeerd sinds laatste laadbeurt"
+      },
+      "power_mode": {
+        "name": "Contactstand"
+      },
+      "power_usage_since_last_charge": {
+        "name": "Energieverbruik sinds laatste laadbeurt"
+      },
       "push_status": {
+        "name": "Status pushmeldingen",
         "state": {
           "off": "Uit",
           "connecting": "Verbinden",
@@ -552,35 +879,144 @@
             }
           }
         }
+      },
+      "rear_left_heated_seat_status": {
+        "name": "Status stoelverwarming linksachter"
+      },
+      "rear_right_heated_seat_status": {
+        "name": "Status stoelverwarming rechtsachter"
+      },
+      "remaining_charging_time": {
+        "name": "Resterende laadtijd"
+      },
+      "requested_charging_current": {
+        "name": "Gevraagde laadstroom"
+      },
+      "series": {
+        "name": "Serie"
+      },
+      "speed": {
+        "name": "Snelheid"
+      },
+      "state_of_charge": {
+        "name": "Laadniveau"
+      },
+      "steering_wheel_heat": {
+        "name": "Status stuurverwarming"
+      },
+      "target_soc": {
+        "name": "Doel-SOC"
+      },
+      "total_battery_capacity": {
+        "name": "Totale accucapaciteit"
+      },
+      "tyre_pressure_front_left": {
+        "name": "Bandenspanning linksvoor"
+      },
+      "tyre_pressure_front_right": {
+        "name": "Bandenspanning rechtsvoor"
+      },
+      "tyre_pressure_rear_left": {
+        "name": "Bandenspanning linksachter"
+      },
+      "tyre_pressure_rear_right": {
+        "name": "Bandenspanning rechtsachter"
+      },
+      "v2l_discharge_remaining_time": {
+        "name": "Resterende V2L-ontlaadtijd"
+      },
+      "v2l_output_current": {
+        "name": "V2L-uitgangsstroom"
+      },
+      "v2l_output_power": {
+        "name": "V2L-uitgangsvermogen"
+      },
+      "v2l_output_voltage": {
+        "name": "V2L-uitgangsspanning"
+      },
+      "v2l_range_at_discharge_limit": {
+        "name": "Bereik bij V2L-ontlaadlimiet"
+      },
+      "vehicle_reachability": {
+        "name": "Bereikbaarheid",
+        "state": {
+          "awake": "Wakker",
+          "likely_asleep": "Waarschijnlijk in slaap",
+          "unreachable": "Onbereikbaar"
+        }
+      },
+      "vin": {
+        "name": "VIN"
       }
     },
-    "event": {
-      "command_errors": {
-        "state_attributes": {
-          "event_type": {
-            "state": {
-              "command_error": "Commando mislukt",
-              "command_limit_reached": "Commandolimiet bereikt",
-              "vehicle_not_locked": "Voertuig niet vergrendeld",
-              "command_rejected": "Commando geweigerd"
-            }
-          }
-        }
+    "switch": {
+      "air_conditioning": {
+        "name": "Airco"
+      },
+      "battery_heating": {
+        "name": "Accuverwarming"
+      },
+      "battery_heating_schedule": {
+        "name": "Schema accuverwarming"
+      },
+      "charging": {
+        "name": "Laden"
+      },
+      "charging_port_lock": {
+        "name": "Laadpoortvergrendeling"
+      },
+      "front_defrost": {
+        "name": "Voorruitontdooiing"
+      },
+      "heated_seat_front_left": {
+        "name": "Stoelverwarming linksvoor"
+      },
+      "heated_seat_front_right": {
+        "name": "Stoelverwarming rechtsvoor"
+      },
+      "heated_seat_rear_left": {
+        "name": "Stoelverwarming linksachter"
+      },
+      "heated_seat_rear_right": {
+        "name": "Stoelverwarming rechtsachter"
+      },
+      "heated_steering_wheel": {
+        "name": "Stuurverwarming"
+      },
+      "holiday_mode": {
+        "name": "Vakantiemodus"
+      },
+      "holiday_mode_fully_quiet": {
+        "name": "Vakantiemodus volledig stil"
+      },
+      "negative_charging_values": {
+        "name": "Negatieve laadwaarden"
+      },
+      "quiet_charging": {
+        "name": "Stil laden"
+      },
+      "rear_window_defrost": {
+        "name": "Achterruitverwarming"
+      },
+      "sunroof": {
+        "name": "Schuifdak"
       }
     },
-    "climate": {
-      "climate": {
-        "state_attributes": {
-          "preset_mode": {
-            "state": {
-              "none": "Geen",
-              "low": "LAAG",
-              "high": "HOOG",
-              "front_windscreen": "Voorruit",
-              "rear_windscreen": "Achterruit"
-            }
-          }
-        }
+    "time": {
+      "battery_heating_schedule_time": {
+        "name": "Tijd schema accuverwarming"
+      },
+      "quiet_charging_end": {
+        "name": "Einde stil laden"
+      },
+      "quiet_charging_start": {
+        "name": "Begin stil laden"
+      },
+      "scheduled_charging_end": {
+        "name": "Einde gepland laden"
+      },
+      "scheduled_charging_start": {
+        "name": "Begin gepland laden"
       }
     }
   },

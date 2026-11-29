@@ -6,6 +6,7 @@ from .const import DOMAIN, LOGGER, SAIC_RETURN_CODE_UNREACHABLE
 from .errors import is_vehicle_not_locked, return_code_of, saic_message_of
 from .logic import command_rejection_advice, command_rejection_is_limit
 from .utils import create_device_info
+from .naming import use_translated_name
 
 # Event types this entity can fire. Only types listed here may be triggered —
 # attempting to fire any other type raises a ValueError (HA core enforces
@@ -183,11 +184,12 @@ class SAICMGCommandErrorEvent(CoordinatorEntity, EventEntity):
         self._client = client
         self._vin = vin
         self._vin_info = vin_info
-        self._attr_name = f"{vin_info.brandName} {vin_info.modelName} Command Errors"
+        # The "command_errors" key names the entity (#535) and translates
+        # its event attributes.
+        use_translated_name(self, "Command Errors", key="command_errors")
         self._attr_unique_id = f"{entry.entry_id}_{vin}_command_errors_event"
         self._attr_icon = "mdi:alert-circle-outline"
         self._attr_event_types = EVENT_TYPES
-        self._attr_translation_key = "command_errors"
         self._device_info = create_device_info(coordinator, entry.entry_id)
 
     @property

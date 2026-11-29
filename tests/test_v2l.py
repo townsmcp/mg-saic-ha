@@ -19,6 +19,7 @@ from types import SimpleNamespace as NS
 
 from test_erac_fallback import SENSOR
 import test_setup_and_config_flow  # noqa: F401 - loads the stubbed mg_saic package
+from entity_names import full_name  # noqa: E402 - names from the translations (#535)
 
 LOGIC = sys.modules["mg_saic.logic"]
 PKG = Path(__file__).resolve().parents[1] / "custom_components" / "mg_saic"
@@ -153,7 +154,7 @@ class RemainingTimeTests(unittest.TestCase):
 
     def test_identity(self):
         entity, _ = self._sensor(_chrg())
-        self.assertEqual(entity.name, "MG MGS6 EV V2L Discharge Remaining Time")
+        self.assertEqual(full_name(entity), "MG MGS6 EV V2L Discharge Remaining Time")
         self.assertEqual(entity.unique_id, "e_VIN1_v2l_discharge_remaining_time")
         self.assertEqual(entity._attr_native_unit_of_measurement, "min")
 
@@ -247,7 +248,7 @@ class RangeAtLimitTests(unittest.TestCase):
 
     def test_identity(self):
         entity = SENSOR.SAICMGV2LRangeAtLimitSensor(_coordinator(_chrg()), ENTRY)
-        self.assertEqual(entity.name, "MG MGS6 EV V2L Range At Discharge Limit")
+        self.assertEqual(full_name(entity), "MG MGS6 EV V2L Range At Discharge Limit")
         self.assertEqual(entity.unique_id, "e_VIN1_v2l_range_at_discharge_limit")
 
 
@@ -268,13 +269,13 @@ class OutputTests(unittest.TestCase):
     def test_identity(self):
         for kind, label in (("voltage", "Voltage"), ("current", "Current"), ("power", "Power")):
             entity = SENSOR.SAICMGV2LOutputSensor(_coordinator(_chrg()), ENTRY, kind)
-            self.assertEqual(entity.name, f"MG MGS6 EV V2L Output {label}")
+            self.assertEqual(full_name(entity), f"MG MGS6 EV V2L Output {label}")
             self.assertEqual(entity.unique_id, f"e_VIN1_v2l_output_{kind}")
 
     def test_charger_input_unchanged(self):
         entity = SENSOR.SAICMGChargerInputSensor(_coordinator(_chrg()), ENTRY, "power")
         self.assertEqual(entity.unique_id, "e_VIN1_charger_input_power")
-        self.assertEqual(entity.name, "MG MGS6 EV Charger Input Power")
+        self.assertEqual(full_name(entity), "MG MGS6 EV Charger Input Power")
 
 
 class GatingTests(unittest.TestCase):

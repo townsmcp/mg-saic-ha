@@ -18,6 +18,7 @@ from .const import (
     parse_tyre_threshold,
 )
 from .utils import create_device_info
+from .naming import use_translated_name
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
@@ -317,6 +318,7 @@ class SAICMGBinarySensor(CoordinatorEntity, BinarySensorEntity):
         """Initialize the binary sensor."""
         super().__init__(coordinator)
         self._name = name
+        use_translated_name(self, self._name)
         self._field = field
         self._device_class = device_class
         self._icon = icon
@@ -336,10 +338,6 @@ class SAICMGBinarySensor(CoordinatorEntity, BinarySensorEntity):
         """Return the unique ID of the binary sensor."""
         return self._unique_id
 
-    @property
-    def name(self):
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def available(self):
@@ -534,6 +532,7 @@ class SAICMGTyrePressureLowBinarySensor(CoordinatorEntity, BinarySensorEntity):
 
     def __init__(self, coordinator, entry):
         super().__init__(coordinator)
+        use_translated_name(self, "Tyre Pressure Low")
         self._entry = entry
         self._attr_device_class = BinarySensorDeviceClass.PROBLEM
         self._attr_icon = "mdi:car-tire-alert"
@@ -547,10 +546,6 @@ class SAICMGTyrePressureLowBinarySensor(CoordinatorEntity, BinarySensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} Tyre Pressure Low"
 
     @property
     def device_info(self):
@@ -617,7 +612,7 @@ class SAICMGDataRefreshBinarySensor(CoordinatorEntity, BinarySensorEntity):
         super().__init__(coordinator)
         vin_info = self.coordinator.vin_info
         self._attr_unique_id = f"{entry.entry_id}_{vin_info.vin}_data_refresh"
-        self._attr_name = f"{vin_info.brandName} {vin_info.modelName} Data Refresh"
+        use_translated_name(self, "Data Refresh")
         self._device_info = create_device_info(coordinator, entry.entry_id)
 
     @property
@@ -672,16 +667,13 @@ class SAICMGVentilationBinarySensor(CoordinatorEntity, BinarySensorEntity):
     def __init__(self, coordinator, entry):
         """Initialize the ventilation binary sensor."""
         super().__init__(coordinator)
+        use_translated_name(self, "Ventilation")
         self._attr_device_class = BinarySensorDeviceClass.RUNNING
         self._attr_icon = "mdi:weather-windy"
         vin_info = self.coordinator.vin_info
         self._attr_unique_id = f"{entry.entry_id}_{vin_info.vin}_ventilation_binary_sensor"
         self._device_info = create_device_info(coordinator, entry.entry_id)
 
-    @property
-    def name(self):
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} Ventilation"
 
     @property
     def device_info(self):
@@ -717,6 +709,7 @@ class SAICMGChargingBinarySensor(CoordinatorEntity, BinarySensorEntity):
         """Initialize the charging binary sensor."""
         super().__init__(coordinator)
         self._name = name
+        use_translated_name(self, self._name)
         self._field = field
         self._device_class = device_class
         self._icon = icon
@@ -739,11 +732,6 @@ class SAICMGChargingBinarySensor(CoordinatorEntity, BinarySensorEntity):
         """Return the unique ID of the binary sensor."""
         return self._unique_id
 
-    @property
-    def name(self):
-        """Return the name of the binary sensor."""
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def available(self):

@@ -28,6 +28,7 @@ from types import SimpleNamespace as NS
 
 from test_erac_fallback import SENSOR
 import test_setup_and_config_flow  # noqa: F401 - loads the stubbed mg_saic package
+from entity_names import full_name  # noqa: E402 - names from the translations (#535)
 
 CONST = sys.modules["mg_saic.const"]
 COORD_CLS = sys.modules["mg_saic.coordinator"].SAICMGDataUpdateCoordinator
@@ -137,7 +138,7 @@ class JourneyDistanceTests(unittest.TestCase):
 
     def test_identity(self):
         entity, _ = self._sensor(110)
-        self.assertEqual(entity.name, "MG MGS6 EV Journey Distance")
+        self.assertEqual(full_name(entity), "MG MGS6 EV Journey Distance")
         self.assertEqual(entity.unique_id, "e_VIN1_journey_distance")
         self.assertEqual(entity._attr_device_class, SENSOR.SensorDeviceClass.DISTANCE)
 
@@ -194,7 +195,7 @@ class RequestedChargingCurrentTests(unittest.TestCase):
 
     def test_identity(self):
         entity, _ = self._sensor(bmsChrgOtptCrntReq=102, bmsChrgOtptCrntReqV=0, bmsChrgSts=1)
-        self.assertEqual(entity.name, "MG MGS6 EV Requested Charging Current")
+        self.assertEqual(full_name(entity), "MG MGS6 EV Requested Charging Current")
         self.assertEqual(entity.unique_id, "e_VIN1_requested_charging_current")
         self.assertEqual(entity._attr_native_unit_of_measurement, "A")
 
@@ -252,7 +253,7 @@ class ChargerInputTests(unittest.TestCase):
             ("power", "Charger Input Power"),
         ):
             entity, _ = self._sensor(kind)
-            self.assertEqual(entity.name, f"MG MGS6 EV {name}")
+            self.assertEqual(full_name(entity), f"MG MGS6 EV {name}")
             self.assertEqual(entity.unique_id, f"e_VIN1_charger_input_{kind}")
 
     def test_units(self):

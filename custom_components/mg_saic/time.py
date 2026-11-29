@@ -19,6 +19,7 @@ from .logic import (  # noqa: F401 - decode re-exported for select/services
 )
 from .const import DOMAIN, LOGGER
 from .utils import create_device_info
+from .naming import use_translated_name
 
 # Default start time offered before the vehicle has ever reported a schedule.
 DEFAULT_BATTERY_HEATING_START = time(hour=6, minute=0)
@@ -93,9 +94,7 @@ class SAICMGBatteryHeatingScheduleTime(CoordinatorEntity, TimeEntity):
         self._client = client
         self._vin = vin
         self._vin_info = vin_info
-        self._attr_name = (
-            f"{vin_info.brandName} {vin_info.modelName} Battery Heating Schedule Time"
-        )
+        use_translated_name(self, "Battery Heating Schedule Time")
         self._attr_unique_id = f"{entry.entry_id}_{vin}_battery_heating_schedule_time"
         self._attr_icon = "mdi:clock-time-four-outline"
         self._device_info = create_device_info(coordinator, entry.entry_id)
@@ -205,9 +204,7 @@ class SAICMGScheduledChargingTime(CoordinatorEntity, TimeEntity):
         self._hour_attr = hour_attr
         self._minute_attr = minute_attr
         self._default_value = default_value
-        self._attr_name = (
-            f"{vin_info.brandName} {vin_info.modelName} Scheduled Charging {label}"
-        )
+        use_translated_name(self, f"Scheduled Charging {label}")
         self._attr_unique_id = f"{entry.entry_id}_{vin}_scheduled_charging_{key}"
         self._attr_icon = (
             "mdi:battery-clock" if key == "start" else "mdi:battery-clock-outline"
@@ -293,9 +290,7 @@ class SAICMGQuietHoursTime(CoordinatorEntity, TimeEntity):
         super().__init__(coordinator)
         self._which = which
         label = "Start" if which == "start" else "End"
-        self._attr_name = (
-            f"{vin_info.brandName} {vin_info.modelName} Quiet Charging {label}"
-        )
+        use_translated_name(self, f"Quiet Charging {label}")
         self._attr_unique_id = f"{entry.entry_id}_{vin}_quiet_charging_{which}"
         self._attr_icon = "mdi:weather-night" if which == "start" else "mdi:weather-sunny"
         self._device_info = create_device_info(coordinator, entry.entry_id)

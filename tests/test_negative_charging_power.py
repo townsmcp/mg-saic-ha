@@ -175,7 +175,8 @@ class SwitchAndOptionTests(unittest.TestCase):
 
     def test_name_and_id(self):
         source = (PKG / "switch.py").read_text()
-        self.assertIn('{vin_info.modelName} Negative Charging Values"', source)
+        # Named from the translations (#535): "MG MGS6 EV Negative Charging Values".
+        self.assertIn('use_translated_name(self, "Negative Charging Values")', source)
         self.assertIn('_attr_unique_id = f"{entry.entry_id}_{vin}_negative_charging_values"', source)
 
 
