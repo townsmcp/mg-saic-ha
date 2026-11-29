@@ -648,19 +648,50 @@
     },
     "select": {
       "charging_current_limit": {
-        "name": "Charging Current Limit"
+        "name": "Charging Current Limit",
+        "state": {
+          "0a": "0A (Ignore)",
+          "6a": "6A",
+          "8a": "8A",
+          "16a": "16A",
+          "max": "Max"
+        }
       },
       "climate_mode": {
-        "name": "Climate Mode"
+        "name": "Climate Mode",
+        "state": {
+          "off": "Off",
+          "cool": "Cool",
+          "fan_only": "Fan only",
+          "heat_cool": "Heat/cool",
+          "heat": "Heat"
+        }
       },
       "heated_seat_front_left_level": {
-        "name": "Heated Seat Front Left Level"
+        "name": "Heated Seat Front Left Level",
+        "state": {
+          "off": "Off",
+          "low": "Low",
+          "medium": "Medium",
+          "high": "High"
+        }
       },
       "heated_seat_front_right_level": {
-        "name": "Heated Seat Front Right Level"
+        "name": "Heated Seat Front Right Level",
+        "state": {
+          "off": "Off",
+          "low": "Low",
+          "medium": "Medium",
+          "high": "High"
+        }
       },
       "scheduled_charging_mode": {
-        "name": "Scheduled Charging Mode"
+        "name": "Scheduled Charging Mode",
+        "state": {
+          "disabled": "Disabled",
+          "until_target_soc": "Until Target SOC",
+          "until_scheduled_time": "Until Scheduled Time"
+        }
       }
     },
     "sensor": {
@@ -680,7 +711,12 @@
         "name": "Battery Health (Estimated)"
       },
       "battery_heating_status": {
-        "name": "Battery Heating Status"
+        "name": "Battery Heating Status",
+        "state": {
+          "on": "On",
+          "off": "Off",
+          "unknown": "Unknown"
+        }
       },
       "brand": {
         "name": "Brand"
@@ -704,7 +740,15 @@
         "name": "Charging Current"
       },
       "charging_current_limit": {
-        "name": "Charging Current Limit"
+        "name": "Charging Current Limit",
+        "state": {
+          "0a": "0A (Ignore)",
+          "6a": "6A",
+          "8a": "8A",
+          "16a": "16A",
+          "max": "Max",
+          "unknown": "Unknown"
+        }
       },
       "charging_data_freshness": {
         "name": "Charging Data Freshness",
@@ -724,7 +768,25 @@
         "name": "Charging Power"
       },
       "charging_status": {
-        "name": "Charging Status"
+        "name": "Charging Status",
+        "state": {
+          "unplugged": "Unplugged",
+          "charging_ac": "Charging (AC)",
+          "charging_finished": "Charging Finished",
+          "charging": "Charging",
+          "fault_charging": "Fault Charging",
+          "connecting": "Connecting",
+          "unrecognized_connection": "Unrecognized Connection",
+          "plugged_in": "Plugged In",
+          "charging_stopped": "Charging Stopped",
+          "scheduled_charging": "Scheduled Charging",
+          "charging_dc": "Charging (DC)",
+          "v2l_adapter_connected": "V2L Adapter Connected",
+          "v2x_discharging": "V2X Discharging",
+          "v2x_discharge_stopped": "V2X Discharge Stopped",
+          "not_charging": "Not Charging",
+          "unknown": "Unknown"
+        }
       },
       "charging_voltage": {
         "name": "Charging Voltage"
@@ -772,10 +834,24 @@
         "name": "Exterior Temperature"
       },
       "front_left_heated_seat_level": {
-        "name": "Front Left Heated Seat Level"
+        "name": "Front Left Heated Seat Level",
+        "state": {
+          "off": "Off",
+          "low": "Low",
+          "medium": "Medium",
+          "high": "High",
+          "unknown": "Unknown"
+        }
       },
       "front_right_heated_seat_level": {
-        "name": "Front Right Heated Seat Level"
+        "name": "Front Right Heated Seat Level",
+        "state": {
+          "off": "Off",
+          "low": "Low",
+          "medium": "Medium",
+          "high": "High",
+          "unknown": "Unknown"
+        }
       },
       "fuel_level": {
         "name": "Fuel Level"
@@ -853,7 +929,14 @@
         "name": "Parked Energy Since Last Charge"
       },
       "power_mode": {
-        "name": "Power Mode"
+        "name": "Power Mode",
+        "state": {
+          "off": "Off",
+          "accessory": "Accessory",
+          "on": "On",
+          "start": "Start",
+          "unknown": "Unknown"
+        }
       },
       "power_usage_since_last_charge": {
         "name": "Power Usage Since Last Charge"
@@ -881,10 +964,20 @@
         }
       },
       "rear_left_heated_seat_status": {
-        "name": "Rear Left Heated Seat Status"
+        "name": "Rear Left Heated Seat Status",
+        "state": {
+          "on": "On",
+          "off": "Off",
+          "unknown": "Unknown"
+        }
       },
       "rear_right_heated_seat_status": {
-        "name": "Rear Right Heated Seat Status"
+        "name": "Rear Right Heated Seat Status",
+        "state": {
+          "on": "On",
+          "off": "Off",
+          "unknown": "Unknown"
+        }
       },
       "remaining_charging_time": {
         "name": "Remaining Charging Time"
@@ -902,7 +995,12 @@
         "name": "State of Charge"
       },
       "steering_wheel_heat": {
-        "name": "Steering Wheel Heat"
+        "name": "Steering Wheel Heat",
+        "state": {
+          "on": "On",
+          "off": "Off",
+          "unknown": "Unknown"
+        }
       },
       "target_soc": {
         "name": "Target SOC"
@@ -1030,6 +1128,35 @@
             "description": "MG SAIC can now receive alerts from SAIC the moment the car starts or finishes charging, instead of checking for them every minute. That means fewer wake-ups for the car's 12V battery and faster updates.\n\nIt needs this integration to be logged in with its own SAIC account, separate from the one in the iSmart app (which you should already have). You can turn this off again in the car's options.\n\nSelect Submit to turn it on."
           }
         }
+      }
+    },
+    "state_values_changed": {
+      "title": "MG SAIC: some states and options have new values",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "MG SAIC: some states and options have new values",
+            "description": "From 2.0.0, the text sensors and selects can be shown in your Home Assistant language. For that, their values are now keys rather than English words: Charging Status reads `charging_ac` rather than `Charging (AC)`, a heated seat level `low` rather than `Low`, the charging current limit `16a` rather than `16A`.\n\nYour dashboards read just the same. Automations, scripts and templates that compare against the old words need the new values instead. The full list of old and new values is in the [documentation]({docs_url}).\n\nSelect Submit to clear this message."
+          }
+        }
+      }
+    }
+  },
+  "selector": {
+    "current_limit": {
+      "options": {
+        "0a": "0A (Ignore)",
+        "6a": "6A",
+        "8a": "8A",
+        "16a": "16A",
+        "max": "Max"
+      }
+    },
+    "scheduled_charging_mode": {
+      "options": {
+        "disabled": "Disabled",
+        "until_target_soc": "Until Target SOC",
+        "until_scheduled_time": "Until Scheduled Time"
       }
     }
   }

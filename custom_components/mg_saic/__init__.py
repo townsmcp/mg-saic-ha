@@ -19,6 +19,7 @@ from .message_poller import SAICMGAccountPoller
 from .const import CONF_PUSH_NOTIFICATIONS, DOMAIN, LOGGER, PLATFORMS
 from .push_listener import PushListener, async_unregister_account
 from .push_issue import async_remove_push_issue, async_sync_push_issue
+from .state_values_issue import async_create_state_values_issue
 from .log_redaction import install_log_redaction, register_account, register_vin
 from .services import async_setup_services, async_unload_services
 
@@ -208,6 +209,29 @@ def _another_car_uses_push(hass, entry, acct_key) -> bool:
         for e in hass.config_entries.async_entries(DOMAIN)
         if e.entry_id != entry.entry_id and _account_key(e) == acct_key
     )
+
+
+async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Move a car set up before 2.0.0 to config entry 1.2.
+
+    Nothing in the entry changes. 1.2 marks the 2.0.0 state values (keys such
+    as "charging_ac" rather than "Charging (AC)", state_keys.py): a car being
+    migrated was set up before them, so its owner gets a Repair item saying
+    automations comparing against the old words need updating. New installs
+    start at 1.2 and never see it.
+    """
+    if entry.version > 1:
+        # From a newer version of the integration: leave it alone.
+        return False
+    if entry.version == 1 and entry.minor_version < 2:
+        with suppress(Exception):
+            async_create_state_values_issue(hass)
+        hass.config_entries.async_update_entry(entry, minor_version=2)
+        LOGGER.info(
+            "Config entry %s moved to 1.2 (state values are translation keys from 2.0.0)",
+            entry.entry_id,
+        )
+    return True
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:

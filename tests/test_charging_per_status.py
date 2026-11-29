@@ -163,7 +163,7 @@ class SensorTests(unittest.TestCase):
     def test_pauls_morning(self):
         self.c.data = {"status": _status(1, 73), "charging": _charging_0746()}
         at_0746 = self._read()
-        self.assertEqual(at_0746["status"], "Charging (AC)")
+        self.assertEqual(at_0746["status"], "charging_ac")
         self.assertEqual(at_0746["current"], 4.0)
         self.assertEqual(at_0746["voltage"], 405.25)
         self.assertEqual(at_0746["power"], 1.62)
@@ -173,7 +173,7 @@ class SensorTests(unittest.TestCase):
         self.assertEqual(
             self._read(),
             {"power": None, "current": None, "voltage": None, "remaining": None,
-             "status": "Charging"},
+             "status": "charging"},
         )
 
         # 10:46: full, flag 0, still no charging data.
@@ -181,7 +181,7 @@ class SensorTests(unittest.TestCase):
         self.assertEqual(
             self._read(),
             {"power": 0, "current": 0, "voltage": 0, "remaining": 0,
-             "status": "Not Charging"},
+             "status": "not_charging"},
         )
 
     def test_the_figures_come_back_with_the_charging_data(self):

@@ -648,19 +648,50 @@
     },
     "select": {
       "charging_current_limit": {
-        "name": "Limite de l'intensité de charge"
+        "name": "Limite de l'intensité de charge",
+        "state": {
+          "0a": "0A (ignorer)",
+          "6a": "6A",
+          "8a": "8A",
+          "16a": "16A",
+          "max": "Max"
+        }
       },
       "climate_mode": {
-        "name": "Mode de climatisation"
+        "name": "Mode de climatisation",
+        "state": {
+          "off": "Éteint",
+          "cool": "Refroidissement",
+          "fan_only": "Ventilation seule",
+          "heat_cool": "Chaud/Froid",
+          "heat": "Chauffage"
+        }
       },
       "heated_seat_front_left_level": {
-        "name": "Niveau du siège chauffant avant gauche"
+        "name": "Niveau du siège chauffant avant gauche",
+        "state": {
+          "off": "Éteint",
+          "low": "Faible",
+          "medium": "Moyen",
+          "high": "Élevé"
+        }
       },
       "heated_seat_front_right_level": {
-        "name": "Niveau du siège chauffant avant droit"
+        "name": "Niveau du siège chauffant avant droit",
+        "state": {
+          "off": "Éteint",
+          "low": "Faible",
+          "medium": "Moyen",
+          "high": "Élevé"
+        }
       },
       "scheduled_charging_mode": {
-        "name": "Mode de charge programmée"
+        "name": "Mode de charge programmée",
+        "state": {
+          "disabled": "Désactivé",
+          "until_target_soc": "Jusqu'au SOC cible",
+          "until_scheduled_time": "Jusqu'à l'heure programmée"
+        }
       }
     },
     "sensor": {
@@ -680,7 +711,12 @@
         "name": "Santé de la batterie (estimée)"
       },
       "battery_heating_status": {
-        "name": "État du chauffage de la batterie"
+        "name": "État du chauffage de la batterie",
+        "state": {
+          "on": "Activé",
+          "off": "Désactivé",
+          "unknown": "Inconnu"
+        }
       },
       "brand": {
         "name": "Marque"
@@ -704,7 +740,15 @@
         "name": "Intensité de charge"
       },
       "charging_current_limit": {
-        "name": "Limite de l'intensité de charge"
+        "name": "Limite de l'intensité de charge",
+        "state": {
+          "0a": "0A (ignorer)",
+          "6a": "6A",
+          "8a": "8A",
+          "16a": "16A",
+          "max": "Max",
+          "unknown": "Inconnu"
+        }
       },
       "charging_data_freshness": {
         "name": "Fraîcheur des données de charge",
@@ -724,7 +768,25 @@
         "name": "Puissance de charge"
       },
       "charging_status": {
-        "name": "Statut de la recharge"
+        "name": "Statut de la recharge",
+        "state": {
+          "unplugged": "Débranché",
+          "charging_ac": "En charge (AC)",
+          "charging_finished": "Charge terminée",
+          "charging": "En charge",
+          "fault_charging": "Défaut de charge",
+          "connecting": "Connexion",
+          "unrecognized_connection": "Connexion non reconnue",
+          "plugged_in": "Branché",
+          "charging_stopped": "Charge arrêtée",
+          "scheduled_charging": "Charge programmée",
+          "charging_dc": "En charge (DC)",
+          "v2l_adapter_connected": "Adaptateur V2L branché",
+          "v2x_discharging": "Décharge V2X",
+          "v2x_discharge_stopped": "Décharge V2X arrêtée",
+          "not_charging": "Pas en charge",
+          "unknown": "Inconnu"
+        }
       },
       "charging_voltage": {
         "name": "Tension de charge"
@@ -772,10 +834,24 @@
         "name": "Température extérieure"
       },
       "front_left_heated_seat_level": {
-        "name": "Niveau du siège chauffant avant gauche"
+        "name": "Niveau du siège chauffant avant gauche",
+        "state": {
+          "off": "Éteint",
+          "low": "Faible",
+          "medium": "Moyen",
+          "high": "Élevé",
+          "unknown": "Inconnu"
+        }
       },
       "front_right_heated_seat_level": {
-        "name": "Niveau du siège chauffant avant droit"
+        "name": "Niveau du siège chauffant avant droit",
+        "state": {
+          "off": "Éteint",
+          "low": "Faible",
+          "medium": "Moyen",
+          "high": "Élevé",
+          "unknown": "Inconnu"
+        }
       },
       "fuel_level": {
         "name": "Niveau de carburant"
@@ -853,7 +929,14 @@
         "name": "Énergie consommée à l'arrêt depuis la dernière charge"
       },
       "power_mode": {
-        "name": "Mode d'alimentation"
+        "name": "Mode d'alimentation",
+        "state": {
+          "off": "Éteint",
+          "accessory": "Accessoires",
+          "on": "Allumé",
+          "start": "Démarrage",
+          "unknown": "Inconnu"
+        }
       },
       "power_usage_since_last_charge": {
         "name": "Consommation d'énergie depuis la dernière charge"
@@ -881,10 +964,20 @@
         }
       },
       "rear_left_heated_seat_status": {
-        "name": "État du siège chauffant arrière gauche"
+        "name": "État du siège chauffant arrière gauche",
+        "state": {
+          "on": "Activé",
+          "off": "Désactivé",
+          "unknown": "Inconnu"
+        }
       },
       "rear_right_heated_seat_status": {
-        "name": "État du siège chauffant arrière droit"
+        "name": "État du siège chauffant arrière droit",
+        "state": {
+          "on": "Activé",
+          "off": "Désactivé",
+          "unknown": "Inconnu"
+        }
       },
       "remaining_charging_time": {
         "name": "Temps de charge restant"
@@ -902,7 +995,12 @@
         "name": "État de charge"
       },
       "steering_wheel_heat": {
-        "name": "État du volant chauffant"
+        "name": "État du volant chauffant",
+        "state": {
+          "on": "Activé",
+          "off": "Désactivé",
+          "unknown": "Inconnu"
+        }
       },
       "target_soc": {
         "name": "SOC cible"
@@ -1030,6 +1128,35 @@
             "description": "MG SAIC peut désormais recevoir de SAIC les alertes de démarrage et de fin de charge au moment où elles se produisent, au lieu de les chercher chaque minute. Le véhicule est ainsi moins souvent réveillé, ce qui ménage sa batterie 12 V, et les mises à jour arrivent plus vite.\n\nCela nécessite que cette intégration utilise son propre compte SAIC, distinct de celui de l'application iSmart (que vous devriez déjà avoir). Vous pourrez le désactiver dans les options du véhicule.\n\nSélectionnez Envoyer pour l'activer."
           }
         }
+      }
+    },
+    "state_values_changed": {
+      "title": "MG SAIC : certains états et options ont de nouvelles valeurs",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "MG SAIC : certains états et options ont de nouvelles valeurs",
+            "description": "Depuis la 2.0.0, les capteurs texte et les listes de sélection peuvent s'afficher dans la langue de votre Home Assistant. Pour cela, leurs valeurs sont désormais des clés et non plus des mots anglais : Statut de la recharge indique `charging_ac` au lieu de `Charging (AC)`, un niveau de siège chauffant `low` au lieu de `Low`, la limite de l'intensité de charge `16a` au lieu de `16A`.\n\nVos tableaux de bord s'affichent de la même façon. Les automatisations, scripts et modèles qui comparent avec les anciens mots doivent utiliser les nouvelles valeurs. La liste complète des anciennes et nouvelles valeurs se trouve dans la [documentation]({docs_url}).\n\nSélectionnez Envoyer pour effacer ce message."
+          }
+        }
+      }
+    }
+  },
+  "selector": {
+    "current_limit": {
+      "options": {
+        "0a": "0A (ignorer)",
+        "6a": "6A",
+        "8a": "8A",
+        "16a": "16A",
+        "max": "Max"
+      }
+    },
+    "scheduled_charging_mode": {
+      "options": {
+        "disabled": "Désactivé",
+        "until_target_soc": "Jusqu'au SOC cible",
+        "until_scheduled_time": "Jusqu'à l'heure programmée"
       }
     }
   }

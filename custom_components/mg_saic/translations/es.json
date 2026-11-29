@@ -648,19 +648,50 @@
     },
     "select": {
       "charging_current_limit": {
-        "name": "Límite de corriente de carga"
+        "name": "Límite de corriente de carga",
+        "state": {
+          "0a": "0A (ignorar)",
+          "6a": "6A",
+          "8a": "8A",
+          "16a": "16A",
+          "max": "Máximo"
+        }
       },
       "climate_mode": {
-        "name": "Modo de climatización"
+        "name": "Modo de climatización",
+        "state": {
+          "off": "Apagado",
+          "cool": "Frío",
+          "fan_only": "Solo ventilador",
+          "heat_cool": "Calor/Frío",
+          "heat": "Calor"
+        }
       },
       "heated_seat_front_left_level": {
-        "name": "Nivel del asiento calefactable delantero izquierdo"
+        "name": "Nivel del asiento calefactable delantero izquierdo",
+        "state": {
+          "off": "Apagado",
+          "low": "Bajo",
+          "medium": "Medio",
+          "high": "Alto"
+        }
       },
       "heated_seat_front_right_level": {
-        "name": "Nivel del asiento calefactable delantero derecho"
+        "name": "Nivel del asiento calefactable delantero derecho",
+        "state": {
+          "off": "Apagado",
+          "low": "Bajo",
+          "medium": "Medio",
+          "high": "Alto"
+        }
       },
       "scheduled_charging_mode": {
-        "name": "Modo de carga programada"
+        "name": "Modo de carga programada",
+        "state": {
+          "disabled": "Desactivado",
+          "until_target_soc": "Hasta el SOC objetivo",
+          "until_scheduled_time": "Hasta la hora programada"
+        }
       }
     },
     "sensor": {
@@ -680,7 +711,12 @@
         "name": "Salud de la batería (estimada)"
       },
       "battery_heating_status": {
-        "name": "Estado de la calefacción de la batería"
+        "name": "Estado de la calefacción de la batería",
+        "state": {
+          "on": "Encendido",
+          "off": "Apagado",
+          "unknown": "Desconocido"
+        }
       },
       "brand": {
         "name": "Marca"
@@ -704,7 +740,15 @@
         "name": "Corriente de carga"
       },
       "charging_current_limit": {
-        "name": "Límite de corriente de carga"
+        "name": "Límite de corriente de carga",
+        "state": {
+          "0a": "0A (ignorar)",
+          "6a": "6A",
+          "8a": "8A",
+          "16a": "16A",
+          "max": "Máximo",
+          "unknown": "Desconocido"
+        }
       },
       "charging_data_freshness": {
         "name": "Actualidad de los datos de carga",
@@ -724,7 +768,25 @@
         "name": "Potencia de carga"
       },
       "charging_status": {
-        "name": "Estado de la recarga"
+        "name": "Estado de la recarga",
+        "state": {
+          "unplugged": "Desconectado",
+          "charging_ac": "Cargando (CA)",
+          "charging_finished": "Carga finalizada",
+          "charging": "Cargando",
+          "fault_charging": "Fallo de carga",
+          "connecting": "Conectando",
+          "unrecognized_connection": "Conexión no reconocida",
+          "plugged_in": "Conectado",
+          "charging_stopped": "Carga detenida",
+          "scheduled_charging": "Carga programada",
+          "charging_dc": "Cargando (CC)",
+          "v2l_adapter_connected": "Adaptador V2L conectado",
+          "v2x_discharging": "Descargando (V2X)",
+          "v2x_discharge_stopped": "Descarga V2X detenida",
+          "not_charging": "No está cargando",
+          "unknown": "Desconocido"
+        }
       },
       "charging_voltage": {
         "name": "Tensión de carga"
@@ -772,10 +834,24 @@
         "name": "Temperatura exterior"
       },
       "front_left_heated_seat_level": {
-        "name": "Nivel del asiento calefactable delantero izquierdo"
+        "name": "Nivel del asiento calefactable delantero izquierdo",
+        "state": {
+          "off": "Apagado",
+          "low": "Bajo",
+          "medium": "Medio",
+          "high": "Alto",
+          "unknown": "Desconocido"
+        }
       },
       "front_right_heated_seat_level": {
-        "name": "Nivel del asiento calefactable delantero derecho"
+        "name": "Nivel del asiento calefactable delantero derecho",
+        "state": {
+          "off": "Apagado",
+          "low": "Bajo",
+          "medium": "Medio",
+          "high": "Alto",
+          "unknown": "Desconocido"
+        }
       },
       "fuel_level": {
         "name": "Nivel de combustible"
@@ -853,7 +929,14 @@
         "name": "Energía consumida aparcado desde la última carga"
       },
       "power_mode": {
-        "name": "Modo de alimentación"
+        "name": "Modo de alimentación",
+        "state": {
+          "off": "Apagado",
+          "accessory": "Accesorios",
+          "on": "Encendido",
+          "start": "Arranque",
+          "unknown": "Desconocido"
+        }
       },
       "power_usage_since_last_charge": {
         "name": "Consumo de energía desde la última carga"
@@ -881,10 +964,20 @@
         }
       },
       "rear_left_heated_seat_status": {
-        "name": "Estado del asiento calefactable trasero izquierdo"
+        "name": "Estado del asiento calefactable trasero izquierdo",
+        "state": {
+          "on": "Encendido",
+          "off": "Apagado",
+          "unknown": "Desconocido"
+        }
       },
       "rear_right_heated_seat_status": {
-        "name": "Estado del asiento calefactable trasero derecho"
+        "name": "Estado del asiento calefactable trasero derecho",
+        "state": {
+          "on": "Encendido",
+          "off": "Apagado",
+          "unknown": "Desconocido"
+        }
       },
       "remaining_charging_time": {
         "name": "Tiempo de carga restante"
@@ -902,7 +995,12 @@
         "name": "Estado de carga"
       },
       "steering_wheel_heat": {
-        "name": "Estado de la calefacción del volante"
+        "name": "Estado de la calefacción del volante",
+        "state": {
+          "on": "Encendido",
+          "off": "Apagado",
+          "unknown": "Desconocido"
+        }
       },
       "target_soc": {
         "name": "SOC objetivo"
@@ -1030,6 +1128,35 @@
             "description": "MG SAIC ahora puede recibir de SAIC los avisos de arranque y de fin de carga en el momento en que ocurren, en lugar de consultarlos cada minuto. Así el coche se despierta menos veces, lo que cuida la batería de 12 V, y las actualizaciones llegan antes.\n\nRequiere que esta integración use su propia cuenta de SAIC, distinta de la de la app iSmart (que ya deberías tener). Puedes volver a desactivarlo en las opciones del coche.\n\nPulsa Enviar para activarlo."
           }
         }
+      }
+    },
+    "state_values_changed": {
+      "title": "MG SAIC: algunos estados y opciones tienen valores nuevos",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "MG SAIC: algunos estados y opciones tienen valores nuevos",
+            "description": "Desde la 2.0.0, los sensores de texto y los selectores pueden mostrarse en el idioma de tu Home Assistant. Para ello, sus valores son ahora claves en lugar de palabras en inglés: Estado de la recarga indica `charging_ac` en lugar de `Charging (AC)`, un nivel del asiento calefactable `low` en lugar de `Low`, el límite de corriente de carga `16a` en lugar de `16A`.\n\nTus paneles se ven igual. Las automatizaciones, scripts y plantillas que comparan con las palabras antiguas necesitan los valores nuevos. La lista completa de valores antiguos y nuevos está en la [documentación]({docs_url}).\n\nPulsa Enviar para borrar este mensaje."
+          }
+        }
+      }
+    }
+  },
+  "selector": {
+    "current_limit": {
+      "options": {
+        "0a": "0A (ignorar)",
+        "6a": "6A",
+        "8a": "8A",
+        "16a": "16A",
+        "max": "Máximo"
+      }
+    },
+    "scheduled_charging_mode": {
+      "options": {
+        "disabled": "Desactivado",
+        "until_target_soc": "Hasta el SOC objetivo",
+        "until_scheduled_time": "Hasta la hora programada"
       }
     }
   }

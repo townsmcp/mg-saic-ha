@@ -156,14 +156,14 @@ class SensorTests(unittest.TestCase):
         at_0037 = self._read()
         self.assertEqual(at_0037["power"], 6.24)
         self.assertEqual(at_0037["current"], 15.75)
-        self.assertEqual(at_0037["status"], "Charging (AC)")
+        self.assertEqual(at_0037["status"], "charging_ac")
 
         # 04:08: status answers, charging gets code 4.
         self.c.data = {"status": _status(0), "charging": None}
         self.assertEqual(
             self._read(),
             {"power": 0, "current": 0, "voltage": 0, "remaining": 0,
-             "status": "Not Charging"},
+             "status": "not_charging"},
         )
 
     def test_a_mid_charge_drop_out_shows_charging_with_unknown_figures(self):
@@ -176,7 +176,7 @@ class SensorTests(unittest.TestCase):
         self.assertEqual(
             self._read(),
             {"power": None, "current": None, "voltage": None, "remaining": None,
-             "status": "Charging"},
+             "status": "charging"},
         )
 
     def test_a_drop_out_with_no_status_flag_still_holds_the_figures(self):

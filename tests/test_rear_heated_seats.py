@@ -194,24 +194,24 @@ class RearSeatSensorTests(unittest.TestCase):
             heated_seats=True, rear_heated_seats=True, backend=GLOBAL,
             status=_status(rear_left=3, rear_right=0),
         )
-        self.assertEqual(sensors["Rear Left Heated Seat Status"].native_value, "On")
-        self.assertEqual(sensors["Rear Right Heated Seat Status"].native_value, "Off")
+        self.assertEqual(sensors["Rear Left Heated Seat Status"].native_value, "on")
+        self.assertEqual(sensors["Rear Right Heated Seat Status"].native_value, "off")
 
     def test_any_non_zero_rear_value_is_on(self):
         sensors = _setup_sensors(
             heated_seats=True, rear_heated_seats=True, backend=GLOBAL,
             status=_status(rear_left=1, rear_right=2),
         )
-        self.assertEqual(sensors["Rear Left Heated Seat Status"].native_value, "On")
-        self.assertEqual(sensors["Rear Right Heated Seat Status"].native_value, "On")
+        self.assertEqual(sensors["Rear Left Heated Seat Status"].native_value, "on")
+        self.assertEqual(sensors["Rear Right Heated Seat Status"].native_value, "on")
 
     def test_front_seats_keep_their_levels(self):
         sensors = _setup_sensors(
             heated_seats=True, rear_heated_seats=True, backend=GLOBAL,
             status=_status(rear_left=0, rear_right=0, front_left=2, front_right=3),
         )
-        self.assertEqual(sensors["Front Left Heated Seat Level"].native_value, "Medium")
-        self.assertEqual(sensors["Front Right Heated Seat Level"].native_value, "High")
+        self.assertEqual(sensors["Front Left Heated Seat Level"].native_value, "medium")
+        self.assertEqual(sensors["Front Right Heated Seat Level"].native_value, "high")
 
     def test_unique_ids_are_distinct_and_stable(self):
         sensors = _setup_sensors(

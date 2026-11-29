@@ -15,7 +15,6 @@ from .logic import (
 from .const import (
     DOMAIN,
     LOGGER,
-    SCHEDULED_CHARGING_MODE_LABELS,
     ChargeCurrentLimitOption,
     BatterySoc,
 )
@@ -28,6 +27,7 @@ from .backends import Feature
 from .errors import is_india_backend, raise_india_command_error
 from .utils import create_device_info
 from .naming import use_translated_name
+from . import state_keys
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
@@ -74,16 +74,23 @@ async def async_setup_entry(hass, entry, async_add_entities):
         # in HEAT_COOL, which the fix for the entity never being created at
         # all (above) made visible in practice for the first time.
         #
-        # Option strings deliberately match Home Assistant's own climate
-        # hvac_mode translations verbatim (Off / Cool / Heat / Fan only /
-        # Heat/cool) rather than inventing separate labels -- this select is
-        # meant to be a standalone mirror of the climate entity's own mode
-        # dropdown, so the two must read identically (#380-adjacent report).
-        mode_options = ["Off", "Cool", "Fan only", "Heat/cool"]
+        # Options are Home Assistant's own hvac_mode values (off / cool /
+        # fan_only / heat_cool / heat), and the translation files label them
+        # as HA labels the climate entity's modes (Off / Cool / Fan only /
+        # Heat/cool / Heat) -- this select is meant to be a standalone mirror
+        # of the climate entity's own mode dropdown, so the two must read
+        # identically (#380-adjacent report). Keys from 2.0.0, so they're
+        # translated.
+        mode_options = [
+            state_keys.CLIMATE_MODE_OFF,
+            state_keys.CLIMATE_MODE_COOL,
+            state_keys.CLIMATE_MODE_FAN_ONLY,
+            state_keys.CLIMATE_MODE_HEAT_COOL,
+        ]
         if coordinator.climate_status_heat:
-            mode_options.append("Heat")
+            mode_options.append(state_keys.CLIMATE_MODE_HEAT)
         if is_india_backend(client):
-            mode_options = ["Off", "Heat/cool"]
+            mode_options = [state_keys.CLIMATE_MODE_OFF, state_keys.CLIMATE_MODE_HEAT_COOL]
         select_entities.append(
             SAICMGClimateModeSelect(
                 coordinator, client, entry, vin_info, vin, mode_options
@@ -143,7 +150,7 @@ class SAICMGChargingCurrentSelect(CoordinatorEntity, SelectEntity):
 
         use_translated_name(self, "Charging Current Limit")
         self._attr_unique_id = f"{entry.entry_id}_{vin}_charging_current_limit"
-        self._attr_options = [e.limit for e in ChargeCurrentLimitOption]
+        self._attr_options = state_keys.CURRENT_LIMIT_OPTIONS
 
         self._device_info = create_device_info(coordinator, entry.entry_id)
 
@@ -167,9 +174,9 @@ class SAICMGChargingCurrentSelect(CoordinatorEntity, SelectEntity):
                         external_code = ExternalChargeCurrentLimitCode(
                             current_limit_code_value
                         )
-                        for option in ChargeCurrentLimitOption:
-                            if option.value == external_code.value:
-                                return option.limit
+                        return state_keys.CURRENT_LIMIT_BY_CODE.get(
+                            external_code.value
+                        )
                     except ValueError:
                         LOGGER.error(
                             f"Unknown external charge current limit code: {current_limit_code_value}"
@@ -282,8 +289,8 @@ class SAICMGScheduledChargingModeSelect(CoordinatorEntity, SelectEntity):
         # Hide the target-SOC mode on vehicles that do not support target SOC,
         # matching the upstream mqtt-gateway guard.
         self._attr_options = [
-            label
-            for label, mode_name in SCHEDULED_CHARGING_MODE_LABELS.items()
+            key
+            for key, mode_name in state_keys.SCHEDULED_CHARGING_MODES.items()
             if mode_name != "UNTIL_CONFIGURED_SOC"
             or getattr(coordinator, "supports_target_soc", True)
         ]
@@ -314,9 +321,9 @@ class SAICMGScheduledChargingModeSelect(CoordinatorEntity, SelectEntity):
                 self._vin,
             )
             return None
-        for label, mode_name in SCHEDULED_CHARGING_MODE_LABELS.items():
+        for key, mode_name in state_keys.SCHEDULED_CHARGING_MODES.items():
             if mode_name == mode.name:
-                return label
+                return key
         return None
 
     @property
@@ -358,7 +365,7 @@ class SAICMGScheduledChargingModeSelect(CoordinatorEntity, SelectEntity):
 
     async def async_select_option(self, option: str):
         """Apply the selected scheduled charging mode with the current window."""
-        mode_name = SCHEDULED_CHARGING_MODE_LABELS.get(option)
+        mode_name = state_keys.SCHEDULED_CHARGING_MODES.get(option)
         if mode_name is None:
             LOGGER.error("Invalid scheduled charging mode option: %s", option)
             return
@@ -425,7 +432,7 @@ class SAICMGHeatedSeatLevelSelect(CoordinatorEntity, RestoreEntity, SelectEntity
         self._icon = icon
         use_translated_name(self, f"Heated Seat {seat_name} Level")
         self._attr_unique_id = f"{entry.entry_id}_{vin}_heated_seat_{seat_key}_level"
-        self._attr_options = ["Off", "Low", "Medium", "High"]
+        self._attr_options = state_keys.SEAT_LEVEL_OPTIONS
         self._device_info = create_device_info(coordinator, entry.entry_id)
 
     @property
@@ -442,13 +449,16 @@ class SAICMGHeatedSeatLevelSelect(CoordinatorEntity, RestoreEntity, SelectEntity
         Only Low, Medium or High: "Off" was either chosen (and the switch
         defaults to Low anyway) or just the car's own reading, and restoring
         it would hide the car's level if the seat is heating at the restart.
+        A level saved before 2.0.0 is the old word ("Medium"), so that's
+        accepted too.
         """
         await super().async_added_to_hass()
         if self.coordinator.pending_seat_levels.get(self._seat_key) is not None:
             return
         last = await self.async_get_last_state()
-        level = {"Low": 1, "Medium": 2, "High": 3}.get(getattr(last, "state", None))
-        if level is None:
+        key = state_keys.to_key(getattr(last, "state", None))
+        level = state_keys.SEAT_LEVEL_CODE_BY_KEY.get(key)
+        if not level:
             return
         self.coordinator.pending_seat_levels[self._seat_key] = level
         LOGGER.debug(
@@ -466,25 +476,25 @@ class SAICMGHeatedSeatLevelSelect(CoordinatorEntity, RestoreEntity, SelectEntity
         """
         pending = self.coordinator.pending_seat_levels.get(self._seat_key)
         if pending is not None:
-            return {0: "Off", 1: "Low", 2: "Medium", 3: "High"}.get(pending, "Off")
+            return state_keys.SEAT_LEVEL_BY_CODE.get(pending, state_keys.OFF)
 
         status = status_for_controls(self.coordinator)
         if is_india_backend(getattr(self, "_client", None)):
             basic = getattr(status, "basicVehicleStatus", None)
             level = getattr(basic, self._status_field, None)
-            return {0: "Off", 1: "Low", 2: "Medium", 3: "High"}.get(level)
+            return state_keys.SEAT_LEVEL_BY_CODE.get(level)
         level = 0
         if status:
             basic_status = getattr(status, "basicVehicleStatus", None)
             if basic_status:
                 level = getattr(basic_status, self._status_field, 0) or 0
-        return {0: "Off", 1: "Low", 2: "Medium", 3: "High"}.get(level, "Off")
+        return state_keys.SEAT_LEVEL_BY_CODE.get(level, state_keys.OFF)
 
     async def async_select_option(self, option: str):
         """Store the chosen level locally (no command sent)."""
-        if is_india_backend(getattr(self, "_client", None)) and option not in {"Off", "Low", "Medium", "High"}:
+        if is_india_backend(getattr(self, "_client", None)) and option not in state_keys.SEAT_LEVEL_CODE_BY_KEY:
             raise_india_command_error(getattr(self, "_client", None), ValueError("Unsupported India heated-seat level"))
-        level = {"Off": 0, "Low": 1, "Medium": 2, "High": 3}.get(option, 0)
+        level = state_keys.SEAT_LEVEL_CODE_BY_KEY.get(option, 0)
         self.coordinator.pending_seat_levels[self._seat_key] = level
         LOGGER.debug(
             "Heated seat %s level set locally to %s (%d) — will apply when the "
@@ -497,11 +507,11 @@ class SAICMGHeatedSeatLevelSelect(CoordinatorEntity, RestoreEntity, SelectEntity
 
 
 CLIMATE_MODE_OPTION_TO_HVAC = {
-    "Off": HVACMode.OFF,
-    "Cool": HVACMode.COOL,
-    "Fan only": HVACMode.FAN_ONLY,
-    "Heat": HVACMode.HEAT,
-    "Heat/cool": HVACMode.HEAT_COOL,
+    state_keys.CLIMATE_MODE_OFF: HVACMode.OFF,
+    state_keys.CLIMATE_MODE_COOL: HVACMode.COOL,
+    state_keys.CLIMATE_MODE_FAN_ONLY: HVACMode.FAN_ONLY,
+    state_keys.CLIMATE_MODE_HEAT: HVACMode.HEAT,
+    state_keys.CLIMATE_MODE_HEAT_COOL: HVACMode.HEAT_COOL,
 }
 
 
@@ -553,13 +563,7 @@ class SAICMGClimateModeSelect(CoordinatorEntity, SelectEntity):
         climate = self.coordinator.climate_entity
         if climate is None:
             return None
-        mapping = {
-            HVACMode.OFF: "Off",
-            HVACMode.COOL: "Cool",
-            HVACMode.FAN_ONLY: "Fan only",
-            HVACMode.HEAT: "Heat",
-            HVACMode.HEAT_COOL: "Heat/cool",
-        }
+        mapping = {hvac: key for key, hvac in CLIMATE_MODE_OPTION_TO_HVAC.items()}
         opt = mapping.get(climate.hvac_mode)
         return opt if opt in self._attr_options else None
 
