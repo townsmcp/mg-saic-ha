@@ -16,6 +16,7 @@ from types import SimpleNamespace as NS
 
 from test_charge_restarts import HARRYS_POLLS, _at, _replay
 from test_erac_fallback import SENSOR
+from entity_names import full_name  # noqa: E402 - names from the translations (#535)
 
 SENSOR_SOURCE = (
     Path(__file__).resolve().parents[1] / "custom_components" / "mg_saic" / "sensor.py"
@@ -33,7 +34,7 @@ def _sensor(last_charge, *, has_stats=True):
 class IdentityTests(unittest.TestCase):
     def test_name_and_unique_id(self):
         entity = _sensor(None)
-        self.assertEqual(entity.name, "MG HS Last Charge Duration")
+        self.assertEqual(full_name(entity), "MG HS Last Charge Duration")
         self.assertEqual(entity.unique_id, "e_VIN1_last_charge_duration")
 
     def test_it_is_a_duration_in_minutes_like_charging_duration(self):

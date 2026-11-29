@@ -12,6 +12,7 @@ from unittest.mock import MagicMock, patch
 
 from test_charge_reload import _loaded, _saved
 from test_charge_stats import ts as TRIP
+from entity_names import full_name  # noqa: E402 - names from the translations (#535)
 
 CAPACITY = 66.0
 
@@ -244,20 +245,20 @@ class SensorTests(unittest.TestCase):
 
     def test_driving_only(self):
         s = self.SENSOR.SAICMGDrivingEfficiencySinceChargeSensor(self.coordinator, self.entry)
-        self.assertEqual(s._attr_name, "MG IM6 Efficiency Since Last Charge (Driving Only)")
+        self.assertEqual(full_name(s), "MG IM6 Efficiency Since Last Charge (Driving Only)")
         self.assertEqual(s._attr_unique_id, "entry1_VIN1_efficiency_since_charge_driving")
         self.assertEqual(s.native_value, 5.78)
         self.assertEqual(s.extra_state_attributes["parked_energy_kWh"], 1.7)
 
     def test_parked_energy(self):
         s = self.SENSOR.SAICMGParkedEnergySinceChargeSensor(self.coordinator, self.entry)
-        self.assertEqual(s._attr_name, "MG IM6 Parked Energy Since Last Charge")
+        self.assertEqual(full_name(s), "MG IM6 Parked Energy Since Last Charge")
         self.assertEqual(s._attr_unique_id, "entry1_VIN1_parked_energy_since_charge")
         self.assertEqual(s.native_value, 1.7)
 
     def test_existing_one_renamed_same_unique_id(self):
         s = self.SENSOR.SAICMGEfficiencySinceChargeSensor(self.coordinator, self.entry)
-        self.assertEqual(s.name, "MG IM6 Efficiency Since Last Charge (Driving and Parked)")
+        self.assertEqual(full_name(s), "MG IM6 Efficiency Since Last Charge (Driving and Parked)")
         self.assertEqual(s.unique_id, "entry1_VIN1_efficiency_since_charge")
 
     def test_no_charging_data_unknown(self):

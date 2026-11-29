@@ -14,6 +14,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 from test_charging_controls_dropout import MODS, _stub  # noqa: F401 - platform stubs
 import test_setup_and_config_flow
+from entity_names import full_name  # noqa: E402 - names from the translations (#535)
 
 COORD_CLS = sys.modules["mg_saic.coordinator"].SAICMGDataUpdateCoordinator
 
@@ -130,7 +131,7 @@ class SensorTests(unittest.TestCase):
         BINARY.create_device_info = lambda *a: {}
         cls.__init__(sensor, NS(vin_info=NS(vin="VIN1", brandName="MG", modelName="MGS6 EV")),
                      NS(entry_id="entry1"))
-        self.assertEqual(sensor._attr_name, "MG MGS6 EV Data Refresh")
+        self.assertEqual(full_name(sensor), "MG MGS6 EV Data Refresh")
         self.assertEqual(sensor._attr_unique_id, "entry1_VIN1_data_refresh")
 
 

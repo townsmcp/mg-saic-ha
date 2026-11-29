@@ -52,6 +52,7 @@ from .logic import (
     v2l_enabled,
 )
 from .utils import create_device_info
+from .naming import use_translated_name
 from .trip_stats import (
     compact_india_origin,
     compact_india_provenance,
@@ -986,6 +987,7 @@ class SAICMGMileageSensor(CoordinatorEntity, SensorEntity):
         """Initialize the sensor."""
         super().__init__(coordinator)
         self._name = name
+        use_translated_name(self, self._name)
         self._field = field
         self._status_type = status_type
         self._charging_status_type = charging_status_type
@@ -1010,10 +1012,6 @@ class SAICMGMileageSensor(CoordinatorEntity, SensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def available(self):
@@ -1201,6 +1199,7 @@ class SAICMGVehicleSensor(CoordinatorEntity, SensorEntity):
         """Initialize the sensor."""
         super().__init__(coordinator)
         self._name = name
+        use_translated_name(self, self._name)
         self._field = field
         self._status_type = status_type
         self._factor = factor
@@ -1229,10 +1228,6 @@ class SAICMGVehicleSensor(CoordinatorEntity, SensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def available(self):
@@ -1473,6 +1468,7 @@ class SAICMGVehicleDetailSensor(CoordinatorEntity, SensorEntity):
         """Initialize the sensor."""
         super().__init__(coordinator)
         self._name = name
+        use_translated_name(self, self._name)
         self._field = field
         self._data_type = data_type
         vin_info = self.coordinator.vin_info
@@ -1484,10 +1480,6 @@ class SAICMGVehicleDetailSensor(CoordinatorEntity, SensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def available(self):
@@ -1540,13 +1532,9 @@ class SAICMGVINSensor(CoordinatorEntity, SensorEntity):
         vin_info = coordinator.vin_info
         self._vin = vin_info.vin
         self._attr_unique_id = f"{entry.entry_id}_{vin_info.vin}_vin"
+        use_translated_name(self, "VIN")
         self._device_info = create_device_info(coordinator, entry.entry_id)
 
-    @property
-    def name(self):
-        """Return the sensor name."""
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} VIN"
 
     @property
     def native_value(self) -> str:
@@ -1617,6 +1605,7 @@ class SAICMGHeatedSeatLevelSensor(CoordinatorEntity, SensorEntity):
         """
         super().__init__(coordinator)
         self._name = name
+        use_translated_name(self, self._name)
         self._field = field
         self._on_off = on_off
         self._attr_device_class = device_class
@@ -1640,11 +1629,6 @@ class SAICMGHeatedSeatLevelSensor(CoordinatorEntity, SensorEntity):
         """Return the unique ID of the sensor."""
         return self._unique_id
 
-    @property
-    def name(self):
-        """Return the name of the sensor."""
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def available(self):
@@ -1724,6 +1708,7 @@ class SAICMGSteeringWheelHeatSensor(CoordinatorEntity, SensorEntity):
         """Initialize the sensor."""
         super().__init__(coordinator)
         self._name = name
+        use_translated_name(self, self._name)
         self._field = field
         self._attr_device_class = device_class
         self._attr_native_unit_of_measurement = unit
@@ -1745,11 +1730,6 @@ class SAICMGSteeringWheelHeatSensor(CoordinatorEntity, SensorEntity):
         """Return the unique ID of the sensor."""
         return self._unique_id
 
-    @property
-    def name(self):
-        """Return the name of the sensor."""
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def available(self):
@@ -1840,6 +1820,7 @@ class SAICMGElectricRangeSensor(CoordinatorEntity, SensorEntity):
         """Initialize the sensor."""
         super().__init__(coordinator)
         self._name = name
+        use_translated_name(self, self._name)
         self._field = field
         self._status_type = status_type
         self._charging_status_type = charging_status_type
@@ -1863,10 +1844,6 @@ class SAICMGElectricRangeSensor(CoordinatorEntity, SensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def available(self):
@@ -2045,6 +2022,7 @@ class SAICMGInstantPowerSensor(CoordinatorEntity, SensorEntity):
         """Initialize the sensor."""
         super().__init__(coordinator)
         self._name = name
+        use_translated_name(self, self._name)
         self._device_class = device_class
         self._unit = unit
         self._state_class = state_class
@@ -2068,10 +2046,6 @@ class SAICMGInstantPowerSensor(CoordinatorEntity, SensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def available(self):
@@ -2186,6 +2160,7 @@ class SAICMGSOCSensor(CoordinatorEntity, SensorEntity):
         """Initialize the sensor."""
         super().__init__(coordinator)
         self._name = name
+        use_translated_name(self, self._name)
         self._field_basic = field_basic
         self._field_charging = field_charging
         self._status_type = status_type
@@ -2207,10 +2182,6 @@ class SAICMGSOCSensor(CoordinatorEntity, SensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def available(self):
@@ -2321,6 +2292,7 @@ class SAICMGChargingCurrentSensor(CoordinatorEntity, SensorEntity):
         """Initialize the sensor."""
         super().__init__(coordinator)
         self._name = name
+        use_translated_name(self, self._name)
         self._field = field
         self._device_class = device_class
         self._unit = unit
@@ -2351,10 +2323,6 @@ class SAICMGChargingCurrentSensor(CoordinatorEntity, SensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def available(self):
@@ -2522,6 +2490,7 @@ class SAICMGChargingPowerSensor(CoordinatorEntity, SensorEntity):
         """Initialize the sensor."""
         super().__init__(coordinator)
         self._name = name
+        use_translated_name(self, self._name)
         self._device_class = device_class
         self._unit = unit
         self._state_class = state_class
@@ -2550,10 +2519,6 @@ class SAICMGChargingPowerSensor(CoordinatorEntity, SensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def available(self):
@@ -2807,6 +2772,7 @@ class SAICMGChargingSensor(CoordinatorEntity, SensorEntity):
         """Initialize the sensor."""
         super().__init__(coordinator)
         self._name = name
+        use_translated_name(self, self._name)
         self._field = field
         self._device_class = device_class
         self._unit = unit
@@ -2837,10 +2803,6 @@ class SAICMGChargingSensor(CoordinatorEntity, SensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def available(self):
@@ -3299,6 +3261,7 @@ class SAICMGChargingCurrentLimitSensor(CoordinatorEntity, SensorEntity):
         """Initialize the sensor."""
         super().__init__(coordinator)
         self._name = name
+        use_translated_name(self, self._name)
         self._field = field
         self._device_class = device_class
         self._unit = unit
@@ -3324,10 +3287,6 @@ class SAICMGChargingCurrentLimitSensor(CoordinatorEntity, SensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def available(self):
@@ -3401,6 +3360,7 @@ class SAICMGLastUpdateSensor(CoordinatorEntity, SensorEntity):
         """Initialize the sensor."""
         super().__init__(coordinator)
         self._name = name
+        use_translated_name(self, self._name)
         self._device_class = device_class
         self._unit = unit
         self._icon = icon
@@ -3416,9 +3376,6 @@ class SAICMGLastUpdateSensor(CoordinatorEntity, SensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        return f"{self._vin_info.brandName} {self._vin_info.modelName} {self._name}"
 
     @property
     def available(self):
@@ -3477,6 +3434,7 @@ class SAICMGNextUpdateSensor(CoordinatorEntity, SensorEntity):
         """Initialize the sensor."""
         super().__init__(coordinator)
         self._name = name
+        use_translated_name(self, self._name)
         self._device_class = device_class
         self._unit = unit
         self._icon = icon
@@ -3492,9 +3450,6 @@ class SAICMGNextUpdateSensor(CoordinatorEntity, SensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        return f"{self._vin_info.brandName} {self._vin_info.modelName} {self._name}"
 
     @property
     def available(self):
@@ -3554,6 +3509,7 @@ class SAICMGLastKeySeenSensor(CoordinatorEntity, SensorEntity):
         """Initialize the sensor."""
         super().__init__(coordinator)
         self._name = name
+        use_translated_name(self, self._name)
         self._attr_icon = icon
         self._attr_device_class = None
         self._attr_native_unit_of_measurement = None
@@ -3567,10 +3523,6 @@ class SAICMGLastKeySeenSensor(CoordinatorEntity, SensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def available(self):
@@ -3624,6 +3576,7 @@ class SAICMGTimestampSensor(CoordinatorEntity, SensorEntity):
         """Initialize the sensor."""
         super().__init__(coordinator)
         self._name = name
+        use_translated_name(self, self._name)
         self._field = field
         self._attr_device_class = device_class
         self._attr_icon = icon
@@ -3638,11 +3591,6 @@ class SAICMGTimestampSensor(CoordinatorEntity, SensorEntity):
         """Return the unique ID of the sensor."""
         return self._unique_id
 
-    @property
-    def name(self):
-        """Return the name of the sensor."""
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def available(self):
@@ -3695,6 +3643,7 @@ class SAICMGVehicleSpeedSensor(CoordinatorEntity, SensorEntity):
         """Initialize the sensor."""
         super().__init__(coordinator)
         self._name = name
+        use_translated_name(self, self._name)
         self._field = field
         self._status_type = status_type
         self._factor = factor
@@ -3712,11 +3661,6 @@ class SAICMGVehicleSpeedSensor(CoordinatorEntity, SensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        """Return the name of the sensor."""
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def available(self):
@@ -3778,7 +3722,7 @@ class SAICMGVehicleReachabilitySensor(CoordinatorEntity, SensorEntity):
         """Initialize the reachability sensor."""
         super().__init__(coordinator)
         self._vin = vin
-        self._attr_name = f"{vin_info.brandName} {vin_info.modelName} Reachability"
+        use_translated_name(self, "Reachability", key="vehicle_reachability")
         self._attr_unique_id = f"{entry.entry_id}_{vin}_vehicle_reachability"
         self._device_info = create_device_info(coordinator, entry.entry_id)
 
@@ -3880,7 +3824,7 @@ class SAICMGDataFreshnessSensor(CoordinatorEntity, SensorEntity):
         """Initialize the data freshness sensor."""
         super().__init__(coordinator)
         self._vin = vin
-        self._attr_name = f"{vin_info.brandName} {vin_info.modelName} Data Freshness"
+        use_translated_name(self, "Data Freshness")
         self._attr_unique_id = f"{entry.entry_id}_{vin}_data_freshness"
         self._device_info = create_device_info(coordinator, entry.entry_id)
 
@@ -3938,9 +3882,7 @@ class SAICMGChargingDataFreshnessSensor(CoordinatorEntity, SensorEntity):
         """Initialize the charging data freshness sensor."""
         super().__init__(coordinator)
         self._vin = vin
-        self._attr_name = (
-            f"{vin_info.brandName} {vin_info.modelName} Charging Data Freshness"
-        )
+        use_translated_name(self, "Charging Data Freshness")
         self._attr_unique_id = f"{entry.entry_id}_{vin}_charging_data_freshness"
         self._device_info = create_device_info(coordinator, entry.entry_id)
 
@@ -3994,9 +3936,7 @@ class SAICMGChargingDataLastUpdatedSensor(CoordinatorEntity, SensorEntity):
         """Initialize the charging data last-updated sensor."""
         super().__init__(coordinator)
         self._vin = vin
-        self._attr_name = (
-            f"{vin_info.brandName} {vin_info.modelName} Charging Data Last Updated"
-        )
+        use_translated_name(self, "Charging Data Last Updated")
         self._attr_unique_id = f"{entry.entry_id}_{vin}_charging_data_last_updated"
         self._device_info = create_device_info(coordinator, entry.entry_id)
 
@@ -4038,7 +3978,7 @@ class SAICMGClimateModeSensor(CoordinatorEntity, SensorEntity):
         """Initialize the Climate Mode sensor."""
         super().__init__(coordinator)
         self._vin = vin
-        self._attr_name = f"{vin_info.brandName} {vin_info.modelName} Climate Mode"
+        use_translated_name(self, "Climate Mode")
         self._attr_unique_id = f"{entry.entry_id}_{vin}_climate_mode_sensor"
         self._device_info = create_device_info(coordinator, entry.entry_id)
 
@@ -4130,6 +4070,7 @@ class SAICMGLastTripSensor(CoordinatorEntity, SensorEntity):
     ):
         super().__init__(coordinator)
         self._name = name
+        use_translated_name(self, self._name)
         self._key = key
         self._attr_device_class = device_class
         self._attr_native_unit_of_measurement = unit
@@ -4144,10 +4085,6 @@ class SAICMGLastTripSensor(CoordinatorEntity, SensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def device_info(self):
@@ -4199,6 +4136,7 @@ class SAICMGEfficiencySinceChargeSensor(CoordinatorEntity, SensorEntity):
         # name shown changed; the unique ID, so the entity ID of an existing
         # install, is the same.
         self._name = "Efficiency Since Last Charge (Driving and Parked)"
+        use_translated_name(self, self._name)
         self._attr_icon = "mdi:gauge"
         self._attr_device_class = ENERGY_DISTANCE_DEVICE_CLASS
         self._attr_native_unit_of_measurement = "km/kWh"
@@ -4211,10 +4149,6 @@ class SAICMGEfficiencySinceChargeSensor(CoordinatorEntity, SensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def device_info(self):
@@ -4274,7 +4208,7 @@ class _DrivingSinceChargeBase(CoordinatorEntity, SensorEntity):
     def __init__(self, coordinator, entry, name, key):
         super().__init__(coordinator)
         vin_info = coordinator.vin_info
-        self._attr_name = f"{vin_info.brandName} {vin_info.modelName} {name}"
+        use_translated_name(self, name)
         self._attr_unique_id = f"{entry.entry_id}_{vin_info.vin}_{key}"
         self._device_info = create_device_info(coordinator, entry.entry_id)
 
@@ -4424,7 +4358,7 @@ class SAICMGBatteryEnergySensor(CoordinatorEntity, SensorEntity):
     def __init__(self, coordinator, entry):
         super().__init__(coordinator)
         vin_info = coordinator.vin_info
-        self._attr_name = f"{vin_info.brandName} {vin_info.modelName} Battery Energy"
+        use_translated_name(self, "Battery Energy")
         self._attr_unique_id = f"{entry.entry_id}_{vin_info.vin}_battery_energy"
         self._attr_device_class = SensorDeviceClass.ENERGY_STORAGE
         self._attr_native_unit_of_measurement = UnitOfEnergy.KILO_WATT_HOUR
@@ -4511,6 +4445,7 @@ class SAICMGMeasuredBatteryCapacitySensor(CoordinatorEntity, SensorEntity):
     def __init__(self, coordinator, entry):
         super().__init__(coordinator)
         self._name = "Battery Capacity (Measured Over Time)"
+        use_translated_name(self, self._name)
         self._attr_icon = "mdi:battery-heart-variant"
         self._attr_device_class = SensorDeviceClass.ENERGY_STORAGE
         self._attr_native_unit_of_measurement = UnitOfEnergy.KILO_WATT_HOUR
@@ -4523,10 +4458,6 @@ class SAICMGMeasuredBatteryCapacitySensor(CoordinatorEntity, SensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def device_info(self):
@@ -4612,6 +4543,7 @@ class SAICMGBatteryHealthSensor(CoordinatorEntity, SensorEntity):
     def __init__(self, coordinator, entry):
         super().__init__(coordinator)
         self._name = "Battery Health (Estimated)"
+        use_translated_name(self, self._name)
         self._attr_icon = "mdi:battery-heart-outline"
         self._attr_native_unit_of_measurement = PERCENTAGE
         self._attr_state_class = "measurement"
@@ -4623,10 +4555,6 @@ class SAICMGBatteryHealthSensor(CoordinatorEntity, SensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def device_info(self):
@@ -4745,6 +4673,7 @@ class SAICMGLastChargeEnergySensor(CoordinatorEntity, SensorEntity):
     def __init__(self, coordinator, entry):
         super().__init__(coordinator)
         self._name = "Last Charge Energy"
+        use_translated_name(self, self._name)
         self._attr_icon = "mdi:battery-charging-medium"
         self._attr_device_class = SensorDeviceClass.ENERGY
         self._attr_native_unit_of_measurement = UnitOfEnergy.KILO_WATT_HOUR
@@ -4763,10 +4692,6 @@ class SAICMGLastChargeEnergySensor(CoordinatorEntity, SensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def device_info(self):
@@ -4810,6 +4735,7 @@ class SAICMGLastChargeRangeSensor(CoordinatorEntity, SensorEntity):
     def __init__(self, coordinator, entry):
         super().__init__(coordinator)
         self._name = "Last Charge Range Added"
+        use_translated_name(self, self._name)
         self._attr_icon = "mdi:map-marker-distance"
         self._attr_device_class = SensorDeviceClass.DISTANCE
         self._attr_native_unit_of_measurement = UnitOfLength.KILOMETERS
@@ -4822,10 +4748,6 @@ class SAICMGLastChargeRangeSensor(CoordinatorEntity, SensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def device_info(self):
@@ -4893,6 +4815,7 @@ class SAICMGLastChargeDurationSensor(CoordinatorEntity, SensorEntity):
     def __init__(self, coordinator, entry):
         super().__init__(coordinator)
         self._name = "Last Charge Duration"
+        use_translated_name(self, self._name)
         self._attr_icon = "mdi:timer-check-outline"
         self._attr_device_class = SensorDeviceClass.DURATION
         self._attr_native_unit_of_measurement = UnitOfTime.MINUTES
@@ -4906,10 +4829,6 @@ class SAICMGLastChargeDurationSensor(CoordinatorEntity, SensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def device_info(self):
@@ -4971,6 +4890,7 @@ class SAICMGChargeSessionDurationSensor(CoordinatorEntity, SensorEntity):
     def __init__(self, coordinator, entry):
         super().__init__(coordinator)
         self._name = "Charge Session Duration"
+        use_translated_name(self, self._name)
         self._attr_icon = "mdi:timer-sand"
         self._attr_device_class = SensorDeviceClass.DURATION
         self._attr_native_unit_of_measurement = UnitOfTime.MINUTES
@@ -4984,10 +4904,6 @@ class SAICMGChargeSessionDurationSensor(CoordinatorEntity, SensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def device_info(self):
@@ -5072,6 +4988,7 @@ class _SAICMGSimpleSensor(CoordinatorEntity, SensorEntity):
     def __init__(self, coordinator, entry):
         super().__init__(coordinator)
         self._name = self._label
+        use_translated_name(self, self._name)
         self._attr_state_class = "measurement"
         vin_info = coordinator.vin_info
         self._unique_id = f"{entry.entry_id}_{vin_info.vin}_{self._key}"
@@ -5082,10 +4999,6 @@ class _SAICMGSimpleSensor(CoordinatorEntity, SensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def device_info(self):
@@ -5600,6 +5513,7 @@ class SAICMGV2LOutputSensor(SAICMGChargerInputSensor):
         super().__init__(coordinator, entry, kind)
         self._key = f"v2l_output_{kind}"
         self._name = self._label = f"V2L Output {kind.capitalize()}"
+        use_translated_name(self, self._name)
         vin_info = coordinator.vin_info
         self._unique_id = f"{entry.entry_id}_{vin_info.vin}_{self._key}"
         if kind == "power":
@@ -5660,6 +5574,7 @@ class SAICMGEfficiencySinceResetSensor(CoordinatorEntity, SensorEntity):
     def __init__(self, coordinator, entry):
         super().__init__(coordinator)
         self._name = "Efficiency Since Charge (SOC)"
+        use_translated_name(self, self._name)
         self._attr_icon = "mdi:gauge"
         self._attr_device_class = ENERGY_DISTANCE_DEVICE_CLASS
         self._attr_native_unit_of_measurement = "km/kWh"
@@ -5672,10 +5587,6 @@ class SAICMGEfficiencySinceResetSensor(CoordinatorEntity, SensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def device_info(self):
@@ -5742,16 +5653,13 @@ class _SAICMGPushSensor(CoordinatorEntity, SensorEntity):
         super().__init__(coordinator)
         self._attr_entity_category = EntityCategory.DIAGNOSTIC
         self._unique_id = f"{entry.entry_id}_{coordinator.vin_info.vin}_{self._key}"
+        use_translated_name(self, self._label)
         self._device_info = create_device_info(coordinator, entry.entry_id)
 
     @property
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._label}"
 
     @property
     def device_info(self):

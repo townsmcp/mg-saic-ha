@@ -27,6 +27,7 @@ from .const import (
 from .backends import Feature, backend_supports
 from .errors import is_india_backend, raise_india_command_error
 from .utils import create_device_info
+from .naming import use_translated_name
 
 # Preset names used by the "mode_select" climate scheme (e.g. IS31P / MG S9 PHEV).
 # These are exposed as HA preset_modes for modes that don't map cleanly onto a
@@ -134,16 +135,13 @@ class SAICMGClimateEntity(CoordinatorEntity, ClimateEntity):
         self._series = vin_info.series
         self._scheme = coordinator.climate_control_scheme
 
-        self._attr_name = f"{vin_info.brandName} {vin_info.modelName} Climate"
+        # The "climate" translation key names the entity (#535) and gives the
+        # LOW/HIGH/defrost presets an icon each in icons.json, instead of
+        # plain dots on cards like Tile, which need an icon per preset_mode
+        # value to render one at all (#380, @joaommarques).
+        use_translated_name(self, "Climate", key="climate")
         self._attr_unique_id = f"{entry.entry_id}_{vin}_climate"
         self._attr_temperature_unit = UnitOfTemperature.CELSIUS
-        # Icon translation key (icons.json) -- lets the LOW/HIGH/defrost
-        # presets show a distinct icon each instead of plain dots on cards
-        # like Tile, which need an icon per preset_mode value to render one
-        # at all (#380, @joaommarques). Doesn't affect the entity's own name
-        # -- _attr_name above always takes precedence over a translation-key
-        # derived one when both are set.
-        self._attr_translation_key = "climate"
 
         self._device_info = create_device_info(coordinator, entry.entry_id)
 

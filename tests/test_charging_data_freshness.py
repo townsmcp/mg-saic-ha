@@ -26,6 +26,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 from test_erac_fallback import LOGIC, SENSOR
 import test_setup_and_config_flow  # noqa: F401 - loads the stubbed mg_saic package
+from entity_names import full_name  # noqa: E402 - names from the translations (#535)
 
 COORD_MOD = sys.modules["mg_saic.coordinator"]
 T0 = datetime(2026, 9, 21, 15, 47, tzinfo=timezone.utc)
@@ -125,7 +126,7 @@ class ChargingFreshnessEntityTests(unittest.TestCase):
             coordinator, NS(entry_id="e"), coordinator.vin_info, "VIN1"
         )
         self.assertEqual(entity._attr_unique_id, "e_VIN1_charging_data_freshness")
-        self.assertEqual(entity._attr_name, "MG HS Charging Data Freshness")
+        self.assertEqual(full_name(entity), "MG HS Charging Data Freshness")
         self.assertEqual(entity._attr_options, ["live", "stale", "no_data"])
         self.assertEqual(entity._attr_translation_key, "charging_data_freshness")
         self.assertTrue(entity.available)
@@ -144,7 +145,7 @@ class ChargingFreshnessEntityTests(unittest.TestCase):
             coordinator, NS(entry_id="e"), coordinator.vin_info, "VIN1"
         )
         self.assertEqual(entity._attr_unique_id, "e_VIN1_charging_data_last_updated")
-        self.assertEqual(entity._attr_name, "MG HS Charging Data Last Updated")
+        self.assertEqual(full_name(entity), "MG HS Charging Data Last Updated")
         self.assertTrue(entity.available)
         self.assertIsNone(entity.native_value)
         tracker.record_success(T0)

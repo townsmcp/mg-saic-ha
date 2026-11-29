@@ -11,6 +11,14 @@ Every entity the integration creates, what it means, and how battery capacity is
 The MG/SAIC Custom Integration provides the following sensors, binary sensors, and controls. Not all entities are available on every vehicle — availability depends on vehicle type (BEV, PHEV, HEV, ICE) and optional equipment.
  
 > **Looking for what "on"/"off" or a particular sensor value actually means?** See the [Entity States Reference](#entity-states-reference) section below — it lists every possible state for every status and control entity.
+
+### Entity names and your language
+
+*(From 2.0.0-beta18, #535.)* Entity names follow Home Assistant's own language (**Settings → System → General**, not your user profile's language): English, Dutch, Spanish, French or Portuguese. Any other language shows the English names, as before. Home Assistant puts the car's device name (brand and model, e.g. "MG MGS6 EV") in front of each name, so in English nothing has changed: "MG MGS6 EV Battery Heating" is still exactly that. This page uses the English names.
+
+- **Entity IDs don't change.** Cars already set up keep every entity ID, so automations, scripts and dashboards carry on working. Names you've given entities yourself are kept too.
+- **A car added from now on** gets its entity IDs from its names in Home Assistant's language. In English they're the same as before (`switch.mg_mgs6_ev_battery_heating`); on a Dutch Home Assistant a newly added car's would be in Dutch (for example `switch.mg_mgs6_ev_accuverwarming`).
+- **Renaming the car's device** (Settings → Devices) now renames its entities to match, as for most integrations. On Home Assistant 2026.11 and later that was already the case.
  
 ### SENSORS
  

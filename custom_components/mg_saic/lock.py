@@ -14,6 +14,7 @@ from .errors import (
     raise_india_command_error,
 )
 from .utils import create_device_info
+from .naming import use_translated_name
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
@@ -45,7 +46,7 @@ class SAICMGLockEntity(CoordinatorEntity, LockEntity):
         self._vin = vin
         self._vin_info = vin_info
 
-        self._attr_name = f"{vin_info.brandName} {vin_info.modelName} Lock"
+        use_translated_name(self, "Lock")
         self._attr_unique_id = f"{entry.entry_id}_{vin}_lock"
         self._attr_icon = "mdi:car-door-lock"
 

@@ -498,29 +498,239 @@
     }
   },
   "entity": {
-    "sensor": {
-      "vehicle_reachability": {
-        "state": {
-          "awake": "Réveillé",
-          "likely_asleep": "Probablement en veille",
-          "unreachable": "Injoignable"
-        }
+    "binary_sensor": {
+      "bonnet_status": {
+        "name": "État du capot"
       },
-      "data_freshness": {
-        "state": {
-          "live": "En direct",
-          "cached": "En cache",
-          "failed": "Échec"
+      "boot_status": {
+        "name": "État du coffre"
+      },
+      "charging_gun_state": {
+        "name": "État du pistolet de charge"
+      },
+      "data_refresh": {
+        "name": "Actualisation des données"
+      },
+      "dipped_beam_status": {
+        "name": "État des feux de croisement"
+      },
+      "door_front_left": {
+        "name": "Porte avant gauche"
+      },
+      "door_front_right": {
+        "name": "Porte avant droite"
+      },
+      "door_rear_left": {
+        "name": "Porte arrière gauche"
+      },
+      "door_rear_right": {
+        "name": "Porte arrière droite"
+      },
+      "engine_status": {
+        "name": "État du moteur"
+      },
+      "handbrake": {
+        "name": "Frein à main"
+      },
+      "hvac_status": {
+        "name": "État de la climatisation"
+      },
+      "lock_status": {
+        "name": "État du verrouillage"
+      },
+      "main_beam_status": {
+        "name": "État des feux de route"
+      },
+      "side_light_status": {
+        "name": "État des feux de position"
+      },
+      "sunroof_status": {
+        "name": "État du toit ouvrant"
+      },
+      "tyre_pressure_low": {
+        "name": "Pression basse des pneus"
+      },
+      "ventilation": {
+        "name": "Ventilation"
+      },
+      "wheel_tyre_monitor_status": {
+        "name": "État de la surveillance des pneus"
+      },
+      "window_front_left": {
+        "name": "Vitre avant gauche"
+      },
+      "window_front_right": {
+        "name": "Vitre avant droite"
+      },
+      "window_rear_left": {
+        "name": "Vitre arrière gauche"
+      },
+      "window_rear_right": {
+        "name": "Vitre arrière droite"
+      }
+    },
+    "button": {
+      "close_boot": {
+        "name": "Fermer le hayon"
+      },
+      "close_windows": {
+        "name": "Fermer les vitres"
+      },
+      "open_boot": {
+        "name": "Ouvrir le hayon"
+      },
+      "open_windows": {
+        "name": "Ouvrir les vitres"
+      },
+      "trigger_alarm": {
+        "name": "Déclencher l'alarme"
+      },
+      "update_vehicle_data": {
+        "name": "Mettre à jour les données du véhicule"
+      },
+      "ventilate_windows": {
+        "name": "Entrouvrir les vitres"
+      }
+    },
+    "climate": {
+      "climate": {
+        "name": "Climatisation",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "none": "Aucun",
+              "low": "LOW",
+              "high": "HIGH",
+              "front_windscreen": "Pare-brise avant",
+              "rear_windscreen": "Lunette arrière"
+            }
+          }
         }
+      }
+    },
+    "datetime": {
+      "holiday_mode_until": {
+        "name": "Mode vacances jusqu'au"
+      }
+    },
+    "device_tracker": {
+      "gps_location": {
+        "name": "Position GPS"
+      }
+    },
+    "event": {
+      "command_errors": {
+        "name": "Erreurs de commande",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "command_error": "Échec de la commande",
+              "command_limit_reached": "Limite de commandes atteinte",
+              "vehicle_not_locked": "Véhicule non verrouillé",
+              "command_rejected": "Commande rejetée"
+            }
+          }
+        }
+      }
+    },
+    "lock": {
+      "lock": {
+        "name": "Verrouillage"
+      }
+    },
+    "number": {
+      "climate_target_temperature": {
+        "name": "Température cible de la climatisation"
+      },
+      "target_soc": {
+        "name": "SOC cible"
+      }
+    },
+    "select": {
+      "charging_current_limit": {
+        "name": "Limite de l'intensité de charge"
+      },
+      "climate_mode": {
+        "name": "Mode de climatisation"
+      },
+      "heated_seat_front_left_level": {
+        "name": "Niveau du siège chauffant avant gauche"
+      },
+      "heated_seat_front_right_level": {
+        "name": "Niveau du siège chauffant avant droit"
+      },
+      "scheduled_charging_mode": {
+        "name": "Mode de charge programmée"
+      }
+    },
+    "sensor": {
+      "added_electric_range": {
+        "name": "Autonomie électrique ajoutée"
+      },
+      "ancillary_battery_voltage": {
+        "name": "Tension de la batterie auxiliaire"
+      },
+      "battery_capacity_measured_over_time": {
+        "name": "Capacité de la batterie (mesurée dans le temps)"
+      },
+      "battery_energy": {
+        "name": "Énergie de la batterie"
+      },
+      "battery_health_estimated": {
+        "name": "Santé de la batterie (estimée)"
+      },
+      "battery_heating_status": {
+        "name": "État du chauffage de la batterie"
+      },
+      "brand": {
+        "name": "Marque"
+      },
+      "charge_session_duration": {
+        "name": "Durée de la session de charge"
+      },
+      "charger_input_current": {
+        "name": "Intensité d'entrée du chargeur"
+      },
+      "charger_input_power": {
+        "name": "Puissance d'entrée du chargeur"
+      },
+      "charger_input_voltage": {
+        "name": "Tension d'entrée du chargeur"
+      },
+      "charging_completion_time": {
+        "name": "Heure de fin de charge"
+      },
+      "charging_current": {
+        "name": "Intensité de charge"
+      },
+      "charging_current_limit": {
+        "name": "Limite de l'intensité de charge"
       },
       "charging_data_freshness": {
+        "name": "Fraîcheur des données de charge",
         "state": {
           "live": "En direct",
           "stale": "Obsolète",
           "no_data": "Aucune donnée"
         }
       },
+      "charging_data_last_updated": {
+        "name": "Dernière mise à jour des données de charge"
+      },
+      "charging_duration": {
+        "name": "Durée de charge"
+      },
+      "charging_power": {
+        "name": "Puissance de charge"
+      },
+      "charging_status": {
+        "name": "Statut de la recharge"
+      },
+      "charging_voltage": {
+        "name": "Tension de charge"
+      },
       "climate_mode": {
+        "name": "Mode de climatisation",
         "state": {
           "off": "Éteint",
           "cool": "Refroidissement",
@@ -532,7 +742,124 @@
           "unknown": "Inconnu"
         }
       },
+      "colour": {
+        "name": "Couleur"
+      },
+      "data_freshness": {
+        "name": "Fraîcheur des données",
+        "state": {
+          "live": "En direct",
+          "cached": "En cache",
+          "failed": "Échec"
+        }
+      },
+      "efficiency_since_charge_soc": {
+        "name": "Efficacité depuis la charge (SOC)"
+      },
+      "efficiency_since_last_charge_driving_and_parked": {
+        "name": "Efficacité depuis la dernière charge (conduite et stationnement)"
+      },
+      "efficiency_since_last_charge_driving_only": {
+        "name": "Efficacité depuis la dernière charge (conduite seule)"
+      },
+      "electric_range": {
+        "name": "Autonomie électrique"
+      },
+      "estimated_range_after_charging": {
+        "name": "Autonomie estimée après la charge"
+      },
+      "exterior_temperature": {
+        "name": "Température extérieure"
+      },
+      "front_left_heated_seat_level": {
+        "name": "Niveau du siège chauffant avant gauche"
+      },
+      "front_right_heated_seat_level": {
+        "name": "Niveau du siège chauffant avant droit"
+      },
+      "fuel_level": {
+        "name": "Niveau de carburant"
+      },
+      "fuel_range": {
+        "name": "Autonomie carburant"
+      },
+      "instant_power": {
+        "name": "Puissance instantanée"
+      },
+      "interior_temperature": {
+        "name": "Température intérieure"
+      },
+      "journey_distance": {
+        "name": "Distance du trajet"
+      },
+      "last_charge_duration": {
+        "name": "Durée de la dernière charge"
+      },
+      "last_charge_energy": {
+        "name": "Énergie de la dernière charge"
+      },
+      "last_charge_range_added": {
+        "name": "Autonomie ajoutée lors de la dernière charge"
+      },
+      "last_charging_stopped_push": {
+        "name": "Dernière notification push de fin de charge"
+      },
+      "last_key_seen": {
+        "name": "Clé vue pour la dernière fois"
+      },
+      "last_powered_off": {
+        "name": "Dernière mise à l'arrêt"
+      },
+      "last_powered_on": {
+        "name": "Dernière mise en marche"
+      },
+      "last_push_received": {
+        "name": "Dernière notification push reçue"
+      },
+      "last_start_push": {
+        "name": "Dernière notification push de démarrage"
+      },
+      "last_trip_distance": {
+        "name": "Distance du dernier trajet"
+      },
+      "last_trip_efficiency": {
+        "name": "Efficacité du dernier trajet"
+      },
+      "last_trip_fuel_economy": {
+        "name": "Consommation de carburant du dernier trajet"
+      },
+      "last_update_time": {
+        "name": "Heure de la dernière mise à jour"
+      },
+      "last_vehicle_activity": {
+        "name": "Dernière activité du véhicule"
+      },
+      "mileage": {
+        "name": "Kilométrage"
+      },
+      "mileage_since_last_charge": {
+        "name": "Distance depuis la dernière charge"
+      },
+      "model": {
+        "name": "Modèle"
+      },
+      "model_year": {
+        "name": "Année du modèle"
+      },
+      "next_update_time": {
+        "name": "Heure de la prochaine mise à jour"
+      },
+      "parked_energy_since_last_charge": {
+        "name": "Énergie consommée à l'arrêt depuis la dernière charge"
+      },
+      "power_mode": {
+        "name": "Mode d'alimentation"
+      },
+      "power_usage_since_last_charge": {
+        "name": "Consommation d'énergie depuis la dernière charge"
+      },
       "push_status": {
+        "name": "État des notifications push",
         "state": {
           "off": "Désactivé",
           "connecting": "Connexion",
@@ -552,35 +879,144 @@
             }
           }
         }
+      },
+      "rear_left_heated_seat_status": {
+        "name": "État du siège chauffant arrière gauche"
+      },
+      "rear_right_heated_seat_status": {
+        "name": "État du siège chauffant arrière droit"
+      },
+      "remaining_charging_time": {
+        "name": "Temps de charge restant"
+      },
+      "requested_charging_current": {
+        "name": "Intensité de charge demandée"
+      },
+      "series": {
+        "name": "Série"
+      },
+      "speed": {
+        "name": "Vitesse"
+      },
+      "state_of_charge": {
+        "name": "État de charge"
+      },
+      "steering_wheel_heat": {
+        "name": "État du volant chauffant"
+      },
+      "target_soc": {
+        "name": "SOC cible"
+      },
+      "total_battery_capacity": {
+        "name": "Capacité totale de la batterie"
+      },
+      "tyre_pressure_front_left": {
+        "name": "Pression du pneu avant gauche"
+      },
+      "tyre_pressure_front_right": {
+        "name": "Pression du pneu avant droit"
+      },
+      "tyre_pressure_rear_left": {
+        "name": "Pression du pneu arrière gauche"
+      },
+      "tyre_pressure_rear_right": {
+        "name": "Pression du pneu arrière droit"
+      },
+      "v2l_discharge_remaining_time": {
+        "name": "Temps de décharge V2L restant"
+      },
+      "v2l_output_current": {
+        "name": "Intensité de sortie V2L"
+      },
+      "v2l_output_power": {
+        "name": "Puissance de sortie V2L"
+      },
+      "v2l_output_voltage": {
+        "name": "Tension de sortie V2L"
+      },
+      "v2l_range_at_discharge_limit": {
+        "name": "Autonomie à la limite de décharge V2L"
+      },
+      "vehicle_reachability": {
+        "name": "Joignabilité",
+        "state": {
+          "awake": "Réveillé",
+          "likely_asleep": "Probablement en veille",
+          "unreachable": "Injoignable"
+        }
+      },
+      "vin": {
+        "name": "VIN"
       }
     },
-    "event": {
-      "command_errors": {
-        "state_attributes": {
-          "event_type": {
-            "state": {
-              "command_error": "Échec de la commande",
-              "command_limit_reached": "Limite de commandes atteinte",
-              "vehicle_not_locked": "Véhicule non verrouillé",
-              "command_rejected": "Commande rejetée"
-            }
-          }
-        }
+    "switch": {
+      "air_conditioning": {
+        "name": "Air conditionné"
+      },
+      "battery_heating": {
+        "name": "Chauffage de la batterie"
+      },
+      "battery_heating_schedule": {
+        "name": "Planification du chauffage de la batterie"
+      },
+      "charging": {
+        "name": "Charge"
+      },
+      "charging_port_lock": {
+        "name": "Verrouillage du port de charge"
+      },
+      "front_defrost": {
+        "name": "Dégivrage avant"
+      },
+      "heated_seat_front_left": {
+        "name": "Siège chauffant avant gauche"
+      },
+      "heated_seat_front_right": {
+        "name": "Siège chauffant avant droit"
+      },
+      "heated_seat_rear_left": {
+        "name": "Siège chauffant arrière gauche"
+      },
+      "heated_seat_rear_right": {
+        "name": "Siège chauffant arrière droit"
+      },
+      "heated_steering_wheel": {
+        "name": "Volant chauffant"
+      },
+      "holiday_mode": {
+        "name": "Mode vacances"
+      },
+      "holiday_mode_fully_quiet": {
+        "name": "Mode vacances entièrement silencieux"
+      },
+      "negative_charging_values": {
+        "name": "Valeurs de charge négatives"
+      },
+      "quiet_charging": {
+        "name": "Charge silencieuse"
+      },
+      "rear_window_defrost": {
+        "name": "Dégivrage de la lunette arrière"
+      },
+      "sunroof": {
+        "name": "Toit ouvrant"
       }
     },
-    "climate": {
-      "climate": {
-        "state_attributes": {
-          "preset_mode": {
-            "state": {
-              "none": "Aucun",
-              "low": "LOW",
-              "high": "HIGH",
-              "front_windscreen": "Pare-brise avant",
-              "rear_windscreen": "Lunette arrière"
-            }
-          }
-        }
+    "time": {
+      "battery_heating_schedule_time": {
+        "name": "Heure du chauffage programmé de la batterie"
+      },
+      "quiet_charging_end": {
+        "name": "Fin de la charge silencieuse"
+      },
+      "quiet_charging_start": {
+        "name": "Début de la charge silencieuse"
+      },
+      "scheduled_charging_end": {
+        "name": "Fin de la charge programmée"
+      },
+      "scheduled_charging_start": {
+        "name": "Début de la charge programmée"
       }
     }
   },
