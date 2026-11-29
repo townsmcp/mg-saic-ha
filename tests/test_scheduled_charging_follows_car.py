@@ -85,7 +85,7 @@ class FollowsTheCarTests(unittest.TestCase):
         asyncio.run(self.start.async_set_value(time(0, 15)))
         self.assertEqual(self.start.native_value, time(0, 15))
 
-        asyncio.run(self.mode.async_select_option("Until Scheduled Time"))
+        asyncio.run(self.mode.async_select_option("until_scheduled_time"))
         sent_start = self.client.set_scheduled_charging.await_args.args[1]
         self.assertEqual(sent_start, time(0, 15))
         # Still shown until the car has reported.
@@ -107,13 +107,13 @@ class FollowsTheCarTests(unittest.TestCase):
     def test_a_failed_send_keeps_it(self):
         self.client.set_scheduled_charging.side_effect = RuntimeError("return code 4")
         asyncio.run(self.start.async_set_value(time(0, 15)))
-        asyncio.run(self.mode.async_select_option("Until Scheduled Time"))
+        asyncio.run(self.mode.async_select_option("until_scheduled_time"))
         _poll(self.c, _car(1, 30), datetime.now(timezone.utc) + timedelta(minutes=5))
         self.assertEqual(self.start.native_value, time(0, 15))
 
     def test_a_new_time_after_sending_is_held_until_sent(self):
         asyncio.run(self.start.async_set_value(time(0, 15)))
-        asyncio.run(self.mode.async_select_option("Until Scheduled Time"))
+        asyncio.run(self.mode.async_select_option("until_scheduled_time"))
         asyncio.run(self.start.async_set_value(time(2, 0)))
         _poll(self.c, _car(0, 15), datetime.now(timezone.utc) + timedelta(minutes=5))
         self.assertEqual(self.start.native_value, time(2, 0))
@@ -132,7 +132,7 @@ class NewestChangeWinsTests(unittest.TestCase):
         self.assertEqual(self.start.extra_state_attributes["source"], "car")
         # And a later mode change sends the app's time, not the old one.
         client = NS(set_scheduled_charging=AsyncMock())
-        asyncio.run(_mode(self.c, client).async_select_option("Until Scheduled Time"))
+        asyncio.run(_mode(self.c, client).async_select_option("until_scheduled_time"))
         self.assertEqual(client.set_scheduled_charging.await_args.args[1], time(1, 0))
 
     def test_an_unchanged_car_keeps_it(self):
@@ -154,7 +154,7 @@ class AttributeTests(unittest.TestCase):
         asyncio.run(self.start.async_set_value(time(0, 15)))
         self.assertEqual(self._attrs(), {"source": "not_sent", "car_time": "01:30"})
         client = NS(set_scheduled_charging=AsyncMock())
-        asyncio.run(_mode(self.c, client).async_select_option("Until Scheduled Time"))
+        asyncio.run(_mode(self.c, client).async_select_option("until_scheduled_time"))
         self.assertEqual(self._attrs(), {"source": "sent", "car_time": "01:30"})
         _poll(self.c, _car(0, 15), datetime.now(timezone.utc) + timedelta(seconds=1))
         self.assertEqual(self._attrs(), {"source": "car", "car_time": "00:15"})

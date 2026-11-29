@@ -43,7 +43,7 @@ Home Assistant's voice assistants, the MCP bridge, and some automations can only
 
 - **Air Conditioning** *(switch)* — turns the AC on/off. This is the one an assistant can toggle by voice. Turning it **on runs the AC at whatever temperature is currently set** — it does not force a hot/cold extreme.
 - **Climate Target Temperature** *(number)* — the setpoint as a plain number. Display-only, exactly like the climate slider: changing it never sends a command; it rides along with the next AC command. *(From 2.0.0-beta11)* It's kept across a Home Assistant restart; before, a restart put it back to 22 °C.
-- **Climate Mode** *(select)* — `Off` / `Cool` / `Fan Only` (and `Heat` where supported). Not shown on simple-AC models that only have `Cool`.
+- **Climate Mode** *(select)* — Off / Cool / Fan only / Heat/cool (and Heat where supported). Not shown on simple-AC models that only have Cool. From 2.0.0 its options are the climate entity's own HVAC mode values (`off`, `cool`, `fan_only`, `heat_cool`, `heat`), which is what `select.select_option` takes; see [State values from 2.0.0](sensors.md#state-values-from-200).
 - **Climate Mode** *(sensor)* — a detailed read-back of the mode the car is actually running (`off` / `cool` / `fan_only` / `heat` / `defrost`), so an assistant or automation can confirm the result — more than the simple on/off HVAC Status. It also reports **On (under car control)** when the car's climate is running under **local** control (i.e. you're driving with it on from the dashboard) rather than from a remote command — see below.
 
 All of these mirror the climate entity, so you can mix and match: set the temperature with the number, turn it on with the switch, and read the result from the sensor. The 3-command limit still applies — only turning the AC on/off or changing mode sends a command.
@@ -263,7 +263,7 @@ If every attempt fails with return code 4 while other commands work, your car pr
 
 | Control | What it does |
 |---|---|
-| **Scheduled Charging Mode** | `Disabled`, `Until Target SOC` or `Until Scheduled Time`. **Changing it sends one command**, with the mode and both times |
+| **Scheduled Charging Mode** | Disabled, Until Target SOC or Until Scheduled Time (`disabled`, `until_target_soc`, `until_scheduled_time` from 2.0.0, the same as `mg_saic.set_scheduled_charging`). **Changing it sends one command**, with the mode and both times |
 | **Scheduled Charging Start / End** | The charging window. **Changing these sends nothing on its own**: the times are held in Home Assistant and sent the next time you change the mode, so changing both costs one command, not two |
 
 **What you see in the Start and End boxes** *(from 1.4.0-beta22)*: their `source` attribute says where the time shown comes from, and `car_time` is the time the car has, so you can compare the two.

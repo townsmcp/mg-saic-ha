@@ -56,9 +56,19 @@ ENTRY = NS(entry_id="e")
 
 class StatusTests(unittest.TestCase):
     def test_labels(self):
-        self.assertIn('11: "V2L Adapter Connected"', SENSOR_SOURCE)
-        self.assertIn('14: "V2X Discharge Stopped"', SENSOR_SOURCE)
-        self.assertNotIn('11: "Super Offboard Charging"', SENSOR_SOURCE)
+        # Keys from 2.0.0 (state_keys.py), with the English words in en.json.
+        import importlib.util
+        import json
+        spec = importlib.util.spec_from_file_location("state_keys", PKG / "state_keys.py")
+        state_keys = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(state_keys)
+        en = json.loads((PKG / "translations" / "en.json").read_text())
+        labels = en["entity"]["sensor"]["charging_status"]["state"]
+        self.assertEqual(state_keys.CHARGING_STATUS_BY_CODE[11], "v2l_adapter_connected")
+        self.assertEqual(state_keys.CHARGING_STATUS_BY_CODE[14], "v2x_discharge_stopped")
+        self.assertEqual(labels["v2l_adapter_connected"], "V2L Adapter Connected")
+        self.assertEqual(labels["v2x_discharge_stopped"], "V2X Discharge Stopped")
+        self.assertNotIn("Super Offboard Charging", labels.values())
 
 
 class PollingTests(unittest.TestCase):

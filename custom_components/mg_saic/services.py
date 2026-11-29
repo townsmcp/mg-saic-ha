@@ -27,6 +27,7 @@ from .const import (
     BatterySoc,
 )
 from .cached_status import summarise_cached_status
+from . import state_keys
 
 SERVICE_CONTROL_CHARGING_PORT_LOCK = "control_charging_port_lock"
 SERVICE_READ_CACHED_STATUS = "read_cached_status"
@@ -99,8 +100,10 @@ SERVICE_START_CLIMATE_SCHEMA = None
 SERVICE_SET_CHARGING_CURRENT_LIMIT_SCHEMA = vol.Schema(
     {
         vol.Required("vin"): cv.string,
-        vol.Required("current_limit"): vol.In(
-            [e.limit for e in ChargeCurrentLimitOption]
+        # Keys from 2.0.0 ("16a"); the old wording ("16A", "0A (Ignore)")
+        # still works.
+        vol.Required("current_limit"): vol.All(
+            cv.string, state_keys.to_key, vol.In(state_keys.CURRENT_LIMIT_OPTIONS)
         ),
     }
 )

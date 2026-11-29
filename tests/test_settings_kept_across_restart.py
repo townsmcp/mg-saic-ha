@@ -40,19 +40,28 @@ def _seat(last_state, *, pending=None, car_level=0):
 
 class SeatLevelTests(unittest.TestCase):
     def test_a_chosen_level_comes_back(self):
-        for option, level in (("Low", 1), ("Medium", 2), ("High", 3)):
+        for option, level in (("low", 1), ("medium", 2), ("high", 3)):
             select = _seat(option)
             asyncio.run(select.async_added_to_hass())
             self.assertEqual(select.coordinator.pending_seat_levels["front_left"], level)
             self.assertEqual(select.current_option, option)
             select.async_write_ha_state.assert_called_once()
 
+    def test_a_level_saved_before_2_0_0_comes_back(self):
+        # Saved before the options became keys: the old word.
+        for option, level, key in (("Low", 1, "low"), ("Medium", 2, "medium"), ("High", 3, "high")):
+            select = _seat(option)
+            asyncio.run(select.async_added_to_hass())
+            self.assertEqual(select.coordinator.pending_seat_levels["front_left"], level)
+            self.assertEqual(select.current_option, key)
+
     def test_off_is_left_to_the_car(self):
         # Restoring Off would hide the car's level if the seat is heating now.
-        select = _seat("Off", car_level=2)
-        asyncio.run(select.async_added_to_hass())
-        self.assertNotIn("front_left", select.coordinator.pending_seat_levels)
-        self.assertEqual(select.current_option, "Medium")
+        for off in ("off", "Off"):
+            select = _seat(off, car_level=2)
+            asyncio.run(select.async_added_to_hass())
+            self.assertNotIn("front_left", select.coordinator.pending_seat_levels)
+            self.assertEqual(select.current_option, "medium")
 
     def test_nothing_to_restore(self):
         for state in (None, "unknown", "unavailable"):
@@ -61,12 +70,12 @@ class SeatLevelTests(unittest.TestCase):
             self.assertEqual(select.coordinator.pending_seat_levels, {}, state)
 
     def test_a_level_already_chosen_wins(self):
-        select = _seat("High", pending=1)
+        select = _seat("high", pending=1)
         asyncio.run(select.async_added_to_hass())
         self.assertEqual(select.coordinator.pending_seat_levels["front_left"], 1)
 
     def test_the_switch_then_uses_it(self):
-        select = _seat("High")
+        select = _seat("high")
         asyncio.run(select.async_added_to_hass())
         switch = MODS["switch"].SAICMGHeatedSeatSwitch.__new__(MODS["switch"].SAICMGHeatedSeatSwitch)
         switch.coordinator = select.coordinator

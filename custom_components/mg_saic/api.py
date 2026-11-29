@@ -45,7 +45,7 @@ saic_message = saic_message_of
 
 
 def _current_limit_label(code):
-    """The select's label for a reported limit code, e.g. 0 -> "0A (Ignore)"."""
+    """The English label for a reported limit code, e.g. 0 -> "0A (Ignore)" (for logs and errors)."""
     for option in ChargeCurrentLimitOption:
         if option.value == code:
             return option.limit

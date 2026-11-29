@@ -648,19 +648,50 @@
     },
     "select": {
       "charging_current_limit": {
-        "name": "Laadstroomlimiet"
+        "name": "Laadstroomlimiet",
+        "state": {
+          "0a": "0A (negeren)",
+          "6a": "6A",
+          "8a": "8A",
+          "16a": "16A",
+          "max": "Max"
+        }
       },
       "climate_mode": {
-        "name": "Klimaatmodus"
+        "name": "Klimaatmodus",
+        "state": {
+          "off": "Uit",
+          "cool": "Koelen",
+          "fan_only": "Alleen ventilator",
+          "heat_cool": "Verwarmen/koelen",
+          "heat": "Verwarmen"
+        }
       },
       "heated_seat_front_left_level": {
-        "name": "Niveau stoelverwarming linksvoor"
+        "name": "Niveau stoelverwarming linksvoor",
+        "state": {
+          "off": "Uit",
+          "low": "Laag",
+          "medium": "Middel",
+          "high": "Hoog"
+        }
       },
       "heated_seat_front_right_level": {
-        "name": "Niveau stoelverwarming rechtsvoor"
+        "name": "Niveau stoelverwarming rechtsvoor",
+        "state": {
+          "off": "Uit",
+          "low": "Laag",
+          "medium": "Middel",
+          "high": "Hoog"
+        }
       },
       "scheduled_charging_mode": {
-        "name": "Modus gepland laden"
+        "name": "Modus gepland laden",
+        "state": {
+          "disabled": "Uitgeschakeld",
+          "until_target_soc": "Tot doellaadniveau",
+          "until_scheduled_time": "Tot geplande tijd"
+        }
       }
     },
     "sensor": {
@@ -680,7 +711,12 @@
         "name": "Accugezondheid (geschat)"
       },
       "battery_heating_status": {
-        "name": "Status accuverwarming"
+        "name": "Status accuverwarming",
+        "state": {
+          "on": "Aan",
+          "off": "Uit",
+          "unknown": "Onbekend"
+        }
       },
       "brand": {
         "name": "Merk"
@@ -704,7 +740,15 @@
         "name": "Laadstroom"
       },
       "charging_current_limit": {
-        "name": "Laadstroomlimiet"
+        "name": "Laadstroomlimiet",
+        "state": {
+          "0a": "0A (negeren)",
+          "6a": "6A",
+          "8a": "8A",
+          "16a": "16A",
+          "max": "Max",
+          "unknown": "Onbekend"
+        }
       },
       "charging_data_freshness": {
         "name": "Actualiteit laadgegevens",
@@ -724,7 +768,25 @@
         "name": "Laadvermogen"
       },
       "charging_status": {
-        "name": "Laadstatus"
+        "name": "Laadstatus",
+        "state": {
+          "unplugged": "Niet aangesloten",
+          "charging_ac": "Laden (AC)",
+          "charging_finished": "Laden voltooid",
+          "charging": "Laden",
+          "fault_charging": "Laadfout",
+          "connecting": "Verbinden",
+          "unrecognized_connection": "Niet-herkende verbinding",
+          "plugged_in": "Aangesloten",
+          "charging_stopped": "Laden gestopt",
+          "scheduled_charging": "Gepland laden",
+          "charging_dc": "Laden (DC)",
+          "v2l_adapter_connected": "V2L-adapter aangesloten",
+          "v2x_discharging": "V2X-ontladen",
+          "v2x_discharge_stopped": "V2X-ontladen gestopt",
+          "not_charging": "Niet aan het laden",
+          "unknown": "Onbekend"
+        }
       },
       "charging_voltage": {
         "name": "Laadspanning"
@@ -772,10 +834,24 @@
         "name": "Buitentemperatuur"
       },
       "front_left_heated_seat_level": {
-        "name": "Huidig niveau stoelverwarming linksvoor"
+        "name": "Huidig niveau stoelverwarming linksvoor",
+        "state": {
+          "off": "Uit",
+          "low": "Laag",
+          "medium": "Middel",
+          "high": "Hoog",
+          "unknown": "Onbekend"
+        }
       },
       "front_right_heated_seat_level": {
-        "name": "Huidig niveau stoelverwarming rechtsvoor"
+        "name": "Huidig niveau stoelverwarming rechtsvoor",
+        "state": {
+          "off": "Uit",
+          "low": "Laag",
+          "medium": "Middel",
+          "high": "Hoog",
+          "unknown": "Onbekend"
+        }
       },
       "fuel_level": {
         "name": "Brandstofniveau"
@@ -853,7 +929,14 @@
         "name": "Energieverbruik geparkeerd sinds laatste laadbeurt"
       },
       "power_mode": {
-        "name": "Contactstand"
+        "name": "Contactstand",
+        "state": {
+          "off": "Uit",
+          "accessory": "Accessoires",
+          "on": "Aan",
+          "start": "Starten",
+          "unknown": "Onbekend"
+        }
       },
       "power_usage_since_last_charge": {
         "name": "Energieverbruik sinds laatste laadbeurt"
@@ -881,10 +964,20 @@
         }
       },
       "rear_left_heated_seat_status": {
-        "name": "Status stoelverwarming linksachter"
+        "name": "Status stoelverwarming linksachter",
+        "state": {
+          "on": "Aan",
+          "off": "Uit",
+          "unknown": "Onbekend"
+        }
       },
       "rear_right_heated_seat_status": {
-        "name": "Status stoelverwarming rechtsachter"
+        "name": "Status stoelverwarming rechtsachter",
+        "state": {
+          "on": "Aan",
+          "off": "Uit",
+          "unknown": "Onbekend"
+        }
       },
       "remaining_charging_time": {
         "name": "Resterende laadtijd"
@@ -902,7 +995,12 @@
         "name": "Laadniveau"
       },
       "steering_wheel_heat": {
-        "name": "Status stuurverwarming"
+        "name": "Status stuurverwarming",
+        "state": {
+          "on": "Aan",
+          "off": "Uit",
+          "unknown": "Onbekend"
+        }
       },
       "target_soc": {
         "name": "Doellaadniveau"
@@ -1030,6 +1128,35 @@
             "description": "MG SAIC kan nu meldingen van SAIC ontvangen op het moment dat de auto begint of klaar is met laden, in plaats van elke minuut te controleren. Dat betekent minder vaak wekken van de 12V-accu van de auto en snellere updates.\n\nHiervoor moet deze integratie zijn ingelogd met een eigen SAIC-account, los van het account in de iSmart-app (dat je al zou moeten hebben). Je kunt dit weer uitzetten in de opties van de auto.\n\nKies Verzenden om het in te schakelen."
           }
         }
+      }
+    },
+    "state_values_changed": {
+      "title": "MG SAIC: sommige statussen en opties hebben nieuwe waarden",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "MG SAIC: sommige statussen en opties hebben nieuwe waarden",
+            "description": "Vanaf 2.0.0 kunnen de tekstsensoren en keuzelijsten in de taal van je Home Assistant worden getoond. Daarvoor zijn hun waarden nu sleutels in plaats van Engelse woorden: Laadstatus geeft `charging_ac` in plaats van `Charging (AC)`, een niveau van de stoelverwarming `low` in plaats van `Low`, de laadstroomlimiet `16a` in plaats van `16A`.\n\nJe dashboards zien er hetzelfde uit. Automatiseringen, scripts en templates die met de oude woorden vergelijken, hebben de nieuwe waarden nodig. De volledige lijst met oude en nieuwe waarden staat in de [documentatie]({docs_url}).\n\nKies Verzenden om dit bericht te verwijderen."
+          }
+        }
+      }
+    }
+  },
+  "selector": {
+    "current_limit": {
+      "options": {
+        "0a": "0A (negeren)",
+        "6a": "6A",
+        "8a": "8A",
+        "16a": "16A",
+        "max": "Max"
+      }
+    },
+    "scheduled_charging_mode": {
+      "options": {
+        "disabled": "Uitgeschakeld",
+        "until_target_soc": "Tot doellaadniveau",
+        "until_scheduled_time": "Tot geplande tijd"
       }
     }
   }

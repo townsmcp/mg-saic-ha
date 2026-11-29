@@ -19,6 +19,7 @@ The MG/SAIC Custom Integration provides the following sensors, binary sensors, a
 - **Entity IDs don't change.** Cars already set up keep every entity ID, so automations, scripts and dashboards carry on working. Names you've given entities yourself are kept too.
 - **A car added from now on** gets its entity IDs from its names in Home Assistant's language. In English they're the same as before (`switch.mg_mgs6_ev_battery_heating`); on a Dutch Home Assistant a newly added car's would be in Dutch (for example `switch.mg_mgs6_ev_accuverwarming`).
 - **Renaming the car's device** (Settings → Devices) now renames its entities to match, as for most integrations. On Home Assistant 2026.11 and later that was already the case.
+- **States and options** follow the language too, from 2.0.0-beta19. That one changes the values automations see: see [State values from 2.0.0](#state-values-from-200).
  
 ### SENSORS
  
@@ -347,7 +348,7 @@ automation:
     triggers:
       - trigger: state
         entity_id: sensor.YOUR_CAR_charging_status
-        to: "Charging (AC)"
+        to: "charging_ac"  # Charging (AC); before 2.0.0 the state was "Charging (AC)"
     actions:
       - action: input_number.set_value
         target:
@@ -663,6 +664,34 @@ If your model reads wrong too, the same fix needs the same evidence: a monitor o
  
  
 
+## State values from 2.0.0
+
+> ⚠️ **Breaking change for automations and templates** *(from 2.0.0-beta19, #537)*
+
+Home Assistant can only show a state or a select option in your language when the value is a *key* (lower case, like `charging_ac`), with the words in the translation files. Until 2.0.0, the text sensors and selects below reported English words, so they couldn't be translated. From 2.0.0 they report keys.
+
+- **Dashboards read the same.** In English the labels are the words the entities always showed ("Charging (AC)", "Low"); in Dutch, Spanish, French and Portuguese they're translated.
+- **Automations, scripts and templates** that compare against the old words need the keys instead: `to: "Charging (AC)"` becomes `to: "charging_ac"`, `{{ is_state('select.mg_mgs6_ev_heated_seat_front_left_level', 'Low') }}` becomes `... 'low') }}`. The history graph and logbook show the labels, so they need nothing.
+- **Actions:** `select.select_option` takes the keys (`option: 16a`). The integration's own `mg_saic.set_charging_current_limit` takes the keys and still accepts the old wording (`16A`, `0A (Ignore)`); `mg_saic.set_scheduled_charging` already used keys.
+- **A heated seat level** chosen before the upgrade is kept.
+- **A code the integration doesn't know** reads `unknown` (Unknown) rather than `Unknown (11)`. The code is logged as a warning, once, so it can still be reported.
+- Cars set up before 2.0.0 get a one-off notice under **Settings → Repairs** pointing here. Select **Submit** to clear it.
+
+Entity IDs and names don't change, and nothing changes for binary sensors, switches, the climate entity, or sensors that were already keys (Climate Mode, Reachability, Data Freshness, Charging Data Freshness, Push Status).
+
+| Entity | Old value → new value |
+|---|---|
+| Power Mode | `Off` → `off`, `Accessory` → `accessory`, `On` → `on`, `Start` → `start` |
+| Charging Status | `Unplugged` → `unplugged`, `Charging (AC)` → `charging_ac`, `Charging Finished` → `charging_finished`, `Charging` → `charging`, `Fault Charging` → `fault_charging`, `Connecting` → `connecting`, `Unrecognized Connection` → `unrecognized_connection`, `Plugged In` → `plugged_in`, `Charging Stopped` → `charging_stopped`, `Scheduled Charging` → `scheduled_charging`, `Charging (DC)` → `charging_dc`, `V2L Adapter Connected` → `v2l_adapter_connected`, `V2X Discharging` → `v2x_discharging`, `V2X Discharge Stopped` → `v2x_discharge_stopped`, `Not Charging` → `not_charging` |
+| Battery Heating Status, Steering Wheel Heat, Rear Left/Right Heated Seat Status | `On` → `on`, `Off` → `off` |
+| Front Left/Right Heated Seat Level *(sensor)*, Heated Seat Front Left/Right Level *(select)* | `Off` → `off`, `Low` → `low`, `Medium` → `medium`, `High` → `high` |
+| Charging Current Limit *(sensor and select)* | `0A (Ignore)` → `0a`, `6A` → `6a`, `8A` → `8a`, `16A` → `16a`, `Max` → `max` |
+| Climate Mode *(select)* | `Off` → `off`, `Cool` → `cool`, `Fan only` → `fan_only`, `Heat/cool` → `heat_cool`, `Heat` → `heat` *(the same values as the climate entity's HVAC mode)* |
+| Scheduled Charging Mode *(select)* | `Disabled` → `disabled`, `Until Target SOC` → `until_target_soc`, `Until Scheduled Time` → `until_scheduled_time` *(the same values as `mg_saic.set_scheduled_charging`)* |
+| Any of the sensors above, for a code the integration doesn't know | `Unknown (n)` → `unknown` |
+
+**Finding what to change:** in **Settings → Automations & Scenes**, search for the old words (for example `Charging (AC)`), and check template helpers and dashboard cards that use `is_state` or `state:` conditions on these entities.
+
 ---
 
 ## 📋 Entity States Reference
@@ -718,29 +747,35 @@ This section lists every possible state for every status and control entity, so 
 > Note that for **Charging Port Lock**, `on` = locked — the opposite convention to the `lock`-device-class binary sensor above. This is because it's a `switch` entity (where `on` simply reflects "the lock control is engaged"), not a `binary_sensor` with a `lock` device class.
  
 ### Enumerated sensors (text states)
+
+The state is the key in `code`, the value automations and templates see; the label after it is what the dashboard shows in English *(from 2.0.0; before, the state was the English label — see [State values from 2.0.0](#state-values-from-200))*. Each of these can also read `unknown` (Unknown) for a code the integration doesn't know.
  
 | Entity | Possible states |
 |---|---|
-| Power Mode | `Off`, `Accessory`, `On`, `Start` |
-| Charging Status | `Unplugged`, `Charging (AC)`, `Charging Finished`, `Charging`, `Fault Charging`, `Connecting`, `Unrecognized Connection`, `Plugged In`, `Charging Stopped`, `Scheduled Charging`, `Charging (DC)`, `V2L Adapter Connected` *(was `Super Offboard Charging` before 1.5.0-beta12)*, `V2X Discharging`, `V2X Discharge Stopped` *(from 1.5.0-beta12)*, `Not Charging` *(the charging data is missing and the car's status says it isn't charging; from 1.4.0-beta9)*. `Charging` also shows when the charging data is missing and the car's status says it's charging *(from 2.0.0-beta16)*; see [power management](power-management.md) |
-| Battery Heating Status | `Off`, `On` *(from 1.6.0-beta01 read from the field that really says whether it's heating; before, it could never show `On`, and `Error` actually meant "battery too low")* |
-| Front Left/Right Heated Seat Level | `Off`, `Low`, `Medium`, `High` |
-| Rear Left/Right Heated Seat Status | `On`, `Off` *(the rear seats have no levels — on/off only, in the app and in the car)* |
-| Steering Wheel Heat | `Off`, `On` |
+| Power Mode | `off` Off, `accessory` Accessory, `on` On, `start` Start |
+| Charging Status | `unplugged` Unplugged, `charging_ac` Charging (AC), `charging_finished` Charging Finished, `charging` Charging, `fault_charging` Fault Charging, `connecting` Connecting, `unrecognized_connection` Unrecognized Connection, `plugged_in` Plugged In, `charging_stopped` Charging Stopped, `scheduled_charging` Scheduled Charging, `charging_dc` Charging (DC), `v2l_adapter_connected` V2L Adapter Connected *(was Super Offboard Charging before 1.5.0-beta12)*, `v2x_discharging` V2X Discharging, `v2x_discharge_stopped` V2X Discharge Stopped *(from 1.5.0-beta12)*, `not_charging` Not Charging *(the charging data is missing and the car's status says it isn't charging; from 1.4.0-beta9)*. `charging` also shows when the charging data is missing and the car's status says it's charging *(from 2.0.0-beta16)*; see [power management](power-management.md) |
+| Battery Heating Status | `off` Off, `on` On *(from 1.6.0-beta01 read from the field that really says whether it's heating; before, it could never show On, and Error actually meant "battery too low")* |
+| Front Left/Right Heated Seat Level | `off` Off, `low` Low, `medium` Medium, `high` High |
+| Rear Left/Right Heated Seat Status | `on` On, `off` Off *(the rear seats have no levels — on/off only, in the app and in the car)* |
+| Steering Wheel Heat | `off` Off, `on` On |
 | Reachability | `awake`, `likely_asleep`, `unreachable` |
-| Charging Current Limit *(sensor)* | `0A (Ignore)`, `6A`, `8A`, `16A`, `Max` |
+| Charging Current Limit *(sensor)* | `0a` 0A (Ignore), `6a` 6A, `8a` 8A, `16a` 16A, `max` Max |
 | Target SOC *(sensor)* | `40`, `50`, `60`, `70`, `80`, `90`, `100` (%) |
  
-> The API reports two separate raw codes (`3` and `12`) that both map to the plain `Charging` text for the Charging Status sensor. If you need to tell them apart in an automation, use the numeric `bmsChrgSts` value via the debug log rather than the sensor state.
+> The API reports two separate raw codes (`3` and `12`) that both map to `charging` for the Charging Status sensor. If you need to tell them apart in an automation, use the numeric `bmsChrgSts` value via the debug log rather than the sensor state.
  
-> **Plugged in but not charging** can show as `Connecting`, `Plugged In`, `Charging Stopped` or `Scheduled Charging`, depending on the car and the charger. With a charger that holds the power back (a smart tariff, a schedule on the charger) cars sit in `Connecting` for hours, before charging starts and between bursts. One car can show more than one of them: an MGS6 showed `Charging Stopped` when first plugged in and then, once charged, spent the night going between `Connecting` and `Charging Finished`. None of them means a charge is about to start, so don't build automations on that assumption — use `Charging (AC)` / `Charging (DC)`, or your charger's own status. See [Catching the start of a charge](power-management.md#catching-the-start-of-a-charge).
+> **Plugged in but not charging** can show as Connecting, Plugged In, Charging Stopped or Scheduled Charging, depending on the car and the charger. With a charger that holds the power back (a smart tariff, a schedule on the charger) cars sit in Connecting for hours, before charging starts and between bursts. One car can show more than one of them: an MGS6 showed Charging Stopped when first plugged in and then, once charged, spent the night going between Connecting and Charging Finished. None of them means a charge is about to start, so don't build automations on that assumption — use `charging_ac` / `charging_dc`, or your charger's own status. See [Catching the start of a charge](power-management.md#catching-the-start-of-a-charge).
  
 ### Select entities (settable, same options as their read-only sensor counterparts)
+
+Options are keys from 2.0.0, like the sensors above: `select.select_option` takes the key.
  
 | Entity | Options |
 |---|---|
-| Charging Current Limit | `0A (Ignore)`, `6A`, `8A`, `16A`, `Max` |
-| Heated Seat Front Left/Right Level | `Off`, `Low`, `Medium`, `High` |
+| Charging Current Limit | `0a` 0A (Ignore), `6a` 6A, `8a` 8A, `16a` 16A, `max` Max |
+| Heated Seat Front Left/Right Level | `off` Off, `low` Low, `medium` Medium, `high` High |
+| Climate Mode | `off` Off, `cool` Cool, `fan_only` Fan only, `heat_cool` Heat/cool, `heat` Heat *(where supported)* |
+| Scheduled Charging Mode | `disabled` Disabled, `until_target_soc` Until Target SOC *(cars with a target SOC)*, `until_scheduled_time` Until Scheduled Time |
 
 *(From 2.0.0-beta17)* after you set a **Charging Current Limit**, the car's reply is checked. Cars that support the setting send the new limit straight back. If the reply shows a different limit, the change is reported as not applied (logged, and on **Command Errors**) instead of "set successfully", and the select goes back to what the car reports. On the Marvel R, which has no such setting, the car replied `0A (Ignore)` every time (#533).
  
