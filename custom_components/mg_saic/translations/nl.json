@@ -58,7 +58,7 @@
           "has_rear_heated_seats": "Voegt voor elke achterstoel een aan/uit-schakelaar en een statussensor toe. Vereist ook Heeft stoelverwarming.",
           "has_steering_wheel_heat": "Vink dit alleen aan als de iSmart-app je stuurverwarming op afstand kan inschakelen. Niet elke MG met stuurverwarming ondersteunt dit (de MG4 Electric uit 2023 niet); bij die modellen wordt het commando geweigerd.",
           "has_power_tailgate": "Alleen als je achterklep vanzelf opent en sluit (een elektrische achterklep). Achterklep openen opent hem dan elektrisch, en er komt een knop Achterklep sluiten bij. Bevestigd op de MG S6 EV.",
-          "has_v2l": "Alleen als je auto apparaten van stroom kan voorzien via een V2L-adapter in de laadpoort. Voegt V2L-sensoren toe: resterende ontlaadtijd, resterende actieradius bij de ontlaadgrens en, bij modellen met de Laderinvoer-sensoren, de uitgangsspanning, -stroom en -vermogen. Bevestigd op de MG S6 EV."
+          "has_v2l": "Alleen als je auto apparaten van stroom kan voorzien via een V2L-adapter in de laadpoort. Voegt V2L-sensoren toe: resterende ontlaadtijd, bereik bij de V2L-ontlaadlimiet en, bij modellen met de sensoren Ingangsspanning, -stroom en -vermogen lader, de uitgangsspanning, -stroom en -vermogen. Bevestigd op de MG S6 EV."
         }
       },
       "india_pin": {
@@ -80,7 +80,7 @@
       }
     },
     "error": {
-      "auth": "Authenticatie mislukt, controleer je inloggegevens.",
+      "auth": "Inloggen mislukt, controleer je inloggegevens.",
       "no_vehicles": "Inloggen is gelukt, maar er zijn geen voertuigen aan dit account gekoppeld. Voeg je voertuig eerst toe in de MG iSMART-app en probeer het daarna opnieuw.",
       "invalid_pin": "De pincode moet precies 4 cijfers zijn."
     },
@@ -88,8 +88,8 @@
       "vin": "Voertuig met VIN {vin} is al geconfigureerd.",
       "already_configured": "Alle voertuigen op dit account zijn al geconfigureerd in Home Assistant.",
       "india_backend_not_ready": "Ondersteuning voor MG India is in ontwikkeling en werkt nog niet in deze versie. Volg issue #169 op GitHub voor de voortgang.",
-      "india_mfa_enabled": "Inloggen met meerdere factoren staat aan voor dit MG-account. Zet het uit in de MG iSMART-app en probeer het daarna opnieuw.",
-      "reauth_successful": "Opnieuw authenticeren is gelukt; het wachtwoord is bijgewerkt.",
+      "india_mfa_enabled": "Tweestapsverificatie staat aan voor dit MG-account. Zet die uit in de MG iSMART-app en probeer het daarna opnieuw.",
+      "reauth_successful": "Opnieuw inloggen is gelukt; het wachtwoord is bijgewerkt.",
       "reconfigure_successful": "Het wachtwoord is bijgewerkt."
     }
   },
@@ -104,7 +104,7 @@
         },
         "unlock": {
           "name": "Ontgrendelen",
-          "description": "Waar om de laadpoort te ontgrendelen, onwaar om te vergrendelen."
+          "description": "Aan om de laadpoort te ontgrendelen, uit om te vergrendelen."
         }
       }
     },
@@ -150,7 +150,7 @@
         },
         "should_open": {
           "name": "Openen",
-          "description": "Waar om het schuifdak te openen, onwaar om te sluiten."
+          "description": "Aan om het schuifdak te openen, uit om te sluiten."
         }
       }
     },
@@ -184,7 +184,7 @@
         },
         "enable": {
           "name": "Inschakelen",
-          "description": "Waar om het schema in te schakelen, onwaar om het uit te schakelen."
+          "description": "Aan schakelt het schema in, uit schakelt het uit."
         },
         "start_time": {
           "name": "Starttijd",
@@ -229,16 +229,16 @@
       }
     },
     "set_target_soc": {
-      "name": "Doel-SOC instellen",
-      "description": "Stel de doel-laadtoestand (SOC) van het voertuig in.",
+      "name": "Doellaadniveau instellen",
+      "description": "Stel het doellaadniveau van het voertuig in.",
       "fields": {
         "vin": {
           "name": "VIN",
           "description": "Het chassisnummer van het voertuig."
         },
         "target_soc": {
-          "name": "Doel-SOC",
-          "description": "Gewenst doel-SOC-percentage (10-100)."
+          "name": "Doellaadniveau",
+          "description": "Gewenst laadniveau in procenten (10-100)."
         }
       }
     },
@@ -274,7 +274,7 @@
         },
         "ac_on": {
           "name": "Airco aan",
-          "description": "Waar om de airco in te schakelen, onwaar om uit te schakelen."
+          "description": "Aan schakelt de airco in, uit schakelt hem uit."
         }
       }
     },
@@ -299,12 +299,12 @@
       }
     },
     "start_front_defrost": {
-      "name": "Voorruitontdooiing starten",
-      "description": "Start de ontdooiing van de voorruit van het voertuig.",
+      "name": "Voorruitverwarming starten",
+      "description": "Start de voorruitverwarming van het voertuig.",
       "fields": {
         "vin": {
           "name": "VIN",
-          "description": "Het chassisnummer van de auto waarvan je de voorruitontdooiing wilt starten."
+          "description": "Het chassisnummer van de auto waarvan je de voorruitverwarming wilt starten."
         }
       }
     },
@@ -339,12 +339,12 @@
       }
     },
     "trigger_alarm": {
-      "name": "Alarm activeren",
-      "description": "Activeer het alarm van het voertuig.",
+      "name": "Alarm laten afgaan",
+      "description": "Laat het alarm van het voertuig afgaan.",
       "fields": {
         "vin": {
           "name": "VIN",
-          "description": "Het chassisnummer van de auto waarvan je het alarm wilt activeren."
+          "description": "Het chassisnummer van de auto waarvan je het alarm wilt laten afgaan."
         }
       }
     },
@@ -394,7 +394,7 @@
     },
     "send_v2x_command": {
       "name": "V2X-commando versturen (test)",
-      "description": "TEST: verstuur één V2X-commando en toon het volledige antwoord van de auto: V2X-ontladen (V2L) stoppen of starten, of het accupercentage instellen waarop het stopt. Nog op geen enkele auto bevestigd, meld de resultaten daarom op issue #484. Op een MG4 werkt V2L alleen met het contact aan.",
+      "description": "TEST: verstuur één V2X-commando en toon het volledige antwoord van de auto: V2X-ontladen (V2L) stoppen of starten, of het accupercentage instellen waarop het stopt. Nog op geen enkele auto bevestigd, meld de resultaten daarom in issue #484. Op een MG4 werkt V2L alleen met het contact aan.",
       "fields": {
         "vin": {
           "name": "VIN",
@@ -432,7 +432,7 @@
           "after_action_delay": "Vertraging na actie (in seconden)",
           "alarm_long_interval": "Lang interval alarm (in minuten)",
           "ac_long_interval": "Lang interval airco (in minuten)",
-          "front_defrost_long_interval": "Lang interval voorruitontdooiing (in minuten)",
+          "front_defrost_long_interval": "Lang interval voorruitverwarming (in minuten)",
           "rear_window_heat_long_interval": "Lang interval achterruitverwarming (in minuten)",
           "lock_unlock_long_interval": "Lang interval vergrendelen/ontgrendelen (in minuten)",
           "charging_port_lock_long_interval": "Lang interval laadpoortvergrendeling (in minuten)",
@@ -441,15 +441,15 @@
           "charging_long_interval": "Lang interval laden (in minuten)",
           "sunroof_long_interval": "Lang interval schuifdak (in minuten)",
           "tailgate_long_interval": "Lang interval achterklep (in minuten)",
-          "target_soc_long_interval": "Lang interval doel-SOC (in minuten)",
+          "target_soc_long_interval": "Lang interval doellaadniveau (in minuten)",
           "charging_current_long_interval": "Lang interval laadstroom (in minuten)",
           "has_steering_wheel_heat": "Heeft stuurverwarming",
           "has_window_control": "Heeft raambediening (openen/sluiten/ventileren)",
-          "battery_capacity_override_kwh": "Bruikbare accucapaciteit handmatig (kWh)",
+          "battery_capacity_override_kwh": "Bruikbare accucapaciteit, handmatig ingesteld (kWh)",
           "official_battery_health_pct": "Officiële accugezondheid (%) (optioneel)",
           "tyre_low_threshold": "Drempel lage bandenspanning",
           "fuel_tank_override_litres": "Tankinhoud handmatig (liter)",
-          "enable_shutdown_refresh_sequence": "Verversreeks na uitschakelen inschakelen",
+          "enable_shutdown_refresh_sequence": "Reeks verversingen na uitschakelen",
           "negative_charging_switch": "Schakelaar negatieve laadwaarden",
           "abrp_user_token": "ABRP-gebruikerstoken",
           "abrp_api_key": "ABRP-API-sleutel",
@@ -470,16 +470,16 @@
           "abrp_user_token": "Plak het gebruikerstoken uit de ABRP-app (Instellingen → je auto → Live Data → Generic) om de gegevens van dit voertuig naar A Better Route Planner te sturen. Je hebt ook je eigen API-sleutel nodig (hieronder); beide zijn verplicht. Laat beide leeg om uit te schakelen. Zie {abrp_doc_url}.",
           "abrp_api_key": "Voer je eigen Iternio-API-sleutel in, aangemaakt in het Iternio-ontwikkelaarsportaal. Zie {abrp_doc_url}. Samen met het gebruikerstoken verplicht om ABRP in te schakelen.",
           "has_rear_heated_seats": "Voegt voor elke achterstoel een aan/uit-schakelaar en een statussensor toe. Vereist ook Heeft stoelverwarming.",
-          "quiet_hours": "Voegt Stil laden, Start stil laden en Einde stil laden toe aan het apparaat. Tussen die tijden, terwijl de auto uit staat, leest de integratie de door SAIC opgeslagen kopie van de status van de auto in plaats van de auto te wekken, met één live opvraging wanneer een laadbeurt begint en één wanneer die klaar had moeten zijn.",
+          "quiet_hours": "Voegt Stil laden, Begin stil laden en Einde stil laden toe aan het apparaat. Tussen die tijden, terwijl de auto uit staat, leest de integratie de door SAIC opgeslagen kopie van de status van de auto in plaats van de auto te wekken, met één live opvraging wanneer een laadbeurt begint en één wanneer die klaar had moeten zijn.",
           "negative_charging_switch": "Voegt een schakelaar Negatieve laadwaarden toe aan het apparaat. Zolang die aan staat, tonen Laadvermogen en Laadstroom negatieve waarden precies zoals de auto ze doorgeeft, hoe klein ook, zelfs als de Laadstatus Laden aangeeft. Handig als je auto stroom terug levert (bijvoorbeeld via een bidirectionele lader) maar intussen Laden blijft melden. Staat hij uit, dan worden negatieve waarden tijdens het laden als 0 getoond, omdat sommige auto's rond het begin en einde van een laadbeurt kleine negatieve waarden doorgeven.",
           "quiet_charging_charger_entity": "Kies de statussensor van je laadpaal (bijvoorbeeld een zappi Plug-status, Ohme- of Pod Point-status), of een input_boolean die je eigen automatisering aanzet tijdens het laden. Terwijl Stil laden aan staat (of de hele dag, als de optie hieronder is aangevinkt), wordt de auto opgevraagd zodra de laadpaal begint met laden en nog eens wanneer die 2 minuten gestopt is, in plaats van dit af te leiden uit de door SAIC opgeslagen status. Het telt als laden wanneer de waarde \"on\" of \"charging\" is. Laat leeg als je er geen hebt.",
           "charger_entity_all_day": "Gebruik de laadpaalstatus hierboven op elk moment van de dag, niet alleen tijdens Stil laden: de auto wordt opgevraagd zodra de laadpaal begint met laden en nog eens wanneer die 2 minuten gestopt is. Vangt korte laadbeurten op die tussen twee geplande opvragingen vallen, zoals Intelligent Octopus-sessies. Vereist dat hierboven een laadpaalstatus is gekozen. Op een MG HS laat elke opvraging de lichten van de auto knipperen, net als iedere andere opvraging, daarom staat dit uit tenzij je het aanvinkt.",
           "has_steering_wheel_heat": "Vink dit alleen aan als de iSmart-app je stuurverwarming op afstand kan inschakelen. Niet elke MG met stuurverwarming ondersteunt dit (de MG4 Electric uit 2023 niet); bij die modellen wordt het commando geweigerd.",
           "has_power_tailgate": "Alleen als je achterklep vanzelf opent en sluit (een elektrische achterklep). Achterklep openen opent hem dan elektrisch, en er komt een knop Achterklep sluiten bij. Bevestigd op de MG S6 EV.",
-          "has_v2l": "Alleen als je auto apparaten van stroom kan voorzien via een V2L-adapter in de laadpoort. Voegt V2L-sensoren toe: resterende ontlaadtijd, resterende actieradius bij de ontlaadgrens en, bij modellen met de Laderinvoer-sensoren, de uitgangsspanning, -stroom en -vermogen. Bevestigd op de MG S6 EV.",
+          "has_v2l": "Alleen als je auto apparaten van stroom kan voorzien via een V2L-adapter in de laadpoort. Voegt V2L-sensoren toe: resterende ontlaadtijd, bereik bij de V2L-ontlaadlimiet en, bij modellen met de sensoren Ingangsspanning, -stroom en -vermogen lader, de uitgangsspanning, -stroom en -vermogen. Bevestigd op de MG S6 EV.",
           "v2x_discharging_update_interval": "Hoe vaak de auto wordt opgevraagd tijdens het ontladen: V2L, of een bidirectionele lader die je huis van stroom voorziet. Geldt voor elke auto. Standaard 30. Vóór 1.5.0-beta12 werd hiervoor het AC-laadinterval (5 minuten) gebruikt.",
           "v2l_adapter_update_interval": "Hoe vaak de auto wordt opgevraagd terwijl er een V2L-adapter in de laadpoort zit en er niets wordt ontladen (Laadstatus: V2L-adapter aangesloten). Geldt voor elke auto. Standaard 30. Vóór 1.5.0-beta12 werd hiervoor het DC-laadinterval (5 minuten) gebruikt.",
-          "push_notifications": "Ontvang de meldingen van de auto van SAIC op het moment dat ze gebeuren, in plaats van SAIC elke minuut te vragen. Starten van de motor en afgeronde laadbeurten verversen de auto dan binnen enkele seconden. Home Assistant controleert de berichtenwachtrij van SAIC dan alleen elke 30 minuten als vangnet (en gaat terug naar elke minuut als push wegvalt), zodat de 12V-accu van de auto veel minder vaak wordt gewekt. Voegt de sensoren Pushstatus en Laatste push ontvangen toe, en vuurt voor elke push een mg_saic_push-event af dat je in automatiseringen kunt gebruiken. Vereist dat deze integratie een eigen SAIC-account heeft, los van het account in de iSmart-app: SAIC staat één sessie per account toe, dus een gedeeld account zou de app uitloggen."
+          "push_notifications": "Ontvang de meldingen van de auto van SAIC op het moment dat ze gebeuren, in plaats van SAIC elke minuut te vragen. Starten van de motor en afgeronde laadbeurten verversen de auto dan binnen enkele seconden. Home Assistant controleert de berichtenwachtrij van SAIC dan alleen elke 30 minuten als vangnet (en gaat terug naar elke minuut als push wegvalt), zodat de 12V-accu van de auto veel minder vaak wordt gewekt. Voegt de sensoren Status pushmeldingen en Laatste pushmelding ontvangen toe, en genereert voor elke push een mg_saic_push-event dat je in automatiseringen kunt gebruiken. Vereist dat deze integratie een eigen SAIC-account heeft, los van het account in de iSmart-app: SAIC staat één sessie per account toe, dus een gedeeld account zou de app uitloggen."
         }
       }
     },
@@ -583,13 +583,13 @@
         "name": "Ramen openen"
       },
       "trigger_alarm": {
-        "name": "Alarm activeren"
+        "name": "Alarm laten afgaan"
       },
       "update_vehicle_data": {
         "name": "Voertuiggegevens bijwerken"
       },
       "ventilate_windows": {
-        "name": "Ramen ventileren"
+        "name": "Ramen op ventilatiestand"
       }
     },
     "climate": {
@@ -599,8 +599,8 @@
           "preset_mode": {
             "state": {
               "none": "Geen",
-              "low": "LAAG",
-              "high": "HOOG",
+              "low": "Laag",
+              "high": "Hoog",
               "front_windscreen": "Voorruit",
               "rear_windscreen": "Achterruit"
             }
@@ -620,7 +620,7 @@
     },
     "event": {
       "command_errors": {
-        "name": "Commandofouten",
+        "name": "Fouten bij opdrachten",
         "state_attributes": {
           "event_type": {
             "state": {
@@ -643,7 +643,7 @@
         "name": "Doeltemperatuur klimaatregeling"
       },
       "target_soc": {
-        "name": "Doel-SOC"
+        "name": "Doellaadniveau"
       }
     },
     "select": {
@@ -668,7 +668,7 @@
         "name": "Toegevoegd elektrisch bereik"
       },
       "ancillary_battery_voltage": {
-        "name": "Spanning hulpaccu"
+        "name": "Spanning 12V-accu"
       },
       "battery_capacity_measured_over_time": {
         "name": "Accucapaciteit (gemeten over tijd)"
@@ -754,7 +754,7 @@
         }
       },
       "efficiency_since_charge_soc": {
-        "name": "Efficiëntie sinds laden (SOC)"
+        "name": "Efficiëntie sinds laden (laadniveau)"
       },
       "efficiency_since_last_charge_driving_and_parked": {
         "name": "Efficiëntie sinds laatste laadbeurt (rijden en geparkeerd)"
@@ -772,10 +772,10 @@
         "name": "Buitentemperatuur"
       },
       "front_left_heated_seat_level": {
-        "name": "Niveau stoelverwarming linksvoor"
+        "name": "Huidig niveau stoelverwarming linksvoor"
       },
       "front_right_heated_seat_level": {
-        "name": "Niveau stoelverwarming rechtsvoor"
+        "name": "Huidig niveau stoelverwarming rechtsvoor"
       },
       "fuel_level": {
         "name": "Brandstofniveau"
@@ -862,7 +862,7 @@
         "name": "Status pushmeldingen",
         "state": {
           "off": "Uit",
-          "connecting": "Verbinden",
+          "connecting": "Verbinding maken",
           "push": "Push",
           "polling": "Opvragen"
         },
@@ -905,7 +905,7 @@
         "name": "Status stuurverwarming"
       },
       "target_soc": {
-        "name": "Doel-SOC"
+        "name": "Doellaadniveau"
       },
       "total_battery_capacity": {
         "name": "Totale accucapaciteit"
@@ -966,7 +966,7 @@
         "name": "Laadpoortvergrendeling"
       },
       "front_defrost": {
-        "name": "Voorruitontdooiing"
+        "name": "Voorruitverwarming"
       },
       "heated_seat_front_left": {
         "name": "Stoelverwarming linksvoor"
