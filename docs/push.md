@@ -25,14 +25,15 @@ What we know so far, from owners testing the 2.0.0 betas:
 |---|---|---|
 | MGS6 | Working | Working |
 | MGS5 | Working | Working (thanks @SteveMSJ) |
-| MG4 | Working (thanks @Heiko-Schneider) | Not working (thanks @SteveMSJ) |
+| MG4 (earlier models) | Working (thanks @Heiko-Schneider) | Not working (thanks @SteveMSJ) |
+| MG4 (2026 model) | Not yet tested | Reported, not confirmed |
 | HS PHEV | Working | Not working (thanks @HarryFlatter) |
 
 The car start push comes on a full start. On an MG4, switching the ignition on while V2L is running doesn't send it, so Power Mode can stay Off during V2L until the next update. On normal drives it arrived within seconds, and HA showed the car on 10–30 seconds after getting in.
 
-The car-start push is the main feature; treat charging stopped as a bonus where your car supports it. Whether a car sends it is up to SAIC, not the integration, and other models may not get it either.
+The car-start push is the main feature; treat charging stopped as a bonus where your car supports it. Whether a car sends it is up to SAIC, not the integration, and other models may not get it either. It can also differ between versions of the same model: a 2026 MG4 owner has reported End of Charge notifications in the iSmart app, which earlier MG4s don't send to the integration. The app and the integration receive their messages separately, so that's a good sign rather than proof until it's confirmed with the integration. The integration listens for the charging-stopped push on every car, so if yours sends it, **Last Charging Stopped Push** fills in without any change.
 
-**Got a car that isn't listed, or a different result?** Please tell us in [Push notifications – known compatibility (discussion #506)](https://github.com/townsmcp/mg-saic-ha/discussions/506): your model, year and trim, whether **Push Status** reaches `push`, and whether you get a **Last Start Push** and a **Last Charging Stopped Push**. The table there is kept up to date.
+**Got a car that isn't listed, or a different result?** Please tell us in [Push notifications – known compatibility (discussion #506)](https://github.com/townsmcp/mg-saic-ha/discussions/506): your model, **model year** and trim, whether **Push Status** reaches `push`, and whether you get a **Last Start Push** and a **Last Charging Stopped Push**. The table there is kept up to date.
 
 ## Turning it on
 
@@ -78,4 +79,4 @@ SAIC keeps one session per account, and the most recent login owns the push chan
 ## Troubleshooting
 
 - **Push Status stays on `polling`:** check the `reason` attribute. `registration_failed` and `login_with_push_token_failed` usually clear on their own after 30 minutes; if not, turn the option off and on.
-- **No charging-stopped push:** only the MGS5 and MGS6 have been seen sending it. An MG4 and an HS PHEV have been observed not to, and other models may not be able to be enabled for it. This is down to the car and SAIC, not the integration. See [which cars send which pushes](#which-cars-send-which-pushes), and please report your model in [discussion #506](https://github.com/townsmcp/mg-saic-ha/discussions/506).
+- **No charging-stopped push:** only the MGS5 and MGS6 have been confirmed sending it. An earlier MG4 and an HS PHEV have been observed not to (a 2026 MG4 may; not yet confirmed), and other models may not be able to be enabled for it. This is down to the car and SAIC, not the integration. See [which cars send which pushes](#which-cars-send-which-pushes), and please report your model in [discussion #506](https://github.com/townsmcp/mg-saic-ha/discussions/506).
