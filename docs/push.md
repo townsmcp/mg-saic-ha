@@ -35,6 +35,12 @@ The car-start push is the main feature; treat charging stopped as a bonus where 
 
 **Got a car that isn't listed, or a different result?** Please tell us in [Push notifications – known compatibility (discussion #506)](https://github.com/townsmcp/mg-saic-ha/discussions/506): your model, **model year** and trim, whether **Push Status** reaches `push`, and whether you get a **Last Start Push** and a **Last Charging Stopped Push**. The table there is kept up to date.
 
+## What push doesn't cover
+
+SAIC only sends two kinds of push: car start and charging stopped. There's none for **plugging in**, **a charge starting** or **V2L**, so on those Home Assistant still waits for the next poll. On an MG4 this was tested twice by @Heiko-Schneider (#484): with the charger unpowered and then powered and charging, nothing arrived for over 3 minutes, until a manual **Update Vehicle Data**.
+
+To catch a charge starting straight away, pick your charger's status under **Charger status** in Configure and tick **Charger status: follow all day**. The integration then does one live poll when the charger starts and one once it has stopped. See [Following the charger all day](power-management.md), which also covers chargers that only have an energy meter.
+
 ## Turning it on
 
 - **New installs:** on by default.
