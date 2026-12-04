@@ -13,6 +13,7 @@ from pathlib import Path
 from types import SimpleNamespace as NS
 
 from test_erac_fallback import SENSOR
+from entity_names import full_name  # noqa: E402 - names from the translations (#535)
 
 PKG = Path(__file__).resolve().parents[1] / "custom_components" / "mg_saic"
 TAKEN = datetime(2026, 11, 14, 21, 55, 14, tzinfo=timezone.utc)
@@ -52,7 +53,7 @@ class AppMatchTests(unittest.TestCase):
 
     def test_identity(self):
         sensor, _ = _sensor()
-        self.assertEqual(sensor.name, "MG MGS6 EV Charging Completion Time")
+        self.assertEqual(full_name(sensor), "MG MGS6 EV Charging Completion Time")
         self.assertEqual(sensor.unique_id, "e_VIN1_charging_completion_time")
         self.assertIsNone(sensor._attr_state_class)
 

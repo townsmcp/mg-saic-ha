@@ -13,6 +13,7 @@ from types import SimpleNamespace as NS
 from unittest.mock import AsyncMock, MagicMock
 
 from test_charging_controls_dropout import MODS  # loads the platforms
+from entity_names import full_name  # noqa: E402 - names from the translations (#535)
 
 COORD_CLS = sys.modules["mg_saic.coordinator"].SAICMGDataUpdateCoordinator
 VIN_INFO = NS(brandName="MG", modelName="MGS6 EV")
@@ -44,7 +45,7 @@ class SwitchTests(unittest.TestCase):
         switch = cls.__new__(cls)
         MODS["switch"].create_device_info = lambda *a: {}
         cls.__init__(switch, _coordinator(True), ENTRY, VIN_INFO, "VIN1")
-        self.assertEqual(switch._attr_name, "MG MGS6 EV Quiet Charging")
+        self.assertEqual(full_name(switch, vin_info=VIN_INFO), "MG MGS6 EV Quiet Charging")
         self.assertEqual(switch._attr_unique_id, "entry1_VIN1_quiet_charging")
 
     def test_on_means_quiet(self):
@@ -74,7 +75,9 @@ class TimeTests(unittest.TestCase):
         for which, label in (("start", "Start"), ("end", "End")):
             entity = cls.__new__(cls)
             cls.__init__(entity, _coordinator(True), ENTRY, VIN_INFO, "VIN1", which)
-            self.assertEqual(entity._attr_name, f"MG MGS6 EV Quiet Charging {label}")
+            self.assertEqual(
+                full_name(entity, vin_info=VIN_INFO), f"MG MGS6 EV Quiet Charging {label}"
+            )
             self.assertEqual(entity._attr_unique_id, f"entry1_VIN1_quiet_charging_{which}")
 
 

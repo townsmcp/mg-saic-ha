@@ -8,6 +8,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN, LOGGER
 from .utils import create_device_info
+from .naming import use_translated_name
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
@@ -39,9 +40,7 @@ class SAICMGHolidayModeUntil(CoordinatorEntity, DateTimeEntity):
     def __init__(self, coordinator, entry, vin_info, vin):
         super().__init__(coordinator)
         self._vin = vin
-        self._attr_name = (
-            f"{vin_info.brandName} {vin_info.modelName} Holiday Mode Until"
-        )
+        use_translated_name(self, "Holiday Mode Until")
         self._attr_unique_id = f"{entry.entry_id}_{vin}_holiday_mode_until"
         self._attr_icon = "mdi:calendar-end"
         self._device_info = create_device_info(coordinator, entry.entry_id)

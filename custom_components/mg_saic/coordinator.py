@@ -48,6 +48,7 @@ from .logic import (
     charging_data_for_controls,
     basic_status_says_not_charging,
     status_charging_flag,
+    status_says_charging,
     status_says_not_charging,
 )
 from .trip_stats import (
@@ -340,6 +341,8 @@ class SAICMGDataUpdateCoordinator(DataUpdateCoordinator):
         # Seen the status's charging flag at 1 during a charge on this car,
         # so its 0 can be believed when the charging data is missing (#269).
         self._charging_flag_seen = False
+        # This poll got no charging data, but the status says charging (#520).
+        self._charging_per_status_now = False
         self._last_command_unreachable = False
         self._last_command_unreachable_time = None
         # Debounce for the code-4 'unreachable' signal: only flag after this many
@@ -1361,6 +1364,8 @@ class SAICMGDataUpdateCoordinator(DataUpdateCoordinator):
                 self.hass, self.config_entry.entry_id, self.vin, india=india
             )
             await self.trip_stats.async_load()
+            if getattr(self.trip_stats, "charging_flag_seen", False) is True:
+                self._charging_flag_seen = True
             self.counter_reset_guard = SinceChargeCounterGuard.from_dict(
                 self.trip_stats.counter_reset_guard, india=india
             )
@@ -2798,19 +2803,48 @@ class SAICMGDataUpdateCoordinator(DataUpdateCoordinator):
             flag_trusted=getattr(self, "_charging_flag_seen", False),
         )
 
+    @property
+    def charging_per_status(self) -> bool:
+        """No charging data this poll, but the car's status says it's
+        charging (#520, see logic.status_says_charging). Charging Status shows
+        Charging, the gun connected, and the live figures unknown."""
+        data = getattr(self, "data", None) or {}
+        if data.get("charging") is not None:
+            return False
+        if is_india_backend(getattr(self, "client", None)):
+            return False
+        return status_says_charging(
+            data.get("status"),
+            flag_trusted=getattr(self, "_charging_flag_seen", False),
+        )
+
     def _note_charging_flag(self, status_data, charging_data) -> None:
         """Learn whether this car's status charging flag can be believed:
-        seen at 1 while the charging data says charging."""
+        seen at 1 while the charging data says charging. Kept across
+        restarts (#520)."""
         if self.is_charging and status_charging_flag(status_data) == 1:
             if not getattr(self, "_charging_flag_seen", False):
                 LOGGER.debug("VIN %s: status charging flag confirmed", self.vin)
             self._charging_flag_seen = True
+            trip_stats = getattr(self, "trip_stats", None)
+            if trip_stats is not None and getattr(trip_stats, "charging_flag_seen", None) is not True:
+                trip_stats.charging_flag_seen = True
+                self._schedule_trip_save()
         elif charging_data is None and status_says_not_charging(
             status_data, flag_trusted=getattr(self, "_charging_flag_seen", False)
         ):
             LOGGER.debug(
                 "No charging data for VIN %s, but the car's status says it isn't "
                 "charging: charging power, current and status show not charging",
+                self.vin,
+            )
+        elif charging_data is None and status_says_charging(
+            status_data, flag_trusted=getattr(self, "_charging_flag_seen", False)
+        ):
+            LOGGER.debug(
+                "No charging data for VIN %s, but the car's status says it's "
+                "charging: Charging Status shows Charging, the live charging "
+                "figures unknown, and it's polled as charging",
                 self.vin,
             )
 
@@ -2925,6 +2959,13 @@ class SAICMGDataUpdateCoordinator(DataUpdateCoordinator):
                     getattr(chrg_mgmt_data, "bmsChrgSts", None) in CHARGING_STATUS_CODES
                 )
         self._note_charging_flag(status_data, charging_data)
+        self._charging_per_status_now = (
+            not india
+            and charging_data is None
+            and status_says_charging(
+                status_data, flag_trusted=getattr(self, "_charging_flag_seen", False)
+            )
+        )
 
         # Charge-session tracking for Last Charge Energy (#262). Runs before
         # the transition handling below because it needs the raw charging data
@@ -3237,7 +3278,7 @@ class SAICMGDataUpdateCoordinator(DataUpdateCoordinator):
         # Determine update interval based on state and recent activity
         self.update_interval = select_update_interval(
             is_powered_on=self.is_powered_on,
-            is_charging=self.is_charging,
+            is_charging=self.is_charging or getattr(self, "_charging_per_status_now", False) is True,
             is_dc_charging=self.is_dc_charging,
             idle_duration=idle_duration,
             activity_duration=activity_duration,
@@ -3288,6 +3329,11 @@ class SAICMGDataUpdateCoordinator(DataUpdateCoordinator):
             LOGGER.debug("V2L adapter connected. Using V2L adapter update interval.")
         elif self.is_charging:
             LOGGER.debug("Vehicle is AC charging. Using charging update interval.")
+        elif getattr(self, "_charging_per_status_now", False) is True:
+            LOGGER.debug(
+                "No charging data, but the car's status says it's charging. "
+                "Using charging update interval."
+            )
         elif self.update_interval == self.grace_period_update_interval:
             LOGGER.debug("Within grace period. Using grace period interval.")
         elif self.update_interval == self.after_shutdown_update_interval:

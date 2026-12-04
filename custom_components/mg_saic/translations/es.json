@@ -498,29 +498,301 @@
     }
   },
   "entity": {
-    "sensor": {
-      "vehicle_reachability": {
+    "binary_sensor": {
+      "bonnet_status": {
+        "name": "Estado del capó"
+      },
+      "boot_status": {
+        "name": "Estado del maletero"
+      },
+      "charging_gun_state": {
+        "name": "Estado del conector de carga"
+      },
+      "data_refresh": {
+        "name": "Actualización de datos"
+      },
+      "dipped_beam_status": {
+        "name": "Estado de las luces de cruce"
+      },
+      "door_front_left": {
+        "name": "Puerta delantera izquierda"
+      },
+      "door_front_right": {
+        "name": "Puerta delantera derecha"
+      },
+      "door_rear_left": {
+        "name": "Puerta trasera izquierda"
+      },
+      "door_rear_right": {
+        "name": "Puerta trasera derecha"
+      },
+      "engine_status": {
+        "name": "Estado del motor"
+      },
+      "handbrake": {
+        "name": "Freno de mano"
+      },
+      "hvac_status": {
+        "name": "Estado de la climatización"
+      },
+      "lock_status": {
+        "name": "Estado del bloqueo"
+      },
+      "main_beam_status": {
+        "name": "Estado de las luces de carretera"
+      },
+      "side_light_status": {
+        "name": "Estado de las luces de posición"
+      },
+      "sunroof_status": {
+        "name": "Estado del techo solar"
+      },
+      "tyre_pressure_low": {
+        "name": "Presión baja de neumáticos"
+      },
+      "ventilation": {
+        "name": "Ventilación"
+      },
+      "wheel_tyre_monitor_status": {
+        "name": "Estado del control de presión de neumáticos"
+      },
+      "window_front_left": {
+        "name": "Ventanilla delantera izquierda"
+      },
+      "window_front_right": {
+        "name": "Ventanilla delantera derecha"
+      },
+      "window_rear_left": {
+        "name": "Ventanilla trasera izquierda"
+      },
+      "window_rear_right": {
+        "name": "Ventanilla trasera derecha"
+      }
+    },
+    "button": {
+      "close_boot": {
+        "name": "Cerrar portón trasero"
+      },
+      "close_windows": {
+        "name": "Cerrar ventanillas"
+      },
+      "open_boot": {
+        "name": "Abrir portón trasero"
+      },
+      "open_windows": {
+        "name": "Abrir ventanillas"
+      },
+      "trigger_alarm": {
+        "name": "Activar alarma"
+      },
+      "update_vehicle_data": {
+        "name": "Actualizar datos del vehículo"
+      },
+      "ventilate_windows": {
+        "name": "Ventilar por las ventanillas"
+      }
+    },
+    "climate": {
+      "climate": {
+        "name": "Climatización",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "none": "Ninguno",
+              "low": "LOW",
+              "high": "HIGH",
+              "front_windscreen": "Parabrisas delantero",
+              "rear_windscreen": "Luneta trasera"
+            }
+          }
+        }
+      }
+    },
+    "datetime": {
+      "holiday_mode_until": {
+        "name": "Modo vacaciones hasta"
+      }
+    },
+    "device_tracker": {
+      "gps_location": {
+        "name": "Ubicación GPS"
+      }
+    },
+    "event": {
+      "command_errors": {
+        "name": "Errores de comandos",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "command_error": "Comando fallido",
+              "command_limit_reached": "Límite de comandos alcanzado",
+              "vehicle_not_locked": "Vehículo no bloqueado",
+              "command_rejected": "Comando rechazado"
+            }
+          }
+        }
+      }
+    },
+    "lock": {
+      "lock": {
+        "name": "Cerradura"
+      }
+    },
+    "number": {
+      "climate_target_temperature": {
+        "name": "Temperatura objetivo de la climatización"
+      },
+      "target_soc": {
+        "name": "SOC objetivo"
+      }
+    },
+    "select": {
+      "charging_current_limit": {
+        "name": "Límite de corriente de carga",
         "state": {
-          "awake": "Despierto",
-          "likely_asleep": "Probablemente dormido",
-          "unreachable": "Inaccesible"
+          "0a": "0A (ignorar)",
+          "6a": "6A",
+          "8a": "8A",
+          "16a": "16A",
+          "max": "Máximo"
         }
       },
-      "data_freshness": {
+      "climate_mode": {
+        "name": "Modo de climatización",
         "state": {
-          "live": "En directo",
-          "cached": "En caché",
-          "failed": "Con error"
+          "off": "Apagado",
+          "cool": "Frío",
+          "fan_only": "Solo ventilador",
+          "heat_cool": "Calor/Frío",
+          "heat": "Calor"
+        }
+      },
+      "heated_seat_front_left_level": {
+        "name": "Nivel del asiento calefactable delantero izquierdo",
+        "state": {
+          "off": "Apagado",
+          "low": "Bajo",
+          "medium": "Medio",
+          "high": "Alto"
+        }
+      },
+      "heated_seat_front_right_level": {
+        "name": "Nivel del asiento calefactable delantero derecho",
+        "state": {
+          "off": "Apagado",
+          "low": "Bajo",
+          "medium": "Medio",
+          "high": "Alto"
+        }
+      },
+      "scheduled_charging_mode": {
+        "name": "Modo de carga programada",
+        "state": {
+          "disabled": "Desactivado",
+          "until_target_soc": "Hasta el SOC objetivo",
+          "until_scheduled_time": "Hasta la hora programada"
+        }
+      }
+    },
+    "sensor": {
+      "added_electric_range": {
+        "name": "Autonomía eléctrica añadida"
+      },
+      "ancillary_battery_voltage": {
+        "name": "Tensión de la batería auxiliar"
+      },
+      "battery_capacity_measured_over_time": {
+        "name": "Capacidad de la batería (medida con el tiempo)"
+      },
+      "battery_energy": {
+        "name": "Energía de la batería"
+      },
+      "battery_health_estimated": {
+        "name": "Salud de la batería (estimada)"
+      },
+      "battery_heating_status": {
+        "name": "Estado de la calefacción de la batería",
+        "state": {
+          "on": "Encendido",
+          "off": "Apagado",
+          "unknown": "Desconocido"
+        }
+      },
+      "brand": {
+        "name": "Marca"
+      },
+      "charge_session_duration": {
+        "name": "Duración de la sesión de carga"
+      },
+      "charger_input_current": {
+        "name": "Corriente de entrada del cargador"
+      },
+      "charger_input_power": {
+        "name": "Potencia de entrada del cargador"
+      },
+      "charger_input_voltage": {
+        "name": "Tensión de entrada del cargador"
+      },
+      "charging_completion_time": {
+        "name": "Hora de fin de la carga"
+      },
+      "charging_current": {
+        "name": "Corriente de carga"
+      },
+      "charging_current_limit": {
+        "name": "Límite de corriente de carga",
+        "state": {
+          "0a": "0A (ignorar)",
+          "6a": "6A",
+          "8a": "8A",
+          "16a": "16A",
+          "max": "Máximo",
+          "unknown": "Desconocido"
         }
       },
       "charging_data_freshness": {
+        "name": "Actualidad de los datos de carga",
         "state": {
           "live": "En directo",
           "stale": "Desactualizado",
           "no_data": "Sin datos"
         }
       },
+      "charging_data_last_updated": {
+        "name": "Última actualización de los datos de carga"
+      },
+      "charging_duration": {
+        "name": "Duración de la carga"
+      },
+      "charging_power": {
+        "name": "Potencia de carga"
+      },
+      "charging_status": {
+        "name": "Estado de la recarga",
+        "state": {
+          "unplugged": "Desconectado",
+          "charging_ac": "Cargando (CA)",
+          "charging_finished": "Carga finalizada",
+          "charging": "Cargando",
+          "fault_charging": "Fallo de carga",
+          "connecting": "Conectando",
+          "unrecognized_connection": "Conexión no reconocida",
+          "plugged_in": "Conectado",
+          "charging_stopped": "Carga detenida",
+          "scheduled_charging": "Carga programada",
+          "charging_dc": "Cargando (CC)",
+          "v2l_adapter_connected": "Adaptador V2L conectado",
+          "v2x_discharging": "Descargando (V2X)",
+          "v2x_discharge_stopped": "Descarga V2X detenida",
+          "not_charging": "No está cargando",
+          "unknown": "Desconocido"
+        }
+      },
+      "charging_voltage": {
+        "name": "Tensión de carga"
+      },
       "climate_mode": {
+        "name": "Modo de climatización",
         "state": {
           "off": "Apagado",
           "cool": "Frío",
@@ -532,7 +804,145 @@
           "unknown": "Desconocido"
         }
       },
+      "colour": {
+        "name": "Color"
+      },
+      "data_freshness": {
+        "name": "Actualidad de los datos",
+        "state": {
+          "live": "En directo",
+          "cached": "En caché",
+          "failed": "Con error"
+        }
+      },
+      "efficiency_since_charge_soc": {
+        "name": "Eficiencia desde la carga (SOC)"
+      },
+      "efficiency_since_last_charge_driving_and_parked": {
+        "name": "Eficiencia desde la última carga (conducción y aparcado)"
+      },
+      "efficiency_since_last_charge_driving_only": {
+        "name": "Eficiencia desde la última carga (solo conducción)"
+      },
+      "electric_range": {
+        "name": "Autonomía eléctrica"
+      },
+      "estimated_range_after_charging": {
+        "name": "Autonomía estimada tras la carga"
+      },
+      "exterior_temperature": {
+        "name": "Temperatura exterior"
+      },
+      "front_left_heated_seat_level": {
+        "name": "Nivel del asiento calefactable delantero izquierdo",
+        "state": {
+          "off": "Apagado",
+          "low": "Bajo",
+          "medium": "Medio",
+          "high": "Alto",
+          "unknown": "Desconocido"
+        }
+      },
+      "front_right_heated_seat_level": {
+        "name": "Nivel del asiento calefactable delantero derecho",
+        "state": {
+          "off": "Apagado",
+          "low": "Bajo",
+          "medium": "Medio",
+          "high": "Alto",
+          "unknown": "Desconocido"
+        }
+      },
+      "fuel_level": {
+        "name": "Nivel de combustible"
+      },
+      "fuel_range": {
+        "name": "Autonomía de combustible"
+      },
+      "instant_power": {
+        "name": "Potencia instantánea"
+      },
+      "interior_temperature": {
+        "name": "Temperatura interior"
+      },
+      "journey_distance": {
+        "name": "Distancia del trayecto"
+      },
+      "last_charge_duration": {
+        "name": "Duración de la última carga"
+      },
+      "last_charge_energy": {
+        "name": "Energía de la última carga"
+      },
+      "last_charge_range_added": {
+        "name": "Autonomía añadida en la última carga"
+      },
+      "last_charging_stopped_push": {
+        "name": "Última notificación push de carga detenida"
+      },
+      "last_key_seen": {
+        "name": "Última detección de la llave"
+      },
+      "last_powered_off": {
+        "name": "Último apagado"
+      },
+      "last_powered_on": {
+        "name": "Último encendido"
+      },
+      "last_push_received": {
+        "name": "Última notificación push recibida"
+      },
+      "last_start_push": {
+        "name": "Última notificación push de arranque"
+      },
+      "last_trip_distance": {
+        "name": "Distancia del último trayecto"
+      },
+      "last_trip_efficiency": {
+        "name": "Eficiencia del último trayecto"
+      },
+      "last_trip_fuel_economy": {
+        "name": "Consumo de combustible del último trayecto"
+      },
+      "last_update_time": {
+        "name": "Hora de la última actualización"
+      },
+      "last_vehicle_activity": {
+        "name": "Última actividad del vehículo"
+      },
+      "mileage": {
+        "name": "Kilometraje"
+      },
+      "mileage_since_last_charge": {
+        "name": "Distancia desde la última carga"
+      },
+      "model": {
+        "name": "Modelo"
+      },
+      "model_year": {
+        "name": "Año del modelo"
+      },
+      "next_update_time": {
+        "name": "Hora de la próxima actualización"
+      },
+      "parked_energy_since_last_charge": {
+        "name": "Energía consumida aparcado desde la última carga"
+      },
+      "power_mode": {
+        "name": "Modo de alimentación",
+        "state": {
+          "off": "Apagado",
+          "accessory": "Accesorios",
+          "on": "Encendido",
+          "start": "Arranque",
+          "unknown": "Desconocido"
+        }
+      },
+      "power_usage_since_last_charge": {
+        "name": "Consumo de energía desde la última carga"
+      },
       "push_status": {
+        "name": "Estado de las notificaciones push",
         "state": {
           "off": "Desactivado",
           "connecting": "Conectando",
@@ -552,35 +962,159 @@
             }
           }
         }
+      },
+      "rear_left_heated_seat_status": {
+        "name": "Estado del asiento calefactable trasero izquierdo",
+        "state": {
+          "on": "Encendido",
+          "off": "Apagado",
+          "unknown": "Desconocido"
+        }
+      },
+      "rear_right_heated_seat_status": {
+        "name": "Estado del asiento calefactable trasero derecho",
+        "state": {
+          "on": "Encendido",
+          "off": "Apagado",
+          "unknown": "Desconocido"
+        }
+      },
+      "remaining_charging_time": {
+        "name": "Tiempo de carga restante"
+      },
+      "requested_charging_current": {
+        "name": "Corriente de carga solicitada"
+      },
+      "series": {
+        "name": "Serie"
+      },
+      "speed": {
+        "name": "Velocidad"
+      },
+      "state_of_charge": {
+        "name": "Estado de carga"
+      },
+      "steering_wheel_heat": {
+        "name": "Estado de la calefacción del volante",
+        "state": {
+          "on": "Encendido",
+          "off": "Apagado",
+          "unknown": "Desconocido"
+        }
+      },
+      "target_soc": {
+        "name": "SOC objetivo"
+      },
+      "total_battery_capacity": {
+        "name": "Capacidad total de la batería"
+      },
+      "tyre_pressure_front_left": {
+        "name": "Presión del neumático delantero izquierdo"
+      },
+      "tyre_pressure_front_right": {
+        "name": "Presión del neumático delantero derecho"
+      },
+      "tyre_pressure_rear_left": {
+        "name": "Presión del neumático trasero izquierdo"
+      },
+      "tyre_pressure_rear_right": {
+        "name": "Presión del neumático trasero derecho"
+      },
+      "v2l_discharge_remaining_time": {
+        "name": "Tiempo restante de descarga V2L"
+      },
+      "v2l_output_current": {
+        "name": "Corriente de salida V2L"
+      },
+      "v2l_output_power": {
+        "name": "Potencia de salida V2L"
+      },
+      "v2l_output_voltage": {
+        "name": "Tensión de salida V2L"
+      },
+      "v2l_range_at_discharge_limit": {
+        "name": "Autonomía en el límite de descarga V2L"
+      },
+      "vehicle_reachability": {
+        "name": "Accesibilidad",
+        "state": {
+          "awake": "Despierto",
+          "likely_asleep": "Probablemente dormido",
+          "unreachable": "Inaccesible"
+        }
+      },
+      "vin": {
+        "name": "VIN"
       }
     },
-    "event": {
-      "command_errors": {
-        "state_attributes": {
-          "event_type": {
-            "state": {
-              "command_error": "Comando fallido",
-              "command_limit_reached": "Límite de comandos alcanzado",
-              "vehicle_not_locked": "Vehículo no bloqueado",
-              "command_rejected": "Comando rechazado"
-            }
-          }
-        }
+    "switch": {
+      "air_conditioning": {
+        "name": "Aire acondicionado"
+      },
+      "battery_heating": {
+        "name": "Calefacción de la batería"
+      },
+      "battery_heating_schedule": {
+        "name": "Programación de la calefacción de la batería"
+      },
+      "charging": {
+        "name": "Carga"
+      },
+      "charging_port_lock": {
+        "name": "Bloqueo del puerto de carga"
+      },
+      "front_defrost": {
+        "name": "Desempañador delantero"
+      },
+      "heated_seat_front_left": {
+        "name": "Asiento calefactable delantero izquierdo"
+      },
+      "heated_seat_front_right": {
+        "name": "Asiento calefactable delantero derecho"
+      },
+      "heated_seat_rear_left": {
+        "name": "Asiento calefactable trasero izquierdo"
+      },
+      "heated_seat_rear_right": {
+        "name": "Asiento calefactable trasero derecho"
+      },
+      "heated_steering_wheel": {
+        "name": "Volante calefactable"
+      },
+      "holiday_mode": {
+        "name": "Modo vacaciones"
+      },
+      "holiday_mode_fully_quiet": {
+        "name": "Modo vacaciones totalmente silencioso"
+      },
+      "negative_charging_values": {
+        "name": "Valores de carga negativos"
+      },
+      "quiet_charging": {
+        "name": "Carga silenciosa"
+      },
+      "rear_window_defrost": {
+        "name": "Calefacción de la luneta trasera"
+      },
+      "sunroof": {
+        "name": "Techo solar"
       }
     },
-    "climate": {
-      "climate": {
-        "state_attributes": {
-          "preset_mode": {
-            "state": {
-              "none": "Ninguno",
-              "low": "LOW",
-              "high": "HIGH",
-              "front_windscreen": "Parabrisas delantero",
-              "rear_windscreen": "Luneta trasera"
-            }
-          }
-        }
+    "time": {
+      "battery_heating_schedule_time": {
+        "name": "Hora de la calefacción programada de la batería"
+      },
+      "quiet_charging_end": {
+        "name": "Fin de la carga silenciosa"
+      },
+      "quiet_charging_start": {
+        "name": "Inicio de la carga silenciosa"
+      },
+      "scheduled_charging_end": {
+        "name": "Fin de la carga programada"
+      },
+      "scheduled_charging_start": {
+        "name": "Inicio de la carga programada"
       }
     }
   },
@@ -594,6 +1128,35 @@
             "description": "MG SAIC ahora puede recibir de SAIC los avisos de arranque y de fin de carga en el momento en que ocurren, en lugar de consultarlos cada minuto. Así el coche se despierta menos veces, lo que cuida la batería de 12 V, y las actualizaciones llegan antes.\n\nRequiere que esta integración use su propia cuenta de SAIC, distinta de la de la app iSmart (que ya deberías tener). Puedes volver a desactivarlo en las opciones del coche.\n\nPulsa Enviar para activarlo."
           }
         }
+      }
+    },
+    "state_values_changed": {
+      "title": "MG SAIC: algunos estados y opciones tienen valores nuevos",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "MG SAIC: algunos estados y opciones tienen valores nuevos",
+            "description": "Desde la 2.0.0, los sensores de texto y los selectores pueden mostrarse en el idioma de tu Home Assistant. Para ello, sus valores son ahora claves en lugar de palabras en inglés: Estado de la recarga indica `charging_ac` en lugar de `Charging (AC)`, un nivel del asiento calefactable `low` en lugar de `Low`, el límite de corriente de carga `16a` en lugar de `16A`.\n\nTus paneles se ven igual. Las automatizaciones, scripts y plantillas que comparan con las palabras antiguas necesitan los valores nuevos. La lista completa de valores antiguos y nuevos está en la [documentación]({docs_url}).\n\nPulsa Enviar para borrar este mensaje."
+          }
+        }
+      }
+    }
+  },
+  "selector": {
+    "current_limit": {
+      "options": {
+        "0a": "0A (ignorar)",
+        "6a": "6A",
+        "8a": "8A",
+        "16a": "16A",
+        "max": "Máximo"
+      }
+    },
+    "scheduled_charging_mode": {
+      "options": {
+        "disabled": "Desactivado",
+        "until_target_soc": "Hasta el SOC objetivo",
+        "until_scheduled_time": "Hasta la hora programada"
       }
     }
   }

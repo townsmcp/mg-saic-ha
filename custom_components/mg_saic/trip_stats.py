@@ -2238,6 +2238,10 @@ class TripStatsManager:
         # recorded from the two (see reconstruct_unseen_charge). None while a
         # charge is open.
         self.idle_charge_reading: "ChargeSnapshot | None" = None
+        # The car's status charging flag has been seen at 1 while its charging
+        # data said charging, so the flag can be believed (#269, #520). Kept
+        # so it holds after a restart, before the next charge confirms it.
+        self.charging_flag_seen = False
         # Charging-session tracking (#262): the snapshot taken when a charge
         # started, and the last completed charge. Powers the Last Charge Energy
         # sensor — the API has no "energy added by that charge" field.
@@ -2494,6 +2498,7 @@ class TripStatsManager:
         self.activity_times = data.get("activity_times")
         self.saved_vehicle_data = data.get("saved_vehicle_data")
         self.range_after_charge = data.get("range_after_charge")
+        self.charging_flag_seen = data.get("charging_flag_seen") is True
         samples = data.get("capacity_samples")
         self.capacity_samples = samples if isinstance(samples, list) else []
         parts = data.get("capacity_parts")
@@ -2569,6 +2574,7 @@ class TripStatsManager:
                 "activity_times": self.activity_times,
                 "saved_vehicle_data": self.saved_vehicle_data,
                 "range_after_charge": self.range_after_charge,
+                "charging_flag_seen": self.charging_flag_seen is True,
                 "capacity_samples": self.capacity_samples,
                 "capacity_parts": self.capacity_parts,
                 "health_baseline": self.health_baseline,

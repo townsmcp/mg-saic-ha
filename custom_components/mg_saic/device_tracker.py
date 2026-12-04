@@ -8,6 +8,7 @@ from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from .const import DOMAIN, LOGGER
 from .utils import create_device_info
+from .naming import use_translated_name
 
 # The car's own GPS clock: before 2015 means it hasn't set its clock yet.
 _EARLIEST_POSITION_TIME = 1420070400  # 2015-01-01 UTC
@@ -67,6 +68,7 @@ class SAICMGDeviceTracker(CoordinatorEntity, RestoreEntity, TrackerEntity):
         super().__init__(coordinator)
         self._field = field
         self._name = name
+        use_translated_name(self, self._name)
         self._data_type = data_type
         vin_info = self.coordinator.vin_info
         self._unique_id = f"{entry.entry_id}_{vin_info.vin}_{field}_gps"
@@ -112,11 +114,6 @@ class SAICMGDeviceTracker(CoordinatorEntity, RestoreEntity, TrackerEntity):
         """Return the unique ID of the tracker."""
         return self._unique_id
 
-    @property
-    def name(self):
-        """Return the name of the tracker."""
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def latitude(self):

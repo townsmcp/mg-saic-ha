@@ -11,6 +11,7 @@ from .const import (
 from .errors import raise_india_command_error
 from .logic import power_tailgate_enabled
 from .utils import create_device_info
+from .naming import use_translated_name
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
@@ -60,7 +61,7 @@ class SAICMGButton(CoordinatorEntity, ButtonEntity):
         self._client = client
         self._vin = vin
         self._vin_info = vin_info
-        self._attr_name = f"{vin_info.brandName} {vin_info.modelName} {name}"
+        use_translated_name(self, name)
         self._attr_unique_id = (
             f"{entry.entry_id}_{vin}_{name.replace(' ', '_').lower()}_button"
         )
@@ -97,7 +98,7 @@ class SAICMGTriggerAlarmButton(CoordinatorEntity, ButtonEntity):
         self._client = client
         self._vin = vin
         self._vin_info = vin_info
-        self._attr_name = f"{vin_info.brandName} {vin_info.modelName} Trigger Alarm"
+        use_translated_name(self, "Trigger Alarm")
         self._attr_unique_id = f"{entry.entry_id}_{vin}_trigger_alarm_button"
         self._attr_icon = "mdi:alarm-light"
         self._device_info = create_device_info(coordinator, entry.entry_id)
@@ -141,9 +142,7 @@ class SAICMGUpdateDataButton(CoordinatorEntity, ButtonEntity):
         self._client = client
         self._vin = vin
         self._vin_info = vin_info
-        self._attr_name = (
-            f"{vin_info.brandName} {vin_info.modelName} Update Vehicle Data"
-        )
+        use_translated_name(self, "Update Vehicle Data")
         self._attr_unique_id = f"{entry.entry_id}_{vin}_update_vehicle_data_button"
         self._attr_icon = "mdi:update"
         self._device_info = create_device_info(coordinator, entry.entry_id)
@@ -180,7 +179,7 @@ class SAICMGOpenBootButton(CoordinatorEntity, ButtonEntity):
         self._client = client
         self._vin = vin
         self._vin_info = vin_info
-        self._attr_name = f"{vin_info.brandName} {vin_info.modelName} Open Boot"
+        use_translated_name(self, "Open Boot")
         self._attr_unique_id = f"{entry.entry_id}_{vin}_open_boot_button"
         self._attr_icon = "mdi:car-back"
         self._device_info = create_device_info(coordinator, entry.entry_id)
@@ -226,7 +225,7 @@ class SAICMGCloseBootButton(CoordinatorEntity, ButtonEntity):
         self._client = client
         self._vin = vin
         self._vin_info = vin_info
-        self._attr_name = f"{vin_info.brandName} {vin_info.modelName} Close Boot"
+        use_translated_name(self, "Close Boot")
         self._attr_unique_id = f"{entry.entry_id}_{vin}_close_boot_button"
         self._attr_icon = "mdi:car-back"
         self._device_info = create_device_info(coordinator, entry.entry_id)
@@ -275,7 +274,7 @@ class SAICMGWindowButtonBase(CoordinatorEntity, ButtonEntity):
         self._client = client
         self._vin = vin
         self._vin_info = vin_info
-        self._attr_name = f"{vin_info.brandName} {vin_info.modelName} {name}"
+        use_translated_name(self, name)
         self._attr_unique_id = (
             f"{entry.entry_id}_{vin}_{name.replace(' ', '_').lower()}_button"
         )

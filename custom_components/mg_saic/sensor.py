@@ -52,6 +52,8 @@ from .logic import (
     v2l_enabled,
 )
 from .utils import create_device_info
+from .naming import use_translated_name
+from . import state_keys
 from .trip_stats import (
     compact_india_origin,
     compact_india_provenance,
@@ -127,6 +129,14 @@ def _stopped_per_status(coordinator):
     return getattr(coordinator, "charging_stopped_per_status", False) is True
 
 
+def _charging_per_status(coordinator):
+    """No charging data, but the car's status says it's charging (#520).
+
+    Checked with ``is True`` so a stand-in coordinator never counts.
+    """
+    return getattr(coordinator, "charging_per_status", False) is True
+
+
 def _india_state_attributes(sensor):
     """Project the retained value's origin without exposing recursive history."""
     origin = getattr(sensor, "_india_origin", None)
@@ -164,7 +174,29 @@ def _india_charging_origin(sensor):
 # Shown by Charging Status when the charging data is missing and the car's
 # status says it isn't charging: whether it finished, stopped or was
 # unplugged isn't known.
-NOT_CHARGING_STATUS = "Not Charging"
+NOT_CHARGING_STATUS = state_keys.NOT_CHARGING
+# Shown by Charging Status when the charging data is missing and the car's
+# status says it's charging (#520): AC or DC isn't known.
+CHARGING_PER_STATUS = state_keys.CHARGING
+
+# State values are translation keys from 2.0.0 (state_keys.py), so a code the
+# integration doesn't know reads "Unknown" rather than "Unknown (11)". The code
+# goes to the log instead, once per sensor and code, so a new one still gets
+# noticed.
+_UNKNOWN_CODES_LOGGED: set = set()
+
+
+def _unknown_code(sensor_name, code):
+    """Log an unrecognised code once, and return the "unknown" state."""
+    if (sensor_name, code) not in _UNKNOWN_CODES_LOGGED:
+        _UNKNOWN_CODES_LOGGED.add((sensor_name, code))
+        LOGGER.warning(
+            "%s: the car reported code %s, which this version doesn't know. "
+            "Shown as Unknown; please mention it on GitHub.",
+            sensor_name,
+            code,
+        )
+    return state_keys.UNKNOWN
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
@@ -975,6 +1007,7 @@ class SAICMGMileageSensor(CoordinatorEntity, SensorEntity):
         """Initialize the sensor."""
         super().__init__(coordinator)
         self._name = name
+        use_translated_name(self, self._name)
         self._field = field
         self._status_type = status_type
         self._charging_status_type = charging_status_type
@@ -999,10 +1032,6 @@ class SAICMGMileageSensor(CoordinatorEntity, SensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def available(self):
@@ -1190,6 +1219,7 @@ class SAICMGVehicleSensor(CoordinatorEntity, SensorEntity):
         """Initialize the sensor."""
         super().__init__(coordinator)
         self._name = name
+        use_translated_name(self, self._name)
         self._field = field
         self._status_type = status_type
         self._factor = factor
@@ -1213,15 +1243,14 @@ class SAICMGVehicleSensor(CoordinatorEntity, SensorEntity):
         # Mapped/string fields use _last_valid_mapped instead.
         self._last_valid_value: float | None = None
         self._last_valid_mapped: str | None = None
+        if field == "powerMode":
+            self._attr_device_class = SensorDeviceClass.ENUM
+            self._attr_options = state_keys.POWER_MODE_OPTIONS
 
     @property
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def available(self):
@@ -1340,12 +1369,9 @@ class SAICMGVehicleSensor(CoordinatorEntity, SensorEntity):
 
                         # --- Mapped / enum fields ---
                         if self._field == "powerMode":
-                            mapped = {
-                                0: "Off",
-                                1: "Accessory",
-                                2: "On",
-                                3: "Start",
-                            }.get(raw_value, f"Unknown ({raw_value})")
+                            mapped = state_keys.POWER_MODE_BY_CODE.get(raw_value)
+                            if mapped is None:
+                                mapped = _unknown_code(self._name, raw_value)
                             self._last_valid_mapped = mapped
                             return mapped
 
@@ -1462,6 +1488,7 @@ class SAICMGVehicleDetailSensor(CoordinatorEntity, SensorEntity):
         """Initialize the sensor."""
         super().__init__(coordinator)
         self._name = name
+        use_translated_name(self, self._name)
         self._field = field
         self._data_type = data_type
         vin_info = self.coordinator.vin_info
@@ -1473,10 +1500,6 @@ class SAICMGVehicleDetailSensor(CoordinatorEntity, SensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def available(self):
@@ -1529,13 +1552,9 @@ class SAICMGVINSensor(CoordinatorEntity, SensorEntity):
         vin_info = coordinator.vin_info
         self._vin = vin_info.vin
         self._attr_unique_id = f"{entry.entry_id}_{vin_info.vin}_vin"
+        use_translated_name(self, "VIN")
         self._device_info = create_device_info(coordinator, entry.entry_id)
 
-    @property
-    def name(self):
-        """Return the sensor name."""
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} VIN"
 
     @property
     def native_value(self) -> str:
@@ -1603,12 +1622,19 @@ class SAICMGHeatedSeatLevelSensor(CoordinatorEntity, SensorEntity):
         on_off: the seat only has on and off (the rear seats: the car reports
         1 when on, whatever level was sent), so report "On"/"Off" rather than
         mapping the raw value to Low/Medium/High.
+
+        Either way the state is a key (state_keys.py), translated by the
+        translation files: "off", "low", ... or "on"/"off".
         """
         super().__init__(coordinator)
         self._name = name
+        use_translated_name(self, self._name)
         self._field = field
         self._on_off = on_off
-        self._attr_device_class = device_class
+        self._attr_device_class = SensorDeviceClass.ENUM
+        self._attr_options = (
+            state_keys.ON_OFF_OPTIONS if on_off else state_keys.SEAT_LEVEL_SENSOR_OPTIONS
+        )
         self._attr_native_unit_of_measurement = unit
         self._attr_icon = icon
         self._attr_state_class = state_class
@@ -1629,11 +1655,6 @@ class SAICMGHeatedSeatLevelSensor(CoordinatorEntity, SensorEntity):
         """Return the unique ID of the sensor."""
         return self._unique_id
 
-    @property
-    def name(self):
-        """Return the name of the sensor."""
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def available(self):
@@ -1654,11 +1675,11 @@ class SAICMGHeatedSeatLevelSensor(CoordinatorEntity, SensorEntity):
                     raw_value = getattr(vehicle_status, self._field, None)
                     if raw_value is not None:
                         if self._on_off:
-                            mapped = "On" if raw_value > 0 else "Off"
+                            mapped = state_keys.ON if raw_value > 0 else state_keys.OFF
                         else:
-                            mapped = {0: "Off", 1: "Low", 2: "Medium", 3: "High"}.get(
-                                raw_value, f"Unknown ({raw_value})"
-                            )
+                            mapped = state_keys.SEAT_LEVEL_BY_CODE.get(raw_value)
+                            if mapped is None:
+                                mapped = _unknown_code(self._name, raw_value)
                         self._last_valid_level = mapped
                         return mapped
         except Exception as e:
@@ -1713,8 +1734,10 @@ class SAICMGSteeringWheelHeatSensor(CoordinatorEntity, SensorEntity):
         """Initialize the sensor."""
         super().__init__(coordinator)
         self._name = name
+        use_translated_name(self, self._name)
         self._field = field
-        self._attr_device_class = device_class
+        self._attr_device_class = SensorDeviceClass.ENUM
+        self._attr_options = state_keys.ON_OFF_OPTIONS
         self._attr_native_unit_of_measurement = unit
         self._attr_icon = icon
         self._attr_state_class = state_class
@@ -1734,11 +1757,6 @@ class SAICMGSteeringWheelHeatSensor(CoordinatorEntity, SensorEntity):
         """Return the unique ID of the sensor."""
         return self._unique_id
 
-    @property
-    def name(self):
-        """Return the name of the sensor."""
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def available(self):
@@ -1763,9 +1781,9 @@ class SAICMGSteeringWheelHeatSensor(CoordinatorEntity, SensorEntity):
                         # MG4 EV URBAN reports 3 when active — #243), so treat
                         # anything above 0 as On rather than "Unknown".
                         try:
-                            mapped = "On" if int(raw_value) > 0 else "Off"
+                            mapped = state_keys.ON if int(raw_value) > 0 else state_keys.OFF
                         except (TypeError, ValueError):
-                            mapped = f"Unknown ({raw_value})"
+                            mapped = _unknown_code(self._name, raw_value)
                         self._last_valid_state = mapped
                         return mapped
         except Exception as e:
@@ -1829,6 +1847,7 @@ class SAICMGElectricRangeSensor(CoordinatorEntity, SensorEntity):
         """Initialize the sensor."""
         super().__init__(coordinator)
         self._name = name
+        use_translated_name(self, self._name)
         self._field = field
         self._status_type = status_type
         self._charging_status_type = charging_status_type
@@ -1852,10 +1871,6 @@ class SAICMGElectricRangeSensor(CoordinatorEntity, SensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def available(self):
@@ -2034,6 +2049,7 @@ class SAICMGInstantPowerSensor(CoordinatorEntity, SensorEntity):
         """Initialize the sensor."""
         super().__init__(coordinator)
         self._name = name
+        use_translated_name(self, self._name)
         self._device_class = device_class
         self._unit = unit
         self._state_class = state_class
@@ -2057,10 +2073,6 @@ class SAICMGInstantPowerSensor(CoordinatorEntity, SensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def available(self):
@@ -2175,6 +2187,7 @@ class SAICMGSOCSensor(CoordinatorEntity, SensorEntity):
         """Initialize the sensor."""
         super().__init__(coordinator)
         self._name = name
+        use_translated_name(self, self._name)
         self._field_basic = field_basic
         self._field_charging = field_charging
         self._status_type = status_type
@@ -2196,10 +2209,6 @@ class SAICMGSOCSensor(CoordinatorEntity, SensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def available(self):
@@ -2310,6 +2319,7 @@ class SAICMGChargingCurrentSensor(CoordinatorEntity, SensorEntity):
         """Initialize the sensor."""
         super().__init__(coordinator)
         self._name = name
+        use_translated_name(self, self._name)
         self._field = field
         self._device_class = device_class
         self._unit = unit
@@ -2340,10 +2350,6 @@ class SAICMGChargingCurrentSensor(CoordinatorEntity, SensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def available(self):
@@ -2439,6 +2445,11 @@ class SAICMGChargingCurrentSensor(CoordinatorEntity, SensorEntity):
                     return calculated_value
                 else:
                     return None
+            elif _charging_per_status(self.coordinator):
+                # Charging, but no live reading: unknown rather than one
+                # from hours ago (#520).
+                self._kind = None
+                return None
             elif _stopped_per_status(self.coordinator):
                 self._last_valid_current = 0
                 if is_india_backend(getattr(self.coordinator, "client", None)):
@@ -2506,6 +2517,7 @@ class SAICMGChargingPowerSensor(CoordinatorEntity, SensorEntity):
         """Initialize the sensor."""
         super().__init__(coordinator)
         self._name = name
+        use_translated_name(self, self._name)
         self._device_class = device_class
         self._unit = unit
         self._state_class = state_class
@@ -2534,10 +2546,6 @@ class SAICMGChargingPowerSensor(CoordinatorEntity, SensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def available(self):
@@ -2630,6 +2638,11 @@ class SAICMGChargingPowerSensor(CoordinatorEntity, SensorEntity):
                     return power
                 else:
                     return None
+            elif _charging_per_status(self.coordinator):
+                # Charging, but no live reading: unknown rather than one
+                # from hours ago (#520).
+                self._kind = None
+                return None
             elif _stopped_per_status(self.coordinator):
                 self._last_valid_power = 0
                 if is_india_backend(getattr(self.coordinator, "client", None)):
@@ -2728,6 +2741,11 @@ class SAICMGChargingSensor(CoordinatorEntity, SensorEntity):
     _STOPPED_PER_STATUS_ZERO_FIELDS = frozenset(
         {"bmsPackVol", "bmsPackCrnt", "bmsChrgOtptCrntReq", "chrgngRmnngTime"}
     )
+    # Live figures for the charge in progress: unknown while the car's status
+    # says it's charging but there's no charging data (#520).
+    _CHARGING_PER_STATUS_UNKNOWN_FIELDS = frozenset(
+        {"bmsPackVol", "bmsPackCrnt", "chrgngRmnngTime"}
+    )
 
     # Fields whose companion "V" field says whether the value is live. A
     # capture taken mid-charge with current flowing showed V=0 on
@@ -2781,6 +2799,7 @@ class SAICMGChargingSensor(CoordinatorEntity, SensorEntity):
         """Initialize the sensor."""
         super().__init__(coordinator)
         self._name = name
+        use_translated_name(self, self._name)
         self._field = field
         self._device_class = device_class
         self._unit = unit
@@ -2793,6 +2812,13 @@ class SAICMGChargingSensor(CoordinatorEntity, SensorEntity):
         self._attr_native_unit_of_measurement = unit
         self._attr_icon = icon
         self._attr_state_class = state_class
+        enum_options = {
+            "bmsChrgSts": state_keys.CHARGING_STATUS_OPTIONS,
+            "bmsPTCHeatResp": state_keys.ON_OFF_OPTIONS,
+        }.get(field)
+        if enum_options is not None:
+            self._attr_device_class = SensorDeviceClass.ENUM
+            self._attr_options = enum_options
         vin_info = self.coordinator.vin_info
         self._unique_id = f"{entry.entry_id}_{vin_info.vin}_{field}_charge"
 
@@ -2811,10 +2837,6 @@ class SAICMGChargingSensor(CoordinatorEntity, SensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def available(self):
@@ -3131,26 +3153,9 @@ class SAICMGChargingSensor(CoordinatorEntity, SensorEntity):
                 # --- Charging status string mapping ---
                 elif self._field == "bmsChrgSts":
                     raw_value = getattr(charging_data, self._field, None)
-                    mapped = {
-                        0: "Unplugged",
-                        1: "Charging (AC)",
-                        2: "Charging Finished",
-                        3: "Charging",
-                        4: "Fault Charging",
-                        5: "Connecting",
-                        6: "Unrecognized Connection",
-                        7: "Plugged In",
-                        8: "Charging Stopped",
-                        9: "Scheduled Charging",
-                        10: "Charging (DC)",
-                        # 11 was "Super Offboard Charging". An MGS6 reports it
-                        # with a V2L adapter in the port, not discharging
-                        # (8 Nov 2026), and 14 once a discharge is stopped.
-                        11: "V2L Adapter Connected",
-                        12: "Charging",
-                        13: "V2X Discharging",
-                        14: "V2X Discharge Stopped",
-                    }.get(raw_value, f"Unknown ({raw_value})" if raw_value is not None else None)
+                    mapped = state_keys.CHARGING_STATUS_BY_CODE.get(raw_value)
+                    if mapped is None and raw_value is not None:
+                        mapped = _unknown_code(self._name, raw_value)
                     if mapped is not None:
                         self._last_valid_value = mapped
                         if is_india_backend(getattr(self.coordinator, "client", None)):
@@ -3169,10 +3174,12 @@ class SAICMGChargingSensor(CoordinatorEntity, SensorEntity):
                     # field name stays as it is: it's in the unique id.
                     raw_value = getattr(charging_data, "bmsPTCHeatReqDspCmd", None)
                     mapped = {
-                        1: "On",
-                        2: "Off",
-                        0: "Off",
-                    }.get(raw_value, f"Unknown ({raw_value})" if raw_value is not None else None)
+                        1: state_keys.ON,
+                        2: state_keys.OFF,
+                        0: state_keys.OFF,
+                    }.get(raw_value)
+                    if mapped is None and raw_value is not None:
+                        mapped = _unknown_code(self._name, raw_value)
                     if mapped is not None:
                         self._last_valid_value = mapped
                         if is_india_backend(getattr(self.coordinator, "client", None)):
@@ -3209,6 +3216,15 @@ class SAICMGChargingSensor(CoordinatorEntity, SensorEntity):
                         return result
                     # raw_value is None — fall through to retention below
 
+            elif _charging_per_status(self.coordinator) and (
+                self._field in self._CHARGING_PER_STATUS_UNKNOWN_FIELDS
+                or self._field == "bmsChrgSts"
+            ):
+                # Charging per the car's status, with no charging data (#520):
+                # Charging Status says so, and the live figures are unknown
+                # rather than held from hours ago. The held value stays for
+                # when the charging data answers again.
+                return CHARGING_PER_STATUS if self._field == "bmsChrgSts" else None
             elif _stopped_per_status(self.coordinator) and (
                 self._field in self._STOPPED_PER_STATUS_ZERO_FIELDS
                 or self._field == "bmsChrgSts"
@@ -3243,8 +3259,8 @@ class SAICMGChargingSensor(CoordinatorEntity, SensorEntity):
 class SAICMGChargingCurrentLimitSensor(CoordinatorEntity, SensorEntity):
     """Sensor to show the charging current limit.
 
-    Retention note: code 0 maps to "0A (Ignore)" which is a valid state —
-    retention stores the mapped string and returns it on API failure.
+    Retention note: code 0 maps to "0a" (0A (Ignore)), which is a valid state —
+    retention stores the mapped key and returns it on API failure.
     """
 
     def __init__(
@@ -3264,6 +3280,7 @@ class SAICMGChargingCurrentLimitSensor(CoordinatorEntity, SensorEntity):
         """Initialize the sensor."""
         super().__init__(coordinator)
         self._name = name
+        use_translated_name(self, self._name)
         self._field = field
         self._device_class = device_class
         self._unit = unit
@@ -3276,12 +3293,14 @@ class SAICMGChargingCurrentLimitSensor(CoordinatorEntity, SensorEntity):
         self._attr_native_unit_of_measurement = unit
         self._attr_icon = icon
         self._attr_state_class = state_class
+        self._attr_device_class = SensorDeviceClass.ENUM
+        self._attr_options = state_keys.CURRENT_LIMIT_SENSOR_OPTIONS
         vin_info = self.coordinator.vin_info
         self._unique_id = f"{entry.entry_id}_{vin_info.vin}_{field}_current_limit"
 
         self._device_info = create_device_info(coordinator, entry.entry_id)
 
-        # Retain last mapped string.  Code 0 → "0A (Ignore)" is valid, so we
+        # Retain last mapped key.  Code 0 → "0a" (0A (Ignore)) is valid, so we
         # always store the result when the API gives a known code.
         self._last_valid_limit: str | None = None
 
@@ -3289,10 +3308,6 @@ class SAICMGChargingCurrentLimitSensor(CoordinatorEntity, SensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def available(self):
@@ -3312,13 +3327,9 @@ class SAICMGChargingCurrentLimitSensor(CoordinatorEntity, SensorEntity):
             if charging_data:
                 current_limit_code = getattr(charging_data, self._field, None)
                 if current_limit_code is not None:
-                    mapped = {
-                        0: "0A (Ignore)",
-                        1: "6A",
-                        2: "8A",
-                        3: "16A",
-                        4: "Max",
-                    }.get(current_limit_code, f"Unknown ({current_limit_code})")
+                    mapped = state_keys.CURRENT_LIMIT_BY_CODE.get(current_limit_code)
+                    if mapped is None:
+                        mapped = _unknown_code(self._name, current_limit_code)
                     self._last_valid_limit = mapped
                     return mapped
 
@@ -3366,6 +3377,7 @@ class SAICMGLastUpdateSensor(CoordinatorEntity, SensorEntity):
         """Initialize the sensor."""
         super().__init__(coordinator)
         self._name = name
+        use_translated_name(self, self._name)
         self._device_class = device_class
         self._unit = unit
         self._icon = icon
@@ -3381,9 +3393,6 @@ class SAICMGLastUpdateSensor(CoordinatorEntity, SensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        return f"{self._vin_info.brandName} {self._vin_info.modelName} {self._name}"
 
     @property
     def available(self):
@@ -3442,6 +3451,7 @@ class SAICMGNextUpdateSensor(CoordinatorEntity, SensorEntity):
         """Initialize the sensor."""
         super().__init__(coordinator)
         self._name = name
+        use_translated_name(self, self._name)
         self._device_class = device_class
         self._unit = unit
         self._icon = icon
@@ -3457,9 +3467,6 @@ class SAICMGNextUpdateSensor(CoordinatorEntity, SensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        return f"{self._vin_info.brandName} {self._vin_info.modelName} {self._name}"
 
     @property
     def available(self):
@@ -3519,6 +3526,7 @@ class SAICMGLastKeySeenSensor(CoordinatorEntity, SensorEntity):
         """Initialize the sensor."""
         super().__init__(coordinator)
         self._name = name
+        use_translated_name(self, self._name)
         self._attr_icon = icon
         self._attr_device_class = None
         self._attr_native_unit_of_measurement = None
@@ -3532,10 +3540,6 @@ class SAICMGLastKeySeenSensor(CoordinatorEntity, SensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def available(self):
@@ -3589,6 +3593,7 @@ class SAICMGTimestampSensor(CoordinatorEntity, SensorEntity):
         """Initialize the sensor."""
         super().__init__(coordinator)
         self._name = name
+        use_translated_name(self, self._name)
         self._field = field
         self._attr_device_class = device_class
         self._attr_icon = icon
@@ -3603,11 +3608,6 @@ class SAICMGTimestampSensor(CoordinatorEntity, SensorEntity):
         """Return the unique ID of the sensor."""
         return self._unique_id
 
-    @property
-    def name(self):
-        """Return the name of the sensor."""
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def available(self):
@@ -3660,6 +3660,7 @@ class SAICMGVehicleSpeedSensor(CoordinatorEntity, SensorEntity):
         """Initialize the sensor."""
         super().__init__(coordinator)
         self._name = name
+        use_translated_name(self, self._name)
         self._field = field
         self._status_type = status_type
         self._factor = factor
@@ -3677,11 +3678,6 @@ class SAICMGVehicleSpeedSensor(CoordinatorEntity, SensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        """Return the name of the sensor."""
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def available(self):
@@ -3743,7 +3739,7 @@ class SAICMGVehicleReachabilitySensor(CoordinatorEntity, SensorEntity):
         """Initialize the reachability sensor."""
         super().__init__(coordinator)
         self._vin = vin
-        self._attr_name = f"{vin_info.brandName} {vin_info.modelName} Reachability"
+        use_translated_name(self, "Reachability", key="vehicle_reachability")
         self._attr_unique_id = f"{entry.entry_id}_{vin}_vehicle_reachability"
         self._device_info = create_device_info(coordinator, entry.entry_id)
 
@@ -3845,7 +3841,7 @@ class SAICMGDataFreshnessSensor(CoordinatorEntity, SensorEntity):
         """Initialize the data freshness sensor."""
         super().__init__(coordinator)
         self._vin = vin
-        self._attr_name = f"{vin_info.brandName} {vin_info.modelName} Data Freshness"
+        use_translated_name(self, "Data Freshness")
         self._attr_unique_id = f"{entry.entry_id}_{vin}_data_freshness"
         self._device_info = create_device_info(coordinator, entry.entry_id)
 
@@ -3903,9 +3899,7 @@ class SAICMGChargingDataFreshnessSensor(CoordinatorEntity, SensorEntity):
         """Initialize the charging data freshness sensor."""
         super().__init__(coordinator)
         self._vin = vin
-        self._attr_name = (
-            f"{vin_info.brandName} {vin_info.modelName} Charging Data Freshness"
-        )
+        use_translated_name(self, "Charging Data Freshness")
         self._attr_unique_id = f"{entry.entry_id}_{vin}_charging_data_freshness"
         self._device_info = create_device_info(coordinator, entry.entry_id)
 
@@ -3959,9 +3953,7 @@ class SAICMGChargingDataLastUpdatedSensor(CoordinatorEntity, SensorEntity):
         """Initialize the charging data last-updated sensor."""
         super().__init__(coordinator)
         self._vin = vin
-        self._attr_name = (
-            f"{vin_info.brandName} {vin_info.modelName} Charging Data Last Updated"
-        )
+        use_translated_name(self, "Charging Data Last Updated")
         self._attr_unique_id = f"{entry.entry_id}_{vin}_charging_data_last_updated"
         self._device_info = create_device_info(coordinator, entry.entry_id)
 
@@ -4003,7 +3995,7 @@ class SAICMGClimateModeSensor(CoordinatorEntity, SensorEntity):
         """Initialize the Climate Mode sensor."""
         super().__init__(coordinator)
         self._vin = vin
-        self._attr_name = f"{vin_info.brandName} {vin_info.modelName} Climate Mode"
+        use_translated_name(self, "Climate Mode")
         self._attr_unique_id = f"{entry.entry_id}_{vin}_climate_mode_sensor"
         self._device_info = create_device_info(coordinator, entry.entry_id)
 
@@ -4095,6 +4087,7 @@ class SAICMGLastTripSensor(CoordinatorEntity, SensorEntity):
     ):
         super().__init__(coordinator)
         self._name = name
+        use_translated_name(self, self._name)
         self._key = key
         self._attr_device_class = device_class
         self._attr_native_unit_of_measurement = unit
@@ -4109,10 +4102,6 @@ class SAICMGLastTripSensor(CoordinatorEntity, SensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def device_info(self):
@@ -4164,6 +4153,7 @@ class SAICMGEfficiencySinceChargeSensor(CoordinatorEntity, SensorEntity):
         # name shown changed; the unique ID, so the entity ID of an existing
         # install, is the same.
         self._name = "Efficiency Since Last Charge (Driving and Parked)"
+        use_translated_name(self, self._name)
         self._attr_icon = "mdi:gauge"
         self._attr_device_class = ENERGY_DISTANCE_DEVICE_CLASS
         self._attr_native_unit_of_measurement = "km/kWh"
@@ -4176,10 +4166,6 @@ class SAICMGEfficiencySinceChargeSensor(CoordinatorEntity, SensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def device_info(self):
@@ -4239,7 +4225,7 @@ class _DrivingSinceChargeBase(CoordinatorEntity, SensorEntity):
     def __init__(self, coordinator, entry, name, key):
         super().__init__(coordinator)
         vin_info = coordinator.vin_info
-        self._attr_name = f"{vin_info.brandName} {vin_info.modelName} {name}"
+        use_translated_name(self, name)
         self._attr_unique_id = f"{entry.entry_id}_{vin_info.vin}_{key}"
         self._device_info = create_device_info(coordinator, entry.entry_id)
 
@@ -4389,7 +4375,7 @@ class SAICMGBatteryEnergySensor(CoordinatorEntity, SensorEntity):
     def __init__(self, coordinator, entry):
         super().__init__(coordinator)
         vin_info = coordinator.vin_info
-        self._attr_name = f"{vin_info.brandName} {vin_info.modelName} Battery Energy"
+        use_translated_name(self, "Battery Energy")
         self._attr_unique_id = f"{entry.entry_id}_{vin_info.vin}_battery_energy"
         self._attr_device_class = SensorDeviceClass.ENERGY_STORAGE
         self._attr_native_unit_of_measurement = UnitOfEnergy.KILO_WATT_HOUR
@@ -4476,6 +4462,7 @@ class SAICMGMeasuredBatteryCapacitySensor(CoordinatorEntity, SensorEntity):
     def __init__(self, coordinator, entry):
         super().__init__(coordinator)
         self._name = "Battery Capacity (Measured Over Time)"
+        use_translated_name(self, self._name)
         self._attr_icon = "mdi:battery-heart-variant"
         self._attr_device_class = SensorDeviceClass.ENERGY_STORAGE
         self._attr_native_unit_of_measurement = UnitOfEnergy.KILO_WATT_HOUR
@@ -4488,10 +4475,6 @@ class SAICMGMeasuredBatteryCapacitySensor(CoordinatorEntity, SensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def device_info(self):
@@ -4577,6 +4560,7 @@ class SAICMGBatteryHealthSensor(CoordinatorEntity, SensorEntity):
     def __init__(self, coordinator, entry):
         super().__init__(coordinator)
         self._name = "Battery Health (Estimated)"
+        use_translated_name(self, self._name)
         self._attr_icon = "mdi:battery-heart-outline"
         self._attr_native_unit_of_measurement = PERCENTAGE
         self._attr_state_class = "measurement"
@@ -4588,10 +4572,6 @@ class SAICMGBatteryHealthSensor(CoordinatorEntity, SensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def device_info(self):
@@ -4710,6 +4690,7 @@ class SAICMGLastChargeEnergySensor(CoordinatorEntity, SensorEntity):
     def __init__(self, coordinator, entry):
         super().__init__(coordinator)
         self._name = "Last Charge Energy"
+        use_translated_name(self, self._name)
         self._attr_icon = "mdi:battery-charging-medium"
         self._attr_device_class = SensorDeviceClass.ENERGY
         self._attr_native_unit_of_measurement = UnitOfEnergy.KILO_WATT_HOUR
@@ -4728,10 +4709,6 @@ class SAICMGLastChargeEnergySensor(CoordinatorEntity, SensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def device_info(self):
@@ -4775,6 +4752,7 @@ class SAICMGLastChargeRangeSensor(CoordinatorEntity, SensorEntity):
     def __init__(self, coordinator, entry):
         super().__init__(coordinator)
         self._name = "Last Charge Range Added"
+        use_translated_name(self, self._name)
         self._attr_icon = "mdi:map-marker-distance"
         self._attr_device_class = SensorDeviceClass.DISTANCE
         self._attr_native_unit_of_measurement = UnitOfLength.KILOMETERS
@@ -4787,10 +4765,6 @@ class SAICMGLastChargeRangeSensor(CoordinatorEntity, SensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def device_info(self):
@@ -4858,6 +4832,7 @@ class SAICMGLastChargeDurationSensor(CoordinatorEntity, SensorEntity):
     def __init__(self, coordinator, entry):
         super().__init__(coordinator)
         self._name = "Last Charge Duration"
+        use_translated_name(self, self._name)
         self._attr_icon = "mdi:timer-check-outline"
         self._attr_device_class = SensorDeviceClass.DURATION
         self._attr_native_unit_of_measurement = UnitOfTime.MINUTES
@@ -4871,10 +4846,6 @@ class SAICMGLastChargeDurationSensor(CoordinatorEntity, SensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def device_info(self):
@@ -4936,6 +4907,7 @@ class SAICMGChargeSessionDurationSensor(CoordinatorEntity, SensorEntity):
     def __init__(self, coordinator, entry):
         super().__init__(coordinator)
         self._name = "Charge Session Duration"
+        use_translated_name(self, self._name)
         self._attr_icon = "mdi:timer-sand"
         self._attr_device_class = SensorDeviceClass.DURATION
         self._attr_native_unit_of_measurement = UnitOfTime.MINUTES
@@ -4949,10 +4921,6 @@ class SAICMGChargeSessionDurationSensor(CoordinatorEntity, SensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def device_info(self):
@@ -5037,6 +5005,7 @@ class _SAICMGSimpleSensor(CoordinatorEntity, SensorEntity):
     def __init__(self, coordinator, entry):
         super().__init__(coordinator)
         self._name = self._label
+        use_translated_name(self, self._name)
         self._attr_state_class = "measurement"
         vin_info = coordinator.vin_info
         self._unique_id = f"{entry.entry_id}_{vin_info.vin}_{self._key}"
@@ -5047,10 +5016,6 @@ class _SAICMGSimpleSensor(CoordinatorEntity, SensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def device_info(self):
@@ -5525,6 +5490,16 @@ class SAICMGChargingCompletionTimeSensor(_SAICMGSimpleSensor, RestoreEntity):
             self._source = "estimated"
         return _to_minute(self._reading_time() + remaining)
 
+    @property
+    def native_value(self):
+        if _charging_per_status(self.coordinator):
+            # Charging per the car's status, but no time remaining without
+            # the charging data (#520).
+            self._charging = True
+            self._source = "unknown"
+            return None
+        return super().native_value
+
     def _charge_end_time(self):
         """When the charge ended, from the car, or None to keep the last value."""
         charging_data = (self.coordinator.data or {}).get("charging")
@@ -5555,6 +5530,7 @@ class SAICMGV2LOutputSensor(SAICMGChargerInputSensor):
         super().__init__(coordinator, entry, kind)
         self._key = f"v2l_output_{kind}"
         self._name = self._label = f"V2L Output {kind.capitalize()}"
+        use_translated_name(self, self._name)
         vin_info = coordinator.vin_info
         self._unique_id = f"{entry.entry_id}_{vin_info.vin}_{self._key}"
         if kind == "power":
@@ -5615,6 +5591,7 @@ class SAICMGEfficiencySinceResetSensor(CoordinatorEntity, SensorEntity):
     def __init__(self, coordinator, entry):
         super().__init__(coordinator)
         self._name = "Efficiency Since Charge (SOC)"
+        use_translated_name(self, self._name)
         self._attr_icon = "mdi:gauge"
         self._attr_device_class = ENERGY_DISTANCE_DEVICE_CLASS
         self._attr_native_unit_of_measurement = "km/kWh"
@@ -5627,10 +5604,6 @@ class SAICMGEfficiencySinceResetSensor(CoordinatorEntity, SensorEntity):
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._name}"
 
     @property
     def device_info(self):
@@ -5697,16 +5670,13 @@ class _SAICMGPushSensor(CoordinatorEntity, SensorEntity):
         super().__init__(coordinator)
         self._attr_entity_category = EntityCategory.DIAGNOSTIC
         self._unique_id = f"{entry.entry_id}_{coordinator.vin_info.vin}_{self._key}"
+        use_translated_name(self, self._label)
         self._device_info = create_device_info(coordinator, entry.entry_id)
 
     @property
     def unique_id(self):
         return self._unique_id
 
-    @property
-    def name(self):
-        vin_info = self.coordinator.vin_info
-        return f"{vin_info.brandName} {vin_info.modelName} {self._label}"
 
     @property
     def device_info(self):

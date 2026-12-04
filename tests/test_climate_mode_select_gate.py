@@ -112,7 +112,6 @@ def _load_select_module():
             f"{PACKAGE}.const",
             DOMAIN="mg_saic",
             LOGGER=logging.getLogger(PACKAGE),
-            SCHEDULED_CHARGING_MODE_LABELS={},
             ChargeCurrentLimitOption=MagicMock(),
             BatterySoc=MagicMock(),
         )
@@ -246,9 +245,9 @@ class ClimateModeSelectGateTests(unittest.TestCase):
         )
         entities = _entities_created(coordinator)
         entity = entities[0]
-        self.assertIn("Heat/cool", entity._attr_options)
+        self.assertIn("heat_cool", entity._attr_options)
         self.assertEqual(
-            SELECT.CLIMATE_MODE_OPTION_TO_HVAC["Heat/cool"], SELECT.HVACMode.HEAT_COOL
+            SELECT.CLIMATE_MODE_OPTION_TO_HVAC["heat_cool"], SELECT.HVACMode.HEAT_COOL
         )
 
 

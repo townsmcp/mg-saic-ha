@@ -123,6 +123,7 @@ set_scheduled_charging:
       example: "until_target_soc"
       selector:
         select:
+          translation_key: scheduled_charging_mode
           options:
             - "disabled"
             - "until_target_soc"
@@ -148,15 +149,16 @@ set_charging_current_limit:
         text: {}
     current_limit:
       description: "Select the desired charging current limit."
-      example: "16A"
+      example: "16a"
       selector:
         select:
+          translation_key: current_limit
           options:
-            - "0 (Ignore)"
-            - "6A"
-            - "8A"
-            - "16A"
-            - "Max"
+            - "0a"
+            - "6a"
+            - "8a"
+            - "16a"
+            - "max"
 
 set_target_soc:
   description: "Set the target SOC (State of Charge) for the vehicle."

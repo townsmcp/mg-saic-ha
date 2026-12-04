@@ -163,6 +163,10 @@ class SAICMGConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     """Handle a config flow for MG SAIC integration."""
 
     VERSION = 1
+    # 1.2 from 2.0.0: state values are translation keys. Entries made before
+    # are migrated in __init__.async_migrate_entry, which raises a Repair item
+    # about it.
+    MINOR_VERSION = 2
 
     def __init__(self):
         self.login_type = None

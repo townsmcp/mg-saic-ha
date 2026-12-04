@@ -19,6 +19,7 @@ from types import SimpleNamespace as NS
 
 from test_erac_fallback import SENSOR
 import test_setup_and_config_flow  # noqa: F401 - loads the stubbed mg_saic package
+from entity_names import full_name  # noqa: E402 - names from the translations (#535)
 
 LOGIC = sys.modules["mg_saic.logic"]
 PKG = Path(__file__).resolve().parents[1] / "custom_components" / "mg_saic"
@@ -55,9 +56,19 @@ ENTRY = NS(entry_id="e")
 
 class StatusTests(unittest.TestCase):
     def test_labels(self):
-        self.assertIn('11: "V2L Adapter Connected"', SENSOR_SOURCE)
-        self.assertIn('14: "V2X Discharge Stopped"', SENSOR_SOURCE)
-        self.assertNotIn('11: "Super Offboard Charging"', SENSOR_SOURCE)
+        # Keys from 2.0.0 (state_keys.py), with the English words in en.json.
+        import importlib.util
+        import json
+        spec = importlib.util.spec_from_file_location("state_keys", PKG / "state_keys.py")
+        state_keys = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(state_keys)
+        en = json.loads((PKG / "translations" / "en.json").read_text())
+        labels = en["entity"]["sensor"]["charging_status"]["state"]
+        self.assertEqual(state_keys.CHARGING_STATUS_BY_CODE[11], "v2l_adapter_connected")
+        self.assertEqual(state_keys.CHARGING_STATUS_BY_CODE[14], "v2x_discharge_stopped")
+        self.assertEqual(labels["v2l_adapter_connected"], "V2L Adapter Connected")
+        self.assertEqual(labels["v2x_discharge_stopped"], "V2X Discharge Stopped")
+        self.assertNotIn("Super Offboard Charging", labels.values())
 
 
 class PollingTests(unittest.TestCase):
@@ -141,7 +152,7 @@ class PollingTests(unittest.TestCase):
         flow = (PKG / "config_flow.py").read_text()
         for key in ("v2x_discharging_update_interval", "v2l_adapter_update_interval"):
             self.assertIn(f'"{key}",\n                    default=self.options.get(', flow)
-            for lang in ("en", "es", "fr", "pt"):
+            for lang in ("en", "es", "fr", "pt", "nl"):
                 text = json.dumps(json.loads((PKG / "translations" / f"{lang}.json").read_text()))
                 self.assertEqual(text.count(f'"{key}"'), 2, (lang, key))
 
@@ -153,7 +164,7 @@ class RemainingTimeTests(unittest.TestCase):
 
     def test_identity(self):
         entity, _ = self._sensor(_chrg())
-        self.assertEqual(entity.name, "MG MGS6 EV V2L Discharge Remaining Time")
+        self.assertEqual(full_name(entity), "MG MGS6 EV V2L Discharge Remaining Time")
         self.assertEqual(entity.unique_id, "e_VIN1_v2l_discharge_remaining_time")
         self.assertEqual(entity._attr_native_unit_of_measurement, "min")
 
@@ -247,7 +258,7 @@ class RangeAtLimitTests(unittest.TestCase):
 
     def test_identity(self):
         entity = SENSOR.SAICMGV2LRangeAtLimitSensor(_coordinator(_chrg()), ENTRY)
-        self.assertEqual(entity.name, "MG MGS6 EV V2L Range At Discharge Limit")
+        self.assertEqual(full_name(entity), "MG MGS6 EV V2L Range At Discharge Limit")
         self.assertEqual(entity.unique_id, "e_VIN1_v2l_range_at_discharge_limit")
 
 
@@ -268,13 +279,13 @@ class OutputTests(unittest.TestCase):
     def test_identity(self):
         for kind, label in (("voltage", "Voltage"), ("current", "Current"), ("power", "Power")):
             entity = SENSOR.SAICMGV2LOutputSensor(_coordinator(_chrg()), ENTRY, kind)
-            self.assertEqual(entity.name, f"MG MGS6 EV V2L Output {label}")
+            self.assertEqual(full_name(entity), f"MG MGS6 EV V2L Output {label}")
             self.assertEqual(entity.unique_id, f"e_VIN1_v2l_output_{kind}")
 
     def test_charger_input_unchanged(self):
         entity = SENSOR.SAICMGChargerInputSensor(_coordinator(_chrg()), ENTRY, "power")
         self.assertEqual(entity.unique_id, "e_VIN1_charger_input_power")
-        self.assertEqual(entity.name, "MG MGS6 EV Charger Input Power")
+        self.assertEqual(full_name(entity), "MG MGS6 EV Charger Input Power")
 
 
 class GatingTests(unittest.TestCase):
@@ -314,7 +325,7 @@ class GatingTests(unittest.TestCase):
         self.assertIn('"has_v2l",\n                    default=self.options.get(', flow)
         import json
 
-        for lang in ("en", "es", "fr", "pt"):
+        for lang in ("en", "es", "fr", "pt", "nl"):
             text = json.dumps(json.loads((PKG / "translations" / f"{lang}.json").read_text()))
             self.assertEqual(text.count('"has_v2l"'), 4, lang)
 

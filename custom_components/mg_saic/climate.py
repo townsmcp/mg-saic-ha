@@ -15,6 +15,7 @@ from homeassistant.const import (
     UnitOfTemperature,
     ATTR_TEMPERATURE,
 )
+import homeassistant.const as ha_const
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from .logic import status_for_controls
 from .api import CommandsLimitReachedException, VehicleNotLockedException
@@ -27,6 +28,20 @@ from .const import (
 from .backends import Feature, backend_supports
 from .errors import is_india_backend, raise_india_command_error
 from .utils import create_device_info
+from .naming import use_translated_name
+
+# Home Assistant 2026.11 renamed the climate temperature properties with a
+# native_ prefix (temperature_unit -> native_temperature_unit, and the same for
+# current_temperature and target_temperature). Versions before 2026.11 only
+# know the old names; 2026.11 and later still accept them until 2027.11 but log
+# a deprecation warning. We support Home Assistant from 2025.12, so the climate
+# entity hands its temperatures over under whichever names this version uses
+# (see the end of SAICMGClimateEntity). Once the minimum Home Assistant version
+# is 2026.11 or later, drop this and keep only the native_ names.
+NATIVE_TEMPERATURE_NAMES = (
+    getattr(ha_const, "MAJOR_VERSION", 0),
+    getattr(ha_const, "MINOR_VERSION", 0),
+) >= (2026, 11)
 
 # Preset names used by the "mode_select" climate scheme (e.g. IS31P / MG S9 PHEV).
 # These are exposed as HA preset_modes for modes that don't map cleanly onto a
@@ -134,16 +149,12 @@ class SAICMGClimateEntity(CoordinatorEntity, ClimateEntity):
         self._series = vin_info.series
         self._scheme = coordinator.climate_control_scheme
 
-        self._attr_name = f"{vin_info.brandName} {vin_info.modelName} Climate"
+        # The "climate" translation key names the entity (#535) and gives the
+        # LOW/HIGH/defrost presets an icon each in icons.json, instead of
+        # plain dots on cards like Tile, which need an icon per preset_mode
+        # value to render one at all (#380, @joaommarques).
+        use_translated_name(self, "Climate", key="climate")
         self._attr_unique_id = f"{entry.entry_id}_{vin}_climate"
-        self._attr_temperature_unit = UnitOfTemperature.CELSIUS
-        # Icon translation key (icons.json) -- lets the LOW/HIGH/defrost
-        # presets show a distinct icon each instead of plain dots on cards
-        # like Tile, which need an icon per preset_mode value to render one
-        # at all (#380, @joaommarques). Doesn't affect the entity's own name
-        # -- _attr_name above always takes precedence over a translation-key
-        # derived one when both are set.
-        self._attr_translation_key = "climate"
 
         self._device_info = create_device_info(coordinator, entry.entry_id)
 
@@ -266,11 +277,6 @@ class SAICMGClimateEntity(CoordinatorEntity, ClimateEntity):
             self._attr_fan_mode = FAN_MEDIUM
 
     @property
-    def temperature_unit(self) -> str:
-        """Return the unit of measurement."""
-        return UnitOfTemperature.CELSIUS
-
-    @property
     def target_temperature_step(self) -> float:
         """Return the supported step of target temperature."""
         return 1.0
@@ -289,9 +295,12 @@ class SAICMGClimateEntity(CoordinatorEntity, ClimateEntity):
         """Return the temperature offset."""
         return self.coordinator.temp_offset
 
-    @property
-    def current_temperature(self):
-        """Return the current interior temperature."""
+    def _cabin_temperature(self):
+        """The interior temperature, for the climate entity's current temperature.
+
+        Handed to Home Assistant as native_current_temperature or
+        current_temperature, depending on its version (end of the class).
+        """
         status = status_for_controls(self.coordinator)
         if status:
             interior_temp = getattr(
@@ -1104,13 +1113,14 @@ class SAICMGClimateEntity(CoordinatorEntity, ClimateEntity):
         # async_set_hvac_mode schedules the refresh that follows a stop.
         await self.async_set_hvac_mode(HVACMode.OFF)
 
-    @property
-    def target_temperature(self):
-        """Return the shared target temperature.
+    def _shared_target_temperature(self):
+        """The shared target temperature.
 
         Backed by coordinator.requested_target_temp so the climate entity and
         the Climate Target Temperature number entity always show the same
-        value — changing it in either place updates both.
+        value — changing it in either place updates both. Handed to Home
+        Assistant as native_target_temperature or target_temperature,
+        depending on its version (end of the class).
         """
         if is_india_backend(getattr(self, "_client", None)):
             return None
@@ -1251,3 +1261,16 @@ class SAICMGClimateEntity(CoordinatorEntity, ClimateEntity):
     def device_info(self):
         """Return device info"""
         return self._device_info
+
+    # Hand the temperatures to Home Assistant under the names this version
+    # uses (see NATIVE_TEMPERATURE_NAMES at the top). What users see is the
+    # same either way: Home Assistant writes the current_temperature and
+    # temperature attributes itself, in the user's unit system.
+    if NATIVE_TEMPERATURE_NAMES:
+        _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
+        native_current_temperature = property(_cabin_temperature)
+        native_target_temperature = property(_shared_target_temperature)
+    else:
+        _attr_temperature_unit = UnitOfTemperature.CELSIUS
+        current_temperature = property(_cabin_temperature)
+        target_temperature = property(_shared_target_temperature)

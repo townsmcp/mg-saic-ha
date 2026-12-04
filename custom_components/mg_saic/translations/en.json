@@ -498,29 +498,301 @@
     }
   },
   "entity": {
-    "sensor": {
-      "vehicle_reachability": {
+    "binary_sensor": {
+      "bonnet_status": {
+        "name": "Bonnet Status"
+      },
+      "boot_status": {
+        "name": "Boot Status"
+      },
+      "charging_gun_state": {
+        "name": "Charging Gun State"
+      },
+      "data_refresh": {
+        "name": "Data Refresh"
+      },
+      "dipped_beam_status": {
+        "name": "Dipped Beam Status"
+      },
+      "door_front_left": {
+        "name": "Door Front Left"
+      },
+      "door_front_right": {
+        "name": "Door Front Right"
+      },
+      "door_rear_left": {
+        "name": "Door Rear Left"
+      },
+      "door_rear_right": {
+        "name": "Door Rear Right"
+      },
+      "engine_status": {
+        "name": "Engine Status"
+      },
+      "handbrake": {
+        "name": "Handbrake"
+      },
+      "hvac_status": {
+        "name": "HVAC Status"
+      },
+      "lock_status": {
+        "name": "Lock Status"
+      },
+      "main_beam_status": {
+        "name": "Main Beam Status"
+      },
+      "side_light_status": {
+        "name": "Side Light Status"
+      },
+      "sunroof_status": {
+        "name": "Sunroof Status"
+      },
+      "tyre_pressure_low": {
+        "name": "Tyre Pressure Low"
+      },
+      "ventilation": {
+        "name": "Ventilation"
+      },
+      "wheel_tyre_monitor_status": {
+        "name": "Wheel Tyre Monitor Status"
+      },
+      "window_front_left": {
+        "name": "Window Front Left"
+      },
+      "window_front_right": {
+        "name": "Window Front Right"
+      },
+      "window_rear_left": {
+        "name": "Window Rear Left"
+      },
+      "window_rear_right": {
+        "name": "Window Rear Right"
+      }
+    },
+    "button": {
+      "close_boot": {
+        "name": "Close Boot"
+      },
+      "close_windows": {
+        "name": "Close Windows"
+      },
+      "open_boot": {
+        "name": "Open Boot"
+      },
+      "open_windows": {
+        "name": "Open Windows"
+      },
+      "trigger_alarm": {
+        "name": "Trigger Alarm"
+      },
+      "update_vehicle_data": {
+        "name": "Update Vehicle Data"
+      },
+      "ventilate_windows": {
+        "name": "Ventilate Windows"
+      }
+    },
+    "climate": {
+      "climate": {
+        "name": "Climate",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "none": "None",
+              "low": "LOW",
+              "high": "HIGH",
+              "front_windscreen": "Front Windscreen",
+              "rear_windscreen": "Rear Windscreen"
+            }
+          }
+        }
+      }
+    },
+    "datetime": {
+      "holiday_mode_until": {
+        "name": "Holiday Mode Until"
+      }
+    },
+    "device_tracker": {
+      "gps_location": {
+        "name": "GPS Location"
+      }
+    },
+    "event": {
+      "command_errors": {
+        "name": "Command Errors",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "command_error": "Command failed",
+              "command_limit_reached": "Command limit reached",
+              "vehicle_not_locked": "Vehicle not locked",
+              "command_rejected": "Command rejected"
+            }
+          }
+        }
+      }
+    },
+    "lock": {
+      "lock": {
+        "name": "Lock"
+      }
+    },
+    "number": {
+      "climate_target_temperature": {
+        "name": "Climate Target Temperature"
+      },
+      "target_soc": {
+        "name": "Target SOC"
+      }
+    },
+    "select": {
+      "charging_current_limit": {
+        "name": "Charging Current Limit",
         "state": {
-          "awake": "Awake",
-          "likely_asleep": "Likely asleep",
-          "unreachable": "Unreachable"
+          "0a": "0A (Ignore)",
+          "6a": "6A",
+          "8a": "8A",
+          "16a": "16A",
+          "max": "Max"
         }
       },
-      "data_freshness": {
+      "climate_mode": {
+        "name": "Climate Mode",
         "state": {
-          "live": "Live",
-          "cached": "Cached",
-          "failed": "Failed"
+          "off": "Off",
+          "cool": "Cool",
+          "fan_only": "Fan only",
+          "heat_cool": "Heat/cool",
+          "heat": "Heat"
+        }
+      },
+      "heated_seat_front_left_level": {
+        "name": "Heated Seat Front Left Level",
+        "state": {
+          "off": "Off",
+          "low": "Low",
+          "medium": "Medium",
+          "high": "High"
+        }
+      },
+      "heated_seat_front_right_level": {
+        "name": "Heated Seat Front Right Level",
+        "state": {
+          "off": "Off",
+          "low": "Low",
+          "medium": "Medium",
+          "high": "High"
+        }
+      },
+      "scheduled_charging_mode": {
+        "name": "Scheduled Charging Mode",
+        "state": {
+          "disabled": "Disabled",
+          "until_target_soc": "Until Target SOC",
+          "until_scheduled_time": "Until Scheduled Time"
+        }
+      }
+    },
+    "sensor": {
+      "added_electric_range": {
+        "name": "Added Electric Range"
+      },
+      "ancillary_battery_voltage": {
+        "name": "Ancillary Battery Voltage"
+      },
+      "battery_capacity_measured_over_time": {
+        "name": "Battery Capacity (Measured Over Time)"
+      },
+      "battery_energy": {
+        "name": "Battery Energy"
+      },
+      "battery_health_estimated": {
+        "name": "Battery Health (Estimated)"
+      },
+      "battery_heating_status": {
+        "name": "Battery Heating Status",
+        "state": {
+          "on": "On",
+          "off": "Off",
+          "unknown": "Unknown"
+        }
+      },
+      "brand": {
+        "name": "Brand"
+      },
+      "charge_session_duration": {
+        "name": "Charge Session Duration"
+      },
+      "charger_input_current": {
+        "name": "Charger Input Current"
+      },
+      "charger_input_power": {
+        "name": "Charger Input Power"
+      },
+      "charger_input_voltage": {
+        "name": "Charger Input Voltage"
+      },
+      "charging_completion_time": {
+        "name": "Charging Completion Time"
+      },
+      "charging_current": {
+        "name": "Charging Current"
+      },
+      "charging_current_limit": {
+        "name": "Charging Current Limit",
+        "state": {
+          "0a": "0A (Ignore)",
+          "6a": "6A",
+          "8a": "8A",
+          "16a": "16A",
+          "max": "Max",
+          "unknown": "Unknown"
         }
       },
       "charging_data_freshness": {
+        "name": "Charging Data Freshness",
         "state": {
           "live": "Live",
           "stale": "Stale",
           "no_data": "No data"
         }
       },
+      "charging_data_last_updated": {
+        "name": "Charging Data Last Updated"
+      },
+      "charging_duration": {
+        "name": "Charging Duration"
+      },
+      "charging_power": {
+        "name": "Charging Power"
+      },
+      "charging_status": {
+        "name": "Charging Status",
+        "state": {
+          "unplugged": "Unplugged",
+          "charging_ac": "Charging (AC)",
+          "charging_finished": "Charging Finished",
+          "charging": "Charging",
+          "fault_charging": "Fault Charging",
+          "connecting": "Connecting",
+          "unrecognized_connection": "Unrecognized Connection",
+          "plugged_in": "Plugged In",
+          "charging_stopped": "Charging Stopped",
+          "scheduled_charging": "Scheduled Charging",
+          "charging_dc": "Charging (DC)",
+          "v2l_adapter_connected": "V2L Adapter Connected",
+          "v2x_discharging": "V2X Discharging",
+          "v2x_discharge_stopped": "V2X Discharge Stopped",
+          "not_charging": "Not Charging",
+          "unknown": "Unknown"
+        }
+      },
+      "charging_voltage": {
+        "name": "Charging Voltage"
+      },
       "climate_mode": {
+        "name": "Climate Mode",
         "state": {
           "off": "Off",
           "cool": "Cool",
@@ -532,7 +804,145 @@
           "unknown": "Unknown"
         }
       },
+      "colour": {
+        "name": "Colour"
+      },
+      "data_freshness": {
+        "name": "Data Freshness",
+        "state": {
+          "live": "Live",
+          "cached": "Cached",
+          "failed": "Failed"
+        }
+      },
+      "efficiency_since_charge_soc": {
+        "name": "Efficiency Since Charge (SOC)"
+      },
+      "efficiency_since_last_charge_driving_and_parked": {
+        "name": "Efficiency Since Last Charge (Driving and Parked)"
+      },
+      "efficiency_since_last_charge_driving_only": {
+        "name": "Efficiency Since Last Charge (Driving Only)"
+      },
+      "electric_range": {
+        "name": "Electric Range"
+      },
+      "estimated_range_after_charging": {
+        "name": "Estimated Range After Charging"
+      },
+      "exterior_temperature": {
+        "name": "Exterior Temperature"
+      },
+      "front_left_heated_seat_level": {
+        "name": "Front Left Heated Seat Level",
+        "state": {
+          "off": "Off",
+          "low": "Low",
+          "medium": "Medium",
+          "high": "High",
+          "unknown": "Unknown"
+        }
+      },
+      "front_right_heated_seat_level": {
+        "name": "Front Right Heated Seat Level",
+        "state": {
+          "off": "Off",
+          "low": "Low",
+          "medium": "Medium",
+          "high": "High",
+          "unknown": "Unknown"
+        }
+      },
+      "fuel_level": {
+        "name": "Fuel Level"
+      },
+      "fuel_range": {
+        "name": "Fuel Range"
+      },
+      "instant_power": {
+        "name": "Instant Power"
+      },
+      "interior_temperature": {
+        "name": "Interior Temperature"
+      },
+      "journey_distance": {
+        "name": "Journey Distance"
+      },
+      "last_charge_duration": {
+        "name": "Last Charge Duration"
+      },
+      "last_charge_energy": {
+        "name": "Last Charge Energy"
+      },
+      "last_charge_range_added": {
+        "name": "Last Charge Range Added"
+      },
+      "last_charging_stopped_push": {
+        "name": "Last Charging Stopped Push"
+      },
+      "last_key_seen": {
+        "name": "Last Key Seen"
+      },
+      "last_powered_off": {
+        "name": "Last Powered Off"
+      },
+      "last_powered_on": {
+        "name": "Last Powered On"
+      },
+      "last_push_received": {
+        "name": "Last Push Received"
+      },
+      "last_start_push": {
+        "name": "Last Start Push"
+      },
+      "last_trip_distance": {
+        "name": "Last Trip Distance"
+      },
+      "last_trip_efficiency": {
+        "name": "Last Trip Efficiency"
+      },
+      "last_trip_fuel_economy": {
+        "name": "Last Trip Fuel Economy"
+      },
+      "last_update_time": {
+        "name": "Last Update Time"
+      },
+      "last_vehicle_activity": {
+        "name": "Last Vehicle Activity"
+      },
+      "mileage": {
+        "name": "Mileage"
+      },
+      "mileage_since_last_charge": {
+        "name": "Mileage Since Last Charge"
+      },
+      "model": {
+        "name": "Model"
+      },
+      "model_year": {
+        "name": "Model Year"
+      },
+      "next_update_time": {
+        "name": "Next Update Time"
+      },
+      "parked_energy_since_last_charge": {
+        "name": "Parked Energy Since Last Charge"
+      },
+      "power_mode": {
+        "name": "Power Mode",
+        "state": {
+          "off": "Off",
+          "accessory": "Accessory",
+          "on": "On",
+          "start": "Start",
+          "unknown": "Unknown"
+        }
+      },
+      "power_usage_since_last_charge": {
+        "name": "Power Usage Since Last Charge"
+      },
       "push_status": {
+        "name": "Push Status",
         "state": {
           "off": "Off",
           "connecting": "Connecting",
@@ -552,35 +962,159 @@
             }
           }
         }
+      },
+      "rear_left_heated_seat_status": {
+        "name": "Rear Left Heated Seat Status",
+        "state": {
+          "on": "On",
+          "off": "Off",
+          "unknown": "Unknown"
+        }
+      },
+      "rear_right_heated_seat_status": {
+        "name": "Rear Right Heated Seat Status",
+        "state": {
+          "on": "On",
+          "off": "Off",
+          "unknown": "Unknown"
+        }
+      },
+      "remaining_charging_time": {
+        "name": "Remaining Charging Time"
+      },
+      "requested_charging_current": {
+        "name": "Requested Charging Current"
+      },
+      "series": {
+        "name": "Series"
+      },
+      "speed": {
+        "name": "Speed"
+      },
+      "state_of_charge": {
+        "name": "State of Charge"
+      },
+      "steering_wheel_heat": {
+        "name": "Steering Wheel Heat",
+        "state": {
+          "on": "On",
+          "off": "Off",
+          "unknown": "Unknown"
+        }
+      },
+      "target_soc": {
+        "name": "Target SOC"
+      },
+      "total_battery_capacity": {
+        "name": "Total Battery Capacity"
+      },
+      "tyre_pressure_front_left": {
+        "name": "Tyre Pressure Front Left"
+      },
+      "tyre_pressure_front_right": {
+        "name": "Tyre Pressure Front Right"
+      },
+      "tyre_pressure_rear_left": {
+        "name": "Tyre Pressure Rear Left"
+      },
+      "tyre_pressure_rear_right": {
+        "name": "Tyre Pressure Rear Right"
+      },
+      "v2l_discharge_remaining_time": {
+        "name": "V2L Discharge Remaining Time"
+      },
+      "v2l_output_current": {
+        "name": "V2L Output Current"
+      },
+      "v2l_output_power": {
+        "name": "V2L Output Power"
+      },
+      "v2l_output_voltage": {
+        "name": "V2L Output Voltage"
+      },
+      "v2l_range_at_discharge_limit": {
+        "name": "V2L Range At Discharge Limit"
+      },
+      "vehicle_reachability": {
+        "name": "Reachability",
+        "state": {
+          "awake": "Awake",
+          "likely_asleep": "Likely asleep",
+          "unreachable": "Unreachable"
+        }
+      },
+      "vin": {
+        "name": "VIN"
       }
     },
-    "event": {
-      "command_errors": {
-        "state_attributes": {
-          "event_type": {
-            "state": {
-              "command_error": "Command failed",
-              "command_limit_reached": "Command limit reached",
-              "vehicle_not_locked": "Vehicle not locked",
-              "command_rejected": "Command rejected"
-            }
-          }
-        }
+    "switch": {
+      "air_conditioning": {
+        "name": "Air Conditioning"
+      },
+      "battery_heating": {
+        "name": "Battery Heating"
+      },
+      "battery_heating_schedule": {
+        "name": "Battery Heating Schedule"
+      },
+      "charging": {
+        "name": "Charging"
+      },
+      "charging_port_lock": {
+        "name": "Charging Port Lock"
+      },
+      "front_defrost": {
+        "name": "Front Defrost"
+      },
+      "heated_seat_front_left": {
+        "name": "Heated Seat Front Left"
+      },
+      "heated_seat_front_right": {
+        "name": "Heated Seat Front Right"
+      },
+      "heated_seat_rear_left": {
+        "name": "Heated Seat Rear Left"
+      },
+      "heated_seat_rear_right": {
+        "name": "Heated Seat Rear Right"
+      },
+      "heated_steering_wheel": {
+        "name": "Heated Steering Wheel"
+      },
+      "holiday_mode": {
+        "name": "Holiday Mode"
+      },
+      "holiday_mode_fully_quiet": {
+        "name": "Holiday Mode Fully Quiet"
+      },
+      "negative_charging_values": {
+        "name": "Negative Charging Values"
+      },
+      "quiet_charging": {
+        "name": "Quiet Charging"
+      },
+      "rear_window_defrost": {
+        "name": "Rear Window Defrost"
+      },
+      "sunroof": {
+        "name": "Sunroof"
       }
     },
-    "climate": {
-      "climate": {
-        "state_attributes": {
-          "preset_mode": {
-            "state": {
-              "none": "None",
-              "low": "LOW",
-              "high": "HIGH",
-              "front_windscreen": "Front Windscreen",
-              "rear_windscreen": "Rear Windscreen"
-            }
-          }
-        }
+    "time": {
+      "battery_heating_schedule_time": {
+        "name": "Battery Heating Schedule Time"
+      },
+      "quiet_charging_end": {
+        "name": "Quiet Charging End"
+      },
+      "quiet_charging_start": {
+        "name": "Quiet Charging Start"
+      },
+      "scheduled_charging_end": {
+        "name": "Scheduled Charging End"
+      },
+      "scheduled_charging_start": {
+        "name": "Scheduled Charging Start"
       }
     }
   },
@@ -594,6 +1128,35 @@
             "description": "MG SAIC can now receive alerts from SAIC the moment the car starts or finishes charging, instead of checking for them every minute. That means fewer wake-ups for the car's 12V battery and faster updates.\n\nIt needs this integration to be logged in with its own SAIC account, separate from the one in the iSmart app (which you should already have). You can turn this off again in the car's options.\n\nSelect Submit to turn it on."
           }
         }
+      }
+    },
+    "state_values_changed": {
+      "title": "MG SAIC: some states and options have new values",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "MG SAIC: some states and options have new values",
+            "description": "From 2.0.0, the text sensors and selects can be shown in your Home Assistant language. For that, their values are now keys rather than English words: Charging Status reads `charging_ac` rather than `Charging (AC)`, a heated seat level `low` rather than `Low`, the charging current limit `16a` rather than `16A`.\n\nYour dashboards read just the same. Automations, scripts and templates that compare against the old words need the new values instead. The full list of old and new values is in the [documentation]({docs_url}).\n\nSelect Submit to clear this message."
+          }
+        }
+      }
+    }
+  },
+  "selector": {
+    "current_limit": {
+      "options": {
+        "0a": "0A (Ignore)",
+        "6a": "6A",
+        "8a": "8A",
+        "16a": "16A",
+        "max": "Max"
+      }
+    },
+    "scheduled_charging_mode": {
+      "options": {
+        "disabled": "Disabled",
+        "until_target_soc": "Until Target SOC",
+        "until_scheduled_time": "Until Scheduled Time"
       }
     }
   }

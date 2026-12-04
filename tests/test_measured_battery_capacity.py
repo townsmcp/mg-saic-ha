@@ -17,6 +17,7 @@ import test_setup_and_config_flow  # noqa: F401 - loads the stubbed mg_saic pack
 from test_erac_fallback import SENSOR
 from test_charge_stats import ts as TRIP
 from test_charge_reload import _loaded, _saved
+from entity_names import full_name  # noqa: E402 - names from the translations (#535)
 
 ENTRY = NS(entry_id="entry1")
 
@@ -109,7 +110,7 @@ class SensorTests(unittest.TestCase):
 
     def test_name_and_id(self):
         s = self._sensor([])
-        self.assertEqual(s.name, "MG MGS6 EV Battery Capacity (Measured Over Time)")
+        self.assertEqual(full_name(s), "MG MGS6 EV Battery Capacity (Measured Over Time)")
         self.assertEqual(s.unique_id, "entry1_VIN1_battery_capacity_measured")
 
     def test_unknown_until_the_first_big_charge(self):

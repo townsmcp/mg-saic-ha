@@ -20,6 +20,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import test_setup_and_config_flow  # noqa: F401 - loads the stubbed mg_saic package
 from test_charging_controls_dropout import MODS
+from entity_names import full_name  # noqa: E402 - names from the translations (#535)
 
 COORD_MOD = sys.modules["mg_saic.coordinator"]
 COORD_CLS = COORD_MOD.SAICMGDataUpdateCoordinator
@@ -230,7 +231,7 @@ class EntityTests(unittest.TestCase):
     def test_until_entity(self):
         c = self._coord()
         entity = DATETIME.SAICMGHolidayModeUntil(c, NS(entry_id="e1"), c.vin_info, "VIN1")
-        self.assertEqual(entity._attr_name, "MG HS Holiday Mode Until")
+        self.assertEqual(full_name(entity), "MG HS Holiday Mode Until")
         self.assertEqual(entity._attr_unique_id, "e1_VIN1_holiday_mode_until")
         self.assertIsNone(entity.native_value)
         c.async_set_holiday_until = AsyncMock(side_effect=ValueError("must be in the future"))
@@ -244,7 +245,7 @@ class EntityTests(unittest.TestCase):
     def test_fully_quiet_switch(self):
         c = self._coord()
         switch = SWITCH.SAICMGHolidayFullyQuietSwitch(c, NS(entry_id="e1"), c.vin_info, "VIN1")
-        self.assertEqual(switch._attr_name, "MG HS Holiday Mode Fully Quiet")
+        self.assertEqual(full_name(switch), "MG HS Holiday Mode Fully Quiet")
         self.assertEqual(switch._attr_unique_id, "e1_VIN1_holiday_mode_fully_quiet")
         self.assertTrue(switch.is_on)
         self.assertEqual(switch.extra_state_attributes, {"active": True})

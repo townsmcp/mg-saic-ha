@@ -21,6 +21,7 @@ from .const import (
 )
 from .errors import is_india_backend, is_vehicle_unreachable, raise_india_command_error
 from .utils import create_device_info
+from .naming import use_translated_name
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
@@ -185,7 +186,7 @@ class SAICMGVehicleSwitch(CoordinatorEntity, SwitchEntity):
         self._client = client
         self._vin = vin
         self._vin_info = vin_info
-        self._attr_name = f"{vin_info.brandName} {vin_info.modelName} {name}"
+        use_translated_name(self, name)
         self._attr_unique_id = (
             f"{entry.entry_id}_{vin}_{name.replace(' ', '_').lower()}_switch"
         )
@@ -229,7 +230,7 @@ class SAICMGBatteryHeatingSwitch(CoordinatorEntity, SwitchEntity):
         self._client = client
         self._vin = vin
         self._vin_info = vin_info
-        self._attr_name = f"{vin_info.brandName} {vin_info.modelName} Battery Heating"
+        use_translated_name(self, "Battery Heating")
         self._attr_unique_id = f"{entry.entry_id}_{vin}_battery_heating_switch"
         self._attr_icon = "mdi:heat-wave"
         self._device_info = create_device_info(coordinator, entry.entry_id)
@@ -340,9 +341,7 @@ class SAICMGBatteryHeatingScheduleSwitch(CoordinatorEntity, SwitchEntity):
         self._client = client
         self._vin = vin
         self._vin_info = vin_info
-        self._attr_name = (
-            f"{vin_info.brandName} {vin_info.modelName} Battery Heating Schedule"
-        )
+        use_translated_name(self, "Battery Heating Schedule")
         self._attr_unique_id = f"{entry.entry_id}_{vin}_battery_heating_schedule_switch"
         self._attr_icon = "mdi:calendar-clock"
         self._device_info = create_device_info(coordinator, entry.entry_id)
@@ -440,9 +439,7 @@ class SAICMGChargingPortLockSwitch(CoordinatorEntity, SwitchEntity):
         self._client = client
         self._vin = vin
         self._vin_info = vin_info
-        self._attr_name = (
-            f"{vin_info.brandName} {vin_info.modelName} Charging Port Lock"
-        )
+        use_translated_name(self, "Charging Port Lock")
         self._attr_unique_id = f"{entry.entry_id}_{vin}_charging_port_lock_switch"
         self._attr_icon = "mdi:lock"
         self._device_info = create_device_info(coordinator, entry.entry_id)
@@ -510,7 +507,7 @@ class SAICMGChargingSwitch(CoordinatorEntity, SwitchEntity):
         self._client = client
         self._vin = vin
         self._vin_info = vin_info
-        self._attr_name = f"{vin_info.brandName} {vin_info.modelName} Charging"
+        use_translated_name(self, "Charging")
         self._attr_unique_id = f"{entry.entry_id}_{vin}_charging_switch"
         self._attr_icon = "mdi:ev-station"
         self._device_info = create_device_info(coordinator, entry.entry_id)
@@ -527,12 +524,15 @@ class SAICMGChargingSwitch(CoordinatorEntity, SwitchEntity):
         Unknown (None) when the latest poll got no charging data, rather than
         the last answer: whether it is charging is a live state. The switch
         stays usable (#419). Off when the car's status says it isn't
-        charging (#269).
+        charging (#269), on when it says it is (#520).
         """
         charging_data = self.coordinator.data.get("charging")
         if charging_data is None:
             if getattr(self.coordinator, "charging_stopped_per_status", False) is True:
                 return False
+            if getattr(self.coordinator, "charging_per_status", False) is True:
+                # The car's status says it's charging (#520).
+                return True
             return None
         if charging_data:
             chrgMgmtData = getattr(charging_data, "chrgMgmtData", None)
@@ -594,7 +594,7 @@ class SAICMGFrontDefrostSwitch(CoordinatorEntity, SwitchEntity):
         self._client = client
         self._vin = vin
         self._vin_info = vin_info
-        self._attr_name = f"{vin_info.brandName} {vin_info.modelName} Front Defrost"
+        use_translated_name(self, "Front Defrost")
         self._attr_unique_id = f"{entry.entry_id}_{vin}_front_defrost_switch"
         self._attr_icon = "mdi:car-defrost-front"
         self._device_info = create_device_info(coordinator, entry.entry_id)
@@ -698,9 +698,7 @@ class SAICMGHeatedSeatSwitch(SAICMGVehicleSwitch):
         self._seat_key = seat_key        # "front_left"/"front_right"/"rear_left"/"rear_right"
         self._status_attr = status_attr
         self._seat_class = seat_class    # "front" or "rear"
-        self._attr_name = (
-            f"{vin_info.brandName} {vin_info.modelName} Heated Seat {seat_name}"
-        )
+        use_translated_name(self, f"Heated Seat {seat_name}")
         self._attr_unique_id = f"{entry.entry_id}_{vin}_heated_seat_{seat_key}"
         self._attr_icon = "mdi:car-seat-heater"
         self._device_info = create_device_info(coordinator, entry.entry_id)
@@ -818,9 +816,7 @@ class SAICMGSteeringWheelHeatSwitch(SAICMGVehicleSwitch):
             coordinator, client, entry, vin_info, vin,
             "Heated Steering Wheel", "mdi:steering",
         )
-        self._attr_name = (
-            f"{vin_info.brandName} {vin_info.modelName} Heated Steering Wheel"
-        )
+        use_translated_name(self, "Heated Steering Wheel")
         self._attr_unique_id = f"{entry.entry_id}_{vin}_heated_steering_wheel"
         self._attr_icon = "mdi:steering"
         self._device_info = create_device_info(coordinator, entry.entry_id)
@@ -907,9 +903,7 @@ class SAICMGRearWindowDefrostSwitch(CoordinatorEntity, SwitchEntity):
         self._client = client
         self._vin = vin
         self._vin_info = vin_info
-        self._attr_name = (
-            f"{vin_info.brandName} {vin_info.modelName} Rear Window Defrost"
-        )
+        use_translated_name(self, "Rear Window Defrost")
         self._attr_unique_id = f"{entry.entry_id}_{vin}_rear_window_defrost_switch"
         self._attr_icon = "mdi:car-defrost-rear"
         self._device_info = create_device_info(coordinator, entry.entry_id)
@@ -983,7 +977,7 @@ class SAICMGSunroofSwitch(CoordinatorEntity, SwitchEntity):
         self._client = client
         self._vin = vin
         self._vin_info = vin_info
-        self._attr_name = f"{vin_info.brandName} {vin_info.modelName} Sunroof"
+        use_translated_name(self, "Sunroof")
         self._attr_unique_id = f"{entry.entry_id}_{vin}_sunroof_switch"
         self._attr_icon = "mdi:car-select"
         self._device_info = create_device_info(coordinator, entry.entry_id)
@@ -1062,7 +1056,7 @@ class SAICMGHolidayModeSwitch(CoordinatorEntity, SwitchEntity):
         """Initialize the holiday mode switch."""
         super().__init__(coordinator)
         self._vin = vin
-        self._attr_name = f"{vin_info.brandName} {vin_info.modelName} Holiday Mode"
+        use_translated_name(self, "Holiday Mode")
         self._attr_unique_id = f"{entry.entry_id}_{vin}_holiday_mode"
         self._attr_icon = "mdi:palm-tree"
         self._device_info = create_device_info(coordinator, entry.entry_id)
@@ -1119,9 +1113,7 @@ class SAICMGHolidayFullyQuietSwitch(CoordinatorEntity, SwitchEntity):
     def __init__(self, coordinator, entry, vin_info, vin):
         super().__init__(coordinator)
         self._vin = vin
-        self._attr_name = (
-            f"{vin_info.brandName} {vin_info.modelName} Holiday Mode Fully Quiet"
-        )
+        use_translated_name(self, "Holiday Mode Fully Quiet")
         self._attr_unique_id = f"{entry.entry_id}_{vin}_holiday_mode_fully_quiet"
         self._attr_icon = "mdi:volume-off"
         self._device_info = create_device_info(coordinator, entry.entry_id)
@@ -1170,9 +1162,7 @@ class SAICMGNegativeChargingValuesSwitch(CoordinatorEntity, SwitchEntity):
     def __init__(self, coordinator, entry, vin_info, vin):
         super().__init__(coordinator)
         self._vin = vin
-        self._attr_name = (
-            f"{vin_info.brandName} {vin_info.modelName} Negative Charging Values"
-        )
+        use_translated_name(self, "Negative Charging Values")
         self._attr_unique_id = f"{entry.entry_id}_{vin}_negative_charging_values"
         self._attr_icon = "mdi:battery-arrow-down"
         self._device_info = create_device_info(coordinator, entry.entry_id)
@@ -1219,7 +1209,7 @@ class SAICMGQuietChargingSwitch(CoordinatorEntity, SwitchEntity):
     def __init__(self, coordinator, entry, vin_info, vin):
         super().__init__(coordinator)
         self._vin = vin
-        self._attr_name = f"{vin_info.brandName} {vin_info.modelName} Quiet Charging"
+        use_translated_name(self, "Quiet Charging")
         self._attr_unique_id = f"{entry.entry_id}_{vin}_quiet_charging"
         self._device_info = create_device_info(coordinator, entry.entry_id)
 
@@ -1293,7 +1283,7 @@ class SAICMGACSwitch(CoordinatorEntity, SwitchEntity):
         self._client = client
         self._vin = vin
         self._vin_info = vin_info
-        self._attr_name = f"{vin_info.brandName} {vin_info.modelName} Air Conditioning"
+        use_translated_name(self, "Air Conditioning")
         self._attr_unique_id = f"{entry.entry_id}_{vin}_ac_switch"
         self._attr_icon = "mdi:air-conditioner"
         self._device_info = create_device_info(coordinator, entry.entry_id)

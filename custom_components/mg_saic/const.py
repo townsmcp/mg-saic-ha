@@ -41,16 +41,6 @@ REGION_API_CODES = {
 # Default tenant ID (EU production value; part of the request signature).
 DEFAULT_TENANT_ID = "459771"
 
-# Scheduled charging mode: display label <-> saic-ismart-client-ng
-# ScheduledChargingMode enum member name. Raw codes: 1 = until scheduled end
-# time, 2 = disabled, 3 = until target SOC (bmsReserCtrlDspCmd readback uses
-# the same codes; 0/None means no schedule reported).
-SCHEDULED_CHARGING_MODE_LABELS = {
-    "Disabled": "DISABLED",
-    "Until Target SOC": "UNTIL_CONFIGURED_SOC",
-    "Until Scheduled Time": "UNTIL_CONFIGURED_TIME",
-}
-
 # Config flow option for a user-supplied endpoint (base URI / region code /
 # tenant ID), for markets that run on separate SAIC infrastructure.
 REGION_CUSTOM = "Custom"
@@ -1079,7 +1069,14 @@ VEHICLE_PROFILES = {
         "fuel_tank_litres": None,  # BEV — no fuel (mirrors DEFAULT)
         "temp_idx_inverted": False,
         "supports_target_soc": True,
-        "supports_charging_current_limit": True,
+        # Not supported (#533, Luckyboy1975, Nov 2026): the iSmart app has no
+        # charge current setting, bmsAltngChrgCrntDspCmd reads 0 ("ignore")
+        # on every poll, and a set limit (8A) is accepted by the cloud but
+        # never applied, with the car still reporting 0 and charging at 16 A,
+        # with or without scheduled charging. Target SOC, through the same
+        # request, works. Hides the select and the status sensor, as for the
+        # HS PHEV.
+        "supports_charging_current_limit": False,
         "reliable_fuel_range_elec": True,
         "charging_capacity_correction": None,
         "model_year_override": None,
@@ -1672,9 +1669,6 @@ CHARGE_SESSION_STATUS_CODES = {1, 3, 10, 12}
 # 2 (Charging Finished) and 0 (Unplugged) end it at once; so does anything
 # not listed here.
 CHARGE_PAUSED_STATUS_CODES = {5, 6, 7, 8, 9}
-
-# Charging Current Limit options
-CHARGING_CURRENT_OPTIONS = ["0A (Ignore)", "6A", "8A", "16A", "Max"]
 
 # Platforms
 PLATFORMS = [
