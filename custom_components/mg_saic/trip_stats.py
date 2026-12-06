@@ -906,6 +906,60 @@ def same_stay(parts, part) -> bool:
     return now - began <= CAPACITY_COMBINE_MAX_S
 
 
+# What happened to the last finished charge, for Battery Capacity (Measured
+# Over Time)'s last_charge_result attribute (asked by @mws1 on MGEVs, whose
+# 41.8% charge didn't move Battery Health and nothing said why). Translated
+# under the sensor's state_attributes.
+CAPACITY_COUNTED = "counted"
+CAPACITY_ADDING_UP = "adding_up"
+CAPACITY_GAP = "gap_over_an_hour"
+CAPACITY_ESTIMATED = "mostly_estimated"
+CAPACITY_UNDER_MIN = "under_30_pct"
+CAPACITY_FEW_READINGS = "too_few_readings"
+CAPACITY_NOT_MEASURED = "not_measured"
+CAPACITY_OUT_OF_RANGE = "out_of_range"
+CAPACITY_RESULTS = (
+    CAPACITY_COUNTED,
+    CAPACITY_ADDING_UP,
+    CAPACITY_GAP,
+    CAPACITY_ESTIMATED,
+    CAPACITY_UNDER_MIN,
+    CAPACITY_FEW_READINGS,
+    CAPACITY_NOT_MEASURED,
+    CAPACITY_OUT_OF_RANGE,
+)
+
+
+def capacity_left_out(charge):
+    """Why a finished charge can't count on its own, or None if it can.
+
+    The same checks as capacity_sample, in the order an owner can act on:
+    nothing measured, more than an hour without a reading (#508), mostly
+    estimated, under 30%, too few readings, an impossible figure.
+    """
+    if not isinstance(charge, dict):
+        return CAPACITY_NOT_MEASURED
+    energy = charge.get("energy_measured_kWh")
+    added = charge.get("soc_added_pct")
+    edges = charge.get("energy_measured_estimated_kWh") or 0.0
+    samples = charge.get("energy_measured_samples") or 0
+    if not isinstance(energy, (int, float)) or not isinstance(added, (int, float)):
+        return CAPACITY_NOT_MEASURED
+    if energy <= 0 or added <= 0:
+        return CAPACITY_NOT_MEASURED
+    if charge.get("energy_measured_unseen_s"):
+        return CAPACITY_GAP
+    if edges > energy * CAPACITY_MAX_ESTIMATED_SHARE:
+        return CAPACITY_ESTIMATED
+    if added < CAPACITY_MIN_SOC_ADDED_PCT:
+        return CAPACITY_UNDER_MIN
+    if samples < CAPACITY_MIN_SAMPLES:
+        return CAPACITY_FEW_READINGS
+    if not 5.0 <= energy / added * 100.0 <= 250.0:
+        return CAPACITY_OUT_OF_RANGE
+    return None
+
+
 def combined_capacity_sample(parts):
     """A capacity sample from several charges in one stay, or None while they
     add up to less than CAPACITY_MIN_SOC_ADDED_PCT."""
@@ -2287,6 +2341,9 @@ class TripStatsManager:
         # Charges since the car was last driven that were too small to count
         # on their own (see note_capacity_sample).
         self.capacity_parts: list[dict[str, Any]] = []
+        # What happened to the last finished charge: {charged_at, result,
+        # soc_added_pct}, result one of CAPACITY_RESULTS.
+        self.capacity_last_charge: dict[str, Any] | None = None
         # Battery Health (Estimated) -- see battery_health. The reference from
         # the first charges measured ({capacity_kWh, charges, set_at}), and an
         # official health % the owner entered in Configure ({pct, entered_at,
@@ -2305,6 +2362,7 @@ class TripStatsManager:
         """
         sample = capacity_sample(charge)
         part = capacity_part(charge)
+        result = CAPACITY_COUNTED if sample is not None else capacity_left_out(charge)
         parts = list(getattr(self, "capacity_parts", None) or [])
         if parts and part is not None and not same_stay(parts, part):
             parts = []
@@ -2325,8 +2383,16 @@ class TripStatsManager:
             parts.append(part)
             sample = combined_capacity_sample(parts)
             self.capacity_parts = [] if sample is not None else parts
+            if sample is not None:
+                result = CAPACITY_COUNTED
+            elif sum(p["soc_added_pct"] for p in parts) >= CAPACITY_MIN_SOC_ADDED_PCT:
+                # Enough %, but not enough readings between them yet.
+                result = CAPACITY_FEW_READINGS
+            else:
+                result = CAPACITY_ADDING_UP
         else:
             self.capacity_parts = parts
+        self._note_capacity_result(charge, result)
         if sample is None:
             return False
         samples = list(self.capacity_samples or [])
@@ -2336,6 +2402,17 @@ class TripStatsManager:
         self.capacity_samples = samples[-CAPACITY_AVERAGE_OF:]
         self._settle_health_references()
         return True
+
+    def _note_capacity_result(self, charge, result) -> None:
+        """Keep what happened to this charge, for last_charge_result."""
+        if not isinstance(charge, dict):
+            return
+        added = charge.get("soc_added_pct")
+        self.capacity_last_charge = {
+            "charged_at": charge.get("charge_end_ts") or charge.get("end_ts"),
+            "result": result,
+            "soc_added_pct": round(float(added), 1) if isinstance(added, (int, float)) else None,
+        }
 
     def remove_capacity_sample(self, charged_at) -> dict | None:
         """Take one charge out of Battery Capacity (Measured Over Time).
@@ -2503,6 +2580,10 @@ class TripStatsManager:
         self.capacity_samples = samples if isinstance(samples, list) else []
         parts = data.get("capacity_parts")
         self.capacity_parts = parts if isinstance(parts, list) else []
+        last = data.get("capacity_last_charge")
+        self.capacity_last_charge = (
+            last if isinstance(last, dict) and last.get("result") in CAPACITY_RESULTS else None
+        )
         baseline = data.get("health_baseline")
         self.health_baseline = baseline if isinstance(baseline, dict) else None
         official = data.get("health_official")
@@ -2577,6 +2658,7 @@ class TripStatsManager:
                 "charging_flag_seen": self.charging_flag_seen is True,
                 "capacity_samples": self.capacity_samples,
                 "capacity_parts": self.capacity_parts,
+                "capacity_last_charge": self.capacity_last_charge,
                 "health_baseline": self.health_baseline,
                 "health_official": self.health_official,
             }

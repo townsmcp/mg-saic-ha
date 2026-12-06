@@ -56,7 +56,11 @@ from .trip_stats import (
     compact_india_origin, compact_india_provenance,
 )
 from .cached_status import summarise_cached_status
-from .saved_data import decode_vehicle_data, encode_vehicle_data
+from .saved_data import (
+    decode_vehicle_data,
+    encode_vehicle_data,
+    saved_charging_is_current,
+)
 from .const import CONF_PUSH_NOTIFICATIONS
 from .push_logic import PushLedger, percent_in_text
 from .quiet_hours import (
@@ -71,6 +75,7 @@ from .quiet_hours import (
     DEFAULT_QUIET_HOURS_END,
     DEFAULT_QUIET_HOURS_START,
     charger_says_charging,
+    charger_woke_charging,
     MAX_FINISH_CHECKS_FROM_OLD_READING,
     finish_check_delay,
     full_at_recent_reading,
@@ -330,6 +335,10 @@ class SAICMGDataUpdateCoordinator(DataUpdateCoordinator):
         # The last charging reply the car gave, for the charging controls
         # while the car isn't answering that request (#419).
         self.last_charging_data = None
+        # A saved charging reply older than the saved status (#546): its
+        # settings for the charging controls until the car answers, nothing
+        # else (see logic.charging_data_for_controls).
+        self.saved_charging_settings = None
         # The last status the car gave, for its controls after a poll that got
         # none (see logic.status_for_controls).
         self.last_status_data = None
@@ -2720,6 +2729,24 @@ class SAICMGDataUpdateCoordinator(DataUpdateCoordinator):
         self._saved_status = decode_vehicle_data(saved.get("status"))
         self._saved_charging = decode_vehicle_data(saved.get("charging"))
         self._saved_vehicle_data_at = saved.get("saved_at")
+        self.saved_charging_settings = None
+        if self._saved_charging is not None and not saved_charging_is_current(saved):
+            # The charging copy is older than the status (#546): the charging
+            # request failed for a while before the last save, so on an HS its
+            # SOC and Charging Status can be days old. Not shown, and not taken
+            # as the last charging reading (State of Charge, trips, Quiet
+            # Charging's "still charging?" check). The charging controls keep
+            # its settings (target, current limit, schedule), which don't
+            # change by themselves (#419).
+            LOGGER.debug(
+                "VIN %s: saved charging data (%s) is older than the saved "
+                "status (%s); kept for the charging controls only",
+                self.vin,
+                saved.get("charging_saved_at") or "no time saved",
+                self._saved_vehicle_data_at,
+            )
+            self.saved_charging_settings = self._saved_charging
+            self._saved_charging = None
         # The car's controls fall back to these after a failed poll (#419,
         # beta10); now that holds across a restart too.
         if getattr(self, "last_status_data", None) is None:
@@ -2736,13 +2763,22 @@ class SAICMGDataUpdateCoordinator(DataUpdateCoordinator):
         if status is None:
             return
         previous = getattr(trip_stats, "saved_vehicle_data", None) or {}
-        charging = encode_vehicle_data(charging_data) or previous.get("charging")
+        now = datetime.now(timezone.utc).isoformat()
+        fresh_charging = encode_vehicle_data(charging_data)
+        if fresh_charging is not None:
+            charging, charging_at = fresh_charging, now
+        else:
+            # No charging reply this poll: keep the last one, with the time it
+            # came, so a restart can tell it's older than the status (#546).
+            charging = previous.get("charging")
+            charging_at = previous.get("charging_saved_at")
         if status == previous.get("status") and charging == previous.get("charging"):
             return
         trip_stats.saved_vehicle_data = {
             "status": status,
             "charging": charging,
-            "saved_at": datetime.now(timezone.utc).isoformat(),
+            "saved_at": now,
+            "charging_saved_at": charging_at if charging is not None else None,
         }
         self._schedule_trip_save()
 
@@ -2757,10 +2793,13 @@ class SAICMGDataUpdateCoordinator(DataUpdateCoordinator):
             shown.append("charging data")
         if shown:
             LOGGER.info(
-                "VIN %s didn't answer at startup: showing its %s saved at %s "
-                "until it does",
+                "VIN %s: no %s at startup (%s); showing what was saved at %s "
+                "until it answers",
                 self.vin,
-                " and ".join(shown),
+                " or ".join(shown),
+                "the car didn't answer" if "status" in shown
+                else (getattr(getattr(self, "charging_freshness", None), "last_error", None)
+                      or "the charging request didn't answer"),
                 getattr(self, "_saved_vehicle_data_at", None) or "an earlier poll",
             )
 
@@ -4304,9 +4343,15 @@ class SAICMGDataUpdateCoordinator(DataUpdateCoordinator):
         data = getattr(event, "data", None) or {}
         new = charger_says_charging(getattr(data.get("new_state"), "state", None))
         old = charger_says_charging(getattr(data.get("old_state"), "state", None))
-        # Only a real change counts: a charger coming back from unavailable
-        # (or Home Assistant restarting) mid-charge must not cost a poll --
-        # that one would flash an HS's lights.
+        if old is None and charger_woke_charging(data.get("old_state"), data.get("new_state")):
+            # A charger that sleeps between charges (an Ohme Go) comes back
+            # saying "charging" straight from unavailable: a charge starting.
+            # Still no poll if the car is already known to be charging or was
+            # full, below.
+            old = False
+        # Otherwise only a real change counts: a charger coming back from
+        # unavailable (or Home Assistant restarting) mid-charge must not cost
+        # a poll -- that one would flash an HS's lights.
         if new is None or old is None or new == old:
             return
         if not self._charger_polls_now():

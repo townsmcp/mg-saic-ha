@@ -201,7 +201,14 @@ class SensorTests(unittest.TestCase):
         m.note_capacity_sample(SAT_AM)
         m.note_capacity_sample(SAT_PM)
         attrs = self._sensor(m).extra_state_attributes
-        self.assertEqual(attrs, {"adding_up_charges": 2, "adding_up_soc_added_pct": 22.0})
+        self.assertEqual(attrs, {
+            "adding_up_charges": 2,
+            "adding_up_soc_added_pct": 22.0,
+            # From 2.0.1-beta01: what happened to the last charge.
+            "last_charge_result": "adding_up",
+            "last_charge_at": SAT_PM["charge_end_ts"],
+            "last_charge_soc_added_pct": 10.0,
+        })
 
     def test_a_combined_charge_says_how_many(self):
         m = _manager()

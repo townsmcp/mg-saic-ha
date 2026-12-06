@@ -283,6 +283,8 @@ Other charges are simply left out, so the sensor doesn't change. It reads unknow
 | `recent_charges_kWh` | The figure from each of those charges, oldest first |
 | `recent_charges` | *(from 1.6.0-beta05)* Each of those charges in full, oldest first: `charged_at` (when it finished), `soc_added_pct`, `energy_kWh` (measured going in) and `capacity_kWh`. Shows which charge moved the figure. From 2.0.0-beta08, `charges` too when it was several smaller charges added up |
 | `adding_up_charges`, `adding_up_soc_added_pct` | *(from 2.0.0-beta08, only while it's happening)* Smaller charges since the car was last driven, and the % they've added between them, on the way to 30% |
+| `last_charge_result` | *(from 2.0.1-beta01)* What happened to the last charge that finished: `counted`; `adding_up` (kept, and counts once the charges since the car was last driven reach 30%); or why it was left out: `gap_over_an_hour` (more than an hour without a reading, most often a charge during Quiet Charging), `mostly_estimated` (more than a quarter of the energy estimated), `under_30_pct`, `too_few_readings` (fewer than three), `not_measured` (no energy or % added recorded) or `out_of_range` (a figure no battery could give). Shown translated in the entity's attributes |
+| `last_charge_at`, `last_charge_soc_added_pct` | *(from 2.0.1-beta01)* When that charge finished, and the % it added |
 | `latest_charge_capacity_kWh` | The figure from the most recent charge that counted |
 | `latest_charge_energy_kWh` / `latest_charge_soc_added_pct` | What that figure was worked out from |
 | `latest_charge_at` | When that charge ended |
@@ -676,6 +678,7 @@ Home Assistant can only show a state or a select option in your language when th
 - **A heated seat level** chosen before the upgrade is kept.
 - **A code the integration doesn't know** reads `unknown` (Unknown) rather than `Unknown (11)`. The code is logged as a warning, once, so it can still be reported.
 - Cars set up before 2.0.0 get a one-off notice under **Settings → Repairs** pointing here. Select **Submit** to clear it.
+- **Automations and scripts still using the old words are listed** *(from 2.0.1-beta01, #544)* under **Settings → Repairs** ("automations still use the old state words"). The automation editor shows an old word and the new value the same way, so an automation can look right and never fire; **⋮ → Edit in YAML** shows which it is. It checks state triggers and conditions (`to`, `from`, `state`), `select.select_option` options, and quoted words in templates that name one of the car's sensors or selects. It checks once Home Assistant has started and again a few seconds after you save an automation or script, and goes once none are left. Template sensors, helpers and dashboard cards aren't checked.
 
 Entity IDs and names don't change, and nothing changes for binary sensors, switches, the climate entity, or sensors that were already keys (Climate Mode, Reachability, Data Freshness, Charging Data Freshness, Push Status).
 

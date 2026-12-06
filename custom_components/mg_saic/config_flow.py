@@ -213,10 +213,12 @@ class SAICMGConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     async def async_step_login_data(self, user_input=None):
         errors = {}
         if user_input is not None:
-            self.username = user_input["username"]
-            # Strip stray whitespace: passwords are frequently pasted from a
-            # password manager and a trailing space or newline otherwise causes
-            # a silent, hard-to-diagnose login failure (issue #250).
+            # Strip stray whitespace from both. A phone keyboard adds a space
+            # after an autocompleted email address, and SAIC then looks for the
+            # address with the space and answers "The account is not
+            # registered" (1000036, #545). Passwords are often pasted from a
+            # password manager with a trailing space or newline (#250).
+            self.username = user_input["username"].strip()
             self.password = user_input["password"].strip()
             username_is_email = self.login_type == "email"
 

@@ -4507,11 +4507,25 @@ class SAICMGMeasuredBatteryCapacitySensor(CoordinatorEntity, SensorEntity):
             ),
         }
 
+    def _last_charge(self):
+        """What happened to the last finished charge (from 2.0.1-beta01):
+        counted, adding up, or why it was left out (see
+        trip_stats.CAPACITY_RESULTS)."""
+        stats = getattr(self.coordinator, "trip_stats", None)
+        last = getattr(stats, "capacity_last_charge", None) if stats else None
+        if not isinstance(last, dict) or not last.get("result"):
+            return {}
+        return {
+            "last_charge_result": last.get("result"),
+            "last_charge_at": last.get("charged_at"),
+            "last_charge_soc_added_pct": last.get("soc_added_pct"),
+        }
+
     @property
     def extra_state_attributes(self):
         samples = self._samples()
         if not samples:
-            return self._adding_up() or None
+            return {**self._adding_up(), **self._last_charge()} or None
         latest = samples[-1]
         attrs = {
             "charges_in_average": len(samples),
@@ -4538,6 +4552,7 @@ class SAICMGMeasuredBatteryCapacitySensor(CoordinatorEntity, SensorEntity):
             ],
         }
         attrs.update(self._adding_up())
+        attrs.update(self._last_charge())
         average = measured_capacity(samples)
         usable = getattr(self.coordinator, "effective_battery_capacity_kwh", None)
         if usable:
