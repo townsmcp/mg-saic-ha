@@ -146,5 +146,78 @@ class OptionTests(unittest.TestCase):
             self.assertIn("charger_entity_all_day", step["data_description"], path.name)
 
 
+# James's Ohme Go, Dec 2026: the Go sleeps when idle, so its status sat at
+# "unavailable" between charges and every charge started straight from it
+# (unavailable at 04:51, charging at 22:30 on 4 Dec). A change from
+# unavailable was never taken as a change, so the start wasn't followed.
+def _woke(old, new, minutes):
+    from datetime import datetime, timedelta, timezone
+    from types import SimpleNamespace as NS
+
+    came = datetime(2026, 12, 4, 22, 30, tzinfo=timezone.utc)
+    went = came - timedelta(minutes=minutes)
+    return NS(data={
+        "old_state": NS(state=old, last_changed=went),
+        "new_state": NS(state=new, last_changed=came),
+    })
+
+
+class ChargerThatSleepsTests(unittest.TestCase):
+    def test_ohme_go_waking_up_charging_gets_a_poll(self):
+        c = _daytime(entity="sensor.ohme_home_go_status")
+        _run(c._handle_charger_change(_woke("unavailable", "charging", 17 * 60 + 39)))
+        c.async_request_refresh.assert_awaited_once()
+
+    def test_unknown_counts_too(self):
+        c = _daytime()
+        _run(c._handle_charger_change(_woke("unknown", "charging", 30)))
+        c.async_request_refresh.assert_awaited_once()
+
+    def test_a_short_drop_is_still_not_a_change(self):
+        # A Wi-Fi blip mid-charge, or Home Assistant starting.
+        c = _daytime()
+        _run(c._handle_charger_change(_woke("unavailable", "Charging", 9)))
+        c.async_request_refresh.assert_not_awaited()
+
+    def test_not_when_already_known_charging(self):
+        # A charger back after a long drop mid-charge costs nothing.
+        c = _daytime(charging=True)
+        _run(c._handle_charger_change(_woke("unavailable", "Charging", 45)))
+        c.async_request_refresh.assert_not_awaited()
+
+    def test_waking_up_not_charging_is_not_a_start(self):
+        c = _daytime()
+        _run(c._handle_charger_change(_woke("unavailable", "plugged_in", 600)))
+        c.async_request_refresh.assert_not_awaited()
+
+    def test_without_the_tick_nothing_changes(self):
+        c = _daytime(all_day=False, quiet_hours=False)
+        _run(c._handle_charger_change(_woke("unavailable", "charging", 600)))
+        c.async_request_refresh.assert_not_awaited()
+
+
+class ChargerWokeChargingTests(unittest.TestCase):
+    def test_needs_a_previous_state_and_both_times(self):
+        from types import SimpleNamespace as NS
+
+        event = _woke("unavailable", "charging", 60).data
+        self.assertTrue(QH.charger_woke_charging(event["old_state"], event["new_state"]))
+        self.assertFalse(QH.charger_woke_charging(None, event["new_state"]))
+        self.assertFalse(QH.charger_woke_charging(NS(state="unavailable"), event["new_state"]))
+        self.assertFalse(QH.charger_woke_charging(event["old_state"], NS(state="charging")))
+
+    def test_only_from_offline(self):
+        event = _woke("plugged_in", "charging", 60).data
+        self.assertFalse(QH.charger_woke_charging(event["old_state"], event["new_state"]))
+
+    def test_mixed_time_zones_are_not_taken(self):
+        from datetime import datetime
+        from types import SimpleNamespace as NS
+
+        old = NS(state="unavailable", last_changed=datetime(2026, 12, 4, 4, 51))
+        new = _woke("unavailable", "charging", 1).data["new_state"]
+        self.assertFalse(QH.charger_woke_charging(old, new))
+
+
 if __name__ == "__main__":
     unittest.main()

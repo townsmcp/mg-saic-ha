@@ -18,12 +18,19 @@ def charging_data_for_controls(coordinator):
     change by themselves, and the car still accepts the commands, so the
     controls stay usable on the last known values instead of going
     unavailable.
+
+    After a restart whose saved charging reply was older than the saved status
+    (#546), that reply is only used here, for its settings, until the car
+    answers.
     """
     data = getattr(coordinator, "data", None) or {}
     current = data.get("charging")
     if current is not None:
         return current
-    return getattr(coordinator, "last_charging_data", None)
+    held = getattr(coordinator, "last_charging_data", None)
+    if held is not None:
+        return held
+    return getattr(coordinator, "saved_charging_settings", None)
 
 
 # ── Scheduled Charging Start / End (#452) ──────────────────────────────────

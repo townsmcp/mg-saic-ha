@@ -21,7 +21,14 @@ from __future__ import annotations
 
 import dataclasses
 import importlib
+from datetime import datetime, timedelta
 from typing import Any
+
+# How much older than the saved status the saved charging reply may be and
+# still be shown at startup: the same poll, give or take a slow charging
+# request. Anything older is from before the charging request started failing
+# (#546).
+SAVED_CHARGING_MAX_GAP = timedelta(minutes=10)
 
 
 def encode_vehicle_data(reply: Any) -> dict[str, Any] | None:
@@ -55,3 +62,33 @@ def decode_vehicle_data(saved: dict[str, Any] | None) -> Any:
         return dacite.from_dict(target, data)
     except Exception:  # noqa: BLE001 - a bad save must never break setup
         return None
+
+
+def saved_charging_is_current(saved: dict[str, Any] | None) -> bool:
+    """Whether the saved charging reply came with the saved status.
+
+    Each save keeps the time the charging reply itself came
+    (``charging_saved_at``): when the charging request fails, the last reply is
+    carried forward while the status moves on. A charging reply more than
+    SAVED_CHARGING_MAX_GAP older than the status isn't current. Nor is one
+    saved before that time was kept (2.0.0 and earlier), since its age can't be
+    told (#546: an HS PHEV showed a 73.6% saved mid-charge days earlier after
+    every restart).
+    """
+    if not isinstance(saved, dict):
+        return False
+    status_at = _parse_time(saved.get("saved_at"))
+    charging_at = _parse_time(saved.get("charging_saved_at"))
+    if status_at is None or charging_at is None:
+        return False
+    return status_at - charging_at <= SAVED_CHARGING_MAX_GAP
+
+
+def _parse_time(value: Any) -> datetime | None:
+    if not isinstance(value, str):
+        return None
+    try:
+        parsed = datetime.fromisoformat(value)
+    except ValueError:
+        return None
+    return parsed if parsed.tzinfo is not None else None

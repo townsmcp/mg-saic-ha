@@ -81,6 +81,12 @@ CONF_CHARGER_ALL_DAY = "charger_entity_all_day"
 # a charger's brief pauses (a zappi's one-minute "Waiting for EV") don't
 # each cost a poll.
 CHARGER_STOP_SETTLE = timedelta(minutes=2)
+# A charger that was offline for at least this long and comes back saying
+# "charging" has started a charge. James's Ohme Go, Dec 2026: it sleeps when
+# idle, so every charge started straight from "unavailable" (unavailable at
+# 04:51, charging at 22:30), and the start was never followed. A blip, or Home
+# Assistant starting, is far shorter, and still isn't taken as a change.
+CHARGER_ASLEEP_MIN = timedelta(minutes=10)
 # A charger saying "charging" when the car was full at a live reading this
 # recent doesn't cost a poll, and nor does the stop after it. @HarryFlatter's
 # HS PHEV, 14 Oct 2026: his zappi said "Charging" for about a minute at 04:36,
@@ -245,6 +251,30 @@ def charger_says_charging(state: Any) -> Optional[bool]:
     if value in ("", "unknown", "unavailable", "none"):
         return None
     return value in ("on", "charging")
+
+
+def charger_woke_charging(old_state: Any, new_state: Any) -> bool:
+    """Whether the charger came back from offline saying "charging" after at
+    least CHARGER_ASLEEP_MIN (a charger that sleeps between charges).
+
+    Needs a real previous state that was unknown or unavailable, and both
+    states' change times; anything less isn't taken as a charge starting.
+    """
+    if old_state is None or new_state is None:
+        return False
+    old_value = getattr(old_state, "state", None)
+    if not isinstance(old_value, str) or old_value.strip().lower() not in ("unavailable", "unknown"):
+        return False
+    if charger_says_charging(getattr(new_state, "state", None)) is not True:
+        return False
+    went = getattr(old_state, "last_changed", None)
+    came = getattr(new_state, "last_changed", None)
+    if not isinstance(went, datetime) or not isinstance(came, datetime):
+        return False
+    try:
+        return came - went >= CHARGER_ASLEEP_MIN
+    except TypeError:  # one naive, one aware
+        return False
 
 
 def stored_charging_flag(summary: Optional[dict]) -> Optional[int]:

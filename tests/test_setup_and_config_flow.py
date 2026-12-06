@@ -1047,6 +1047,29 @@ class TestPasswordHygiene(unittest.TestCase):
         )
         self.assertEqual(flow.password, "vujmeD4poqgof")
 
+    def test_login_data_strips_email(self):
+        # #545: a phone keyboard's space after an autocompleted address made
+        # SAIC answer "The account is not registered" (1000036).
+        flow = CF.SAICMGConfigFlow()
+        flow.login_type = "email"
+        flow.hass = MagicMock()
+
+        async def _boom(*a, **k):
+            raise Exception("stop before network")
+
+        flow.fetch_vehicle_data = _boom
+        _run(
+            flow.async_step_login_data(
+                {
+                    "username": " Driver@Example.com \n",
+                    "password": "vujmeD4poqgof",
+                    "region": "EU",
+                }
+            )
+        )
+        # Trimmed only: SAIC may treat the case as part of the address.
+        self.assertEqual(flow.username, "Driver@Example.com")
+
 
 class TestReauthPrefill(unittest.TestCase):
     """Reauth reuses the stored account details and only asks for a password."""
