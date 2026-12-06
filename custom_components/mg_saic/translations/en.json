@@ -702,7 +702,22 @@
         "name": "Ancillary Battery Voltage"
       },
       "battery_capacity_measured_over_time": {
-        "name": "Battery Capacity (Measured Over Time)"
+        "name": "Battery Capacity (Measured Over Time)",
+        "state_attributes": {
+          "last_charge_result": {
+            "name": "Last charge",
+            "state": {
+              "counted": "Counted",
+              "adding_up": "Adding up with other charges",
+              "gap_over_an_hour": "Left out: over an hour without a reading",
+              "mostly_estimated": "Left out: mostly estimated",
+              "under_30_pct": "Left out: under 30% added",
+              "too_few_readings": "Left out: too few readings",
+              "not_measured": "Left out: not measured",
+              "out_of_range": "Left out: figure out of range"
+            }
+          }
+        }
       },
       "battery_energy": {
         "name": "Battery Energy"
@@ -1140,6 +1155,10 @@
           }
         }
       }
+    },
+    "old_state_values_in_use": {
+      "title": "MG SAIC: automations still use the old state words",
+      "description": "These automations and scripts compare an MG SAIC sensor or select with a word from before 2.0.0, such as `Charging (AC)` instead of `charging_ac`, so that part of them no longer matches:\n\n{items}\n\nThe editor shows an old word and the new value the same way, so open each one and choose **⋮ → Edit in YAML** to see them. Change each old word to its new value, or pick the value again from the list. This message goes once none are left. The full list of old and new values is in the [documentation]({docs_url})."
     }
   },
   "selector": {

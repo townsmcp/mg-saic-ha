@@ -20,6 +20,7 @@ from .const import CONF_PUSH_NOTIFICATIONS, DOMAIN, LOGGER, PLATFORMS
 from .push_listener import PushListener, async_unregister_account
 from .push_issue import async_remove_push_issue, async_sync_push_issue
 from .state_values_issue import async_create_state_values_issue
+from .old_state_values import async_setup_old_state_values_check
 from .log_redaction import install_log_redaction, register_account, register_vin
 from .services import async_setup_services, async_unload_services
 
@@ -643,6 +644,13 @@ async def _async_setup_entry_impl(hass: HomeAssistant, entry: ConfigEntry) -> bo
     # Again now every platform is loaded, to pick up loggers created by
     # modules that were imported during setup.
     install_log_redaction(LOGGER.name)
+
+    # Automations and scripts still comparing against the pre-2.0.0 words
+    # get a Repair item listing them (#544).
+    try:
+        async_setup_old_state_values_check(hass, entry)
+    except Exception:  # noqa: BLE001 - a Repair item must never break setup
+        LOGGER.debug("Could not set up the old state words check", exc_info=True)
 
     LOGGER.info(
         "MG SAIC integration setup completed for VIN %s (account %s, %s)",

@@ -702,7 +702,22 @@
         "name": "Tension de la batterie auxiliaire"
       },
       "battery_capacity_measured_over_time": {
-        "name": "Capacité de la batterie (mesurée dans le temps)"
+        "name": "Capacité de la batterie (mesurée dans le temps)",
+        "state_attributes": {
+          "last_charge_result": {
+            "name": "Dernière charge",
+            "state": {
+              "counted": "Prise en compte",
+              "adding_up": "S'additionne à d'autres charges",
+              "gap_over_an_hour": "Exclue : plus d'une heure sans relevé",
+              "mostly_estimated": "Exclue : surtout estimée",
+              "under_30_pct": "Exclue : moins de 30 % ajoutés",
+              "too_few_readings": "Exclue : trop peu de relevés",
+              "not_measured": "Exclue : non mesurée",
+              "out_of_range": "Exclue : valeur hors limites"
+            }
+          }
+        }
       },
       "battery_energy": {
         "name": "Énergie de la batterie"
@@ -1140,6 +1155,10 @@
           }
         }
       }
+    },
+    "old_state_values_in_use": {
+      "title": "MG SAIC : des automatisations utilisent encore les anciens états",
+      "description": "Ces automatisations et scripts comparent un capteur ou une sélection MG SAIC à un mot d'avant la 2.0.0, comme `Charging (AC)` au lieu de `charging_ac`, si bien que cette partie ne fonctionne plus :\n\n{items}\n\nL'éditeur affiche un ancien mot et la nouvelle valeur de la même façon : ouvrez chacun et choisissez **⋮ → Modifier en YAML** pour les voir. Remplacez chaque ancien mot par sa nouvelle valeur, ou choisissez de nouveau la valeur dans la liste. Ce message disparaît quand il n'en reste plus. La liste complète des anciennes et nouvelles valeurs se trouve dans la [documentation]({docs_url})."
     }
   },
   "selector": {

@@ -702,7 +702,22 @@
         "name": "Spanning 12V-accu"
       },
       "battery_capacity_measured_over_time": {
-        "name": "Accucapaciteit (gemeten over tijd)"
+        "name": "Accucapaciteit (gemeten over tijd)",
+        "state_attributes": {
+          "last_charge_result": {
+            "name": "Laatste laadbeurt",
+            "state": {
+              "counted": "Meegeteld",
+              "adding_up": "Telt op met andere laadbeurten",
+              "gap_over_an_hour": "Niet meegeteld: meer dan een uur zonder meting",
+              "mostly_estimated": "Niet meegeteld: grotendeels geschat",
+              "under_30_pct": "Niet meegeteld: minder dan 30% geladen",
+              "too_few_readings": "Niet meegeteld: te weinig metingen",
+              "not_measured": "Niet meegeteld: niet gemeten",
+              "out_of_range": "Niet meegeteld: onwaarschijnlijke waarde"
+            }
+          }
+        }
       },
       "battery_energy": {
         "name": "Energie in accu"
@@ -1140,6 +1155,10 @@
           }
         }
       }
+    },
+    "old_state_values_in_use": {
+      "title": "MG SAIC: automatiseringen gebruiken nog de oude statuswoorden",
+      "description": "Deze automatiseringen en scripts vergelijken een sensor of select van MG SAIC met een woord van vóór 2.0.0, zoals `Charging (AC)` in plaats van `charging_ac`, waardoor dat deel niet meer werkt:\n\n{items}\n\nDe editor toont een oud woord en de nieuwe waarde op dezelfde manier, dus open ze één voor één en kies **⋮ → Bewerken in YAML** om ze te zien. Vervang elk oud woord door de nieuwe waarde, of kies de waarde opnieuw uit de lijst. Dit bericht verdwijnt zodra er geen meer over zijn. De volledige lijst met oude en nieuwe waarden staat in de [documentatie]({docs_url})."
     }
   },
   "selector": {
