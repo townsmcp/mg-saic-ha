@@ -119,8 +119,17 @@ try:  # pragma: no cover - exercised at runtime, shimmed under tests
     PASSWORD_SELECTOR = TextSelector(
         TextSelectorConfig(type=TextSelectorType.PASSWORD)
     )
+    # The email address for an Email login: an email-type box, so a phone
+    # shows its email keyboard, with no capital at the start and no space
+    # after an autocompleted address. In a plain box iOS typed "Name@..." and
+    # SAIC answered "The account is not registered" (1000036, #545). A phone
+    # number login keeps its plain box.
+    EMAIL_SELECTOR = TextSelector(
+        TextSelectorConfig(type=TextSelectorType.EMAIL, autocomplete="email")
+    )
 except Exception:  # noqa: BLE001 - any import failure means "no selector here"
     PASSWORD_SELECTOR = str
+    EMAIL_SELECTOR = str
 
 
 # The charger status picker for Quiet charging: Home Assistant's own
@@ -252,7 +261,7 @@ class SAICMGConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if self.login_type == "email":
             data_schema = vol.Schema(
                 {
-                    vol.Required("username"): str,
+                    vol.Required("username"): EMAIL_SELECTOR,
                     vol.Required("password"): PASSWORD_SELECTOR,
                     vol.Required("region"): vol.In(REGION_CHOICES),
                 }
