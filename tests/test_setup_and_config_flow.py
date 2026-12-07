@@ -1071,6 +1071,30 @@ class TestPasswordHygiene(unittest.TestCase):
         self.assertEqual(flow.username, "Driver@Example.com")
 
 
+class TestEmailBox(unittest.TestCase):
+    """#545: the email address gets an email-type box; a phone number doesn't."""
+
+    def _forms(self):
+        source = (PKG_DIR / "config_flow.py").read_text()
+        form = source.split('        if self.login_type == "email":\n            data_schema', 1)[1]
+        email, phone = form.split("        else:  # phone login", 1)
+        return source, email, phone.split("return self.async_show_form", 1)[0]
+
+    def test_email_login_uses_the_email_box(self):
+        source, email, _phone = self._forms()
+        self.assertIn('vol.Required("username"): EMAIL_SELECTOR', email)
+        self.assertIn("TextSelectorConfig(type=TextSelectorType.EMAIL", source)
+
+    def test_phone_login_keeps_its_plain_box(self):
+        _source, _email, phone = self._forms()
+        self.assertIn('vol.Required("username"): str', phone)
+        self.assertNotIn("EMAIL_SELECTOR", phone)
+
+    def test_falls_back_to_plain_text_without_selectors(self):
+        source, _email, _phone = self._forms()
+        self.assertIn("    EMAIL_SELECTOR = str", source)
+
+
 class TestReauthPrefill(unittest.TestCase):
     """Reauth reuses the stored account details and only asks for a password."""
 
