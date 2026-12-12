@@ -120,6 +120,7 @@ from .const import (
     CONF_HOLIDAY_UPDATE_INTERVAL,
     CONF_STALE_DATA_THRESHOLD,
     CONF_NEGATIVE_CHARGING_SWITCH,
+    CONF_MEASURED_CHARGE_ENERGY,
     CONF_NEGATIVE_CHARGING_VALUES,
     CONF_BATTERY_CAPACITY_OVERRIDE,
     CONF_FUEL_TANK_OVERRIDE,
@@ -754,6 +755,10 @@ class SAICMGDataUpdateCoordinator(DataUpdateCoordinator):
         self.negative_charging_switch = bool(
             config_entry.options.get(CONF_NEGATIVE_CHARGING_SWITCH, False)
         )
+        # Adds Last Charge Energy (Measured). Off by default.
+        self.measured_charge_energy_sensor = bool(
+            config_entry.options.get(CONF_MEASURED_CHARGE_ENERGY, False)
+        )
         self.negative_charging_values = bool(
             config_entry.options.get(CONF_NEGATIVE_CHARGING_VALUES, False)
         )
@@ -1166,6 +1171,9 @@ class SAICMGDataUpdateCoordinator(DataUpdateCoordinator):
         )
         self.negative_charging_switch = bool(
             options.get(CONF_NEGATIVE_CHARGING_SWITCH, False)
+        )
+        self.measured_charge_energy_sensor = bool(
+            options.get(CONF_MEASURED_CHARGE_ENERGY, False)
         )
         self.negative_charging_values = bool(
             options.get(CONF_NEGATIVE_CHARGING_VALUES, False)
@@ -2638,6 +2646,25 @@ class SAICMGDataUpdateCoordinator(DataUpdateCoordinator):
         volts = raw_voltage * CHARGING_VOLTAGE_FACTOR
         return max(0.0, round(amps * volts / 1000.0, 3))
 
+    def _charger_input_power_kw(self, chrg_mgmt_data):
+        """What the on-board charger is drawing from the wall, in kW, or None.
+
+        The same sum as the Charger Input Power sensor (#408): the charger's
+        AC input voltage times current, on the cars whose scales are known
+        (MG4, MGS6). None on other cars, or when a reading is missing; 0 on a
+        DC charge, where the on-board charger isn't used.
+        """
+        volts_factor = getattr(self, "obc_input_voltage_factor", None)
+        amps_factor = getattr(self, "obc_input_current_factor", None)
+        if not volts_factor or not amps_factor or chrg_mgmt_data is None:
+            return None
+        raw_volts = getattr(chrg_mgmt_data, "onBdChrgrAltrCrntInptVol", None)
+        raw_amps = getattr(chrg_mgmt_data, "onBdChrgrAltrCrntInptCrnt", None)
+        for raw in (raw_volts, raw_amps):
+            if not isinstance(raw, (int, float)) or isinstance(raw, bool) or raw == -128 or raw < 0:
+                return None
+        return round(raw_volts * volts_factor * raw_amps * amps_factor / 1000.0, 3)
+
     def _update_charge_state(self, basic_status, charging_data):
         """Open/close a charging session so Last Charge Energy can report how
         much went IN — the API has no such field (#262, @HarryFlatter).
@@ -2679,6 +2706,8 @@ class SAICMGDataUpdateCoordinator(DataUpdateCoordinator):
             # total of a charge in progress.
             stretch_s=getattr(rcs, "chargingDuration", None) if rcs else None,
             power_kw=self._pack_power_kw(chrg_mgmt_data),
+            # For Last Charge Energy (Measured): the wall side, where known.
+            input_power_kw=self._charger_input_power_kw(chrg_mgmt_data),
         )
         if charge is not None:
             if charge.get("reconstructed"):

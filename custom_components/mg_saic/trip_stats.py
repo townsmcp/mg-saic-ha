@@ -960,6 +960,52 @@ def capacity_left_out(charge):
     return None
 
 
+# Last Charge Energy (Measured): where each charge's figure came from, and
+# why one couldn't be measured. The charge is unknown rather than too low,
+# so the Spritmonitor integration sends nothing for it.
+MEASURED_FROM_CHARGER_INPUT = "charger_input"
+MEASURED_FROM_BATTERY = "battery"
+MEASURED_GAP = "gap_over_an_hour"
+MEASURED_ESTIMATED = "mostly_estimated"
+MEASURED_NONE = "not_measured"
+# A charge with no power readings that added less than this (%) is a blip
+# (a 37-second "charge" at 76.7 %, James's MGS6, 4 Dec), not a charge that
+# went unmeasured.
+MEASURED_IGNORE_BELOW_PCT = 1.0
+
+
+def measured_charge_figure(charge):
+    """One charge's measured energy: (kWh, source, None), or (None, None,
+    reason) when it couldn't be measured, or (None, None, None) for a blip.
+
+    The charger's AC input (wall side, the nearer to what a wallbox meter or
+    a public charger counts: within about 3 % of James's Ohme, 10 Dec) where
+    the car reported it, otherwise the battery's (about 10 % lower on AC: what
+    the on-board charger loses). Never the battery % x capacity estimate. A
+    charge more than an hour from a reading, or with more than a quarter of
+    its energy filled in, isn't measured (the same rules as Battery Capacity).
+    """
+    if not isinstance(charge, dict):
+        return None, None, None
+    for prefix, source in (
+        ("energy_input_measured_", MEASURED_FROM_CHARGER_INPUT),
+        ("energy_measured_", MEASURED_FROM_BATTERY),
+    ):
+        energy = charge.get(prefix + "kWh")
+        if not isinstance(energy, (int, float)) or isinstance(energy, bool) or energy <= 0:
+            continue
+        if charge.get(prefix + "unseen_s"):
+            return None, None, MEASURED_GAP
+        edges = charge.get(prefix + "estimated_kWh") or 0.0
+        if edges > energy * CAPACITY_MAX_ESTIMATED_SHARE:
+            return None, None, MEASURED_ESTIMATED
+        return round(float(energy), 3), source, None
+    added = charge.get("soc_added_pct")
+    if isinstance(added, (int, float)) and added < MEASURED_IGNORE_BELOW_PCT:
+        return None, None, None
+    return None, None, MEASURED_NONE
+
+
 def combined_capacity_sample(parts):
     """A capacity sample from several charges in one stay, or None while they
     add up to less than CAPACITY_MIN_SOC_ADDED_PCT."""
@@ -1930,6 +1976,7 @@ def compute_charge_session(
     capacity_kwh: float | None,
     car_record: dict[str, Any] | None = None,
     power_record: dict[str, Any] | None = None,
+    input_power_record: dict[str, Any] | None = None,
 ) -> dict[str, Any] | None:
     """Energy delivered into the battery during one charging session (#262).
 
@@ -2052,6 +2099,19 @@ def compute_charge_session(
     )
     if measured:
         result.update(measured)
+    # And the same from the on-board charger's AC input (wall side), on the
+    # cars whose input scales are known, for Last Charge Energy (Measured).
+    # None on a DC charge: the on-board charger isn't used.
+    measured_input = measured_charge_energy(
+        input_power_record,
+        charge_start=None if missed_start else rec_start,
+        charge_end=rec_end,
+    )
+    if measured_input:
+        result.update({
+            key.replace("energy_measured_", "energy_input_measured_"): value
+            for key, value in measured_input.items()
+        })
     # No average when the real start was never seen: the duration is then
     # only a lower bound, and the power worked out from it would be too high.
     if duration_s and duration_s > 0 and energy and not missed_start:
@@ -2344,6 +2404,12 @@ class TripStatsManager:
         # What happened to the last finished charge: {charged_at, result,
         # soc_added_pct}, result one of CAPACITY_RESULTS.
         self.capacity_last_charge: dict[str, Any] | None = None
+        # The charger's AC input power through an open charge (see
+        # note_charge_state), beside open_charge_power.
+        self.open_charge_input_power: dict[str, Any] | None = None
+        # Last Charge Energy (Measured): the charges since the car was last
+        # driven, added up (see note_measured_charge).
+        self.measured_since_drive: dict[str, Any] | None = None
         # Battery Health (Estimated) -- see battery_health. The reference from
         # the first charges measured ({capacity_kWh, charges, set_at}), and an
         # official health % the owner entered in Configure ({pct, entered_at,
@@ -2401,6 +2467,48 @@ class TripStatsManager:
         samples.append(sample)
         self.capacity_samples = samples[-CAPACITY_AVERAGE_OF:]
         self._settle_health_references()
+        return True
+
+    def note_measured_charge(self, charge) -> bool:
+        """Add a finished charge to Last Charge Energy (Measured).
+
+        The charges since the car was last driven are added up, as the
+        Spritmonitor integration's charging log counts everything while the
+        car is parked as one charge, and reads the car's figure when it's
+        driven off: Octopus can split one night into bursts more than
+        CHARGE_PAUSE_MAX_SECONDS apart, each a charge here. The total is kept
+        until the first charge after the car has been driven, which starts it
+        again. A charge that couldn't be measured makes the total unknown
+        until then. Returns True when it changed.
+        """
+        if not isinstance(charge, dict):
+            return False
+        energy, source, reason = measured_charge_figure(charge)
+        if energy is None and reason is None:
+            return False  # nothing to add: a blip of no consequence
+        since = getattr(self, "measured_since_drive", None)
+        odometer = charge.get("odometer_km")
+        same_stay = (
+            isinstance(since, dict)
+            and isinstance(odometer, (int, float))
+            and isinstance(since.get("odometer_km"), (int, float))
+            and abs(odometer - since["odometer_km"]) <= CAPACITY_COMBINE_MAX_KM
+        )
+        if not same_stay:
+            since = {"kWh": 0.0, "charges": 0, "sources": [], "not_measured": None}
+        else:
+            since = dict(since, sources=list(since.get("sources") or []))
+        since["charges"] += 1
+        since["odometer_km"] = odometer if isinstance(odometer, (int, float)) else None
+        since["last_charge_end"] = charge.get("charge_end_ts") or charge.get("end_ts")
+        since.setdefault("first_charge_start", charge.get("charge_start_ts") or charge.get("start_ts"))
+        if energy is None:
+            since["not_measured"] = since.get("not_measured") or reason
+        else:
+            since["kWh"] = round(float(since.get("kWh") or 0.0) + energy, 3)
+            if source not in since["sources"]:
+                since["sources"].append(source)
+        self.measured_since_drive = since
         return True
 
     def _note_capacity_result(self, charge, result) -> None:
@@ -2570,6 +2678,11 @@ class TripStatsManager:
         self.open_charge_power = (
             data.get("open_charge_power") if self.open_charge else None
         )
+        self.open_charge_input_power = (
+            data.get("open_charge_input_power") if self.open_charge else None
+        )
+        since = data.get("measured_since_drive")
+        self.measured_since_drive = since if isinstance(since, dict) else None
         self.last_charge = self._record(data.get("last_charge"), "charge")
         self.counter_reset_guard = self._record(data.get("counter_reset_guard"), "guard")
         self.activity_times = data.get("activity_times")
@@ -2650,6 +2763,10 @@ class TripStatsManager:
                 "open_charge_power": (
                     self.open_charge_power if self.open_charge else None
                 ),
+                "open_charge_input_power": (
+                    getattr(self, "open_charge_input_power", None) if self.open_charge else None
+                ),
+                "measured_since_drive": getattr(self, "measured_since_drive", None),
                 "last_charge": self._record(self.last_charge, "charge"),
                 "counter_reset_guard": self._record(self.counter_reset_guard, "guard"),
                 "activity_times": self.activity_times,
@@ -2866,6 +2983,7 @@ class TripStatsManager:
         charge_paused: bool = False,
         stretch_s: float | None = None,
         power_kw: float | None = None,
+        input_power_kw: float | None = None,
     ) -> tuple[dict[str, Any] | None, bool]:
         """Open/close a charging session (#262).
 
@@ -2883,6 +3001,10 @@ class TripStatsManager:
 
         ``power_kw``: the pack's charging power at this reading, for the
         measured energy figure (see track_charge_power).
+
+        ``input_power_kw``: what the on-board charger is drawing from the wall
+        at this reading, where the car's input scales are known, tracked the
+        same way for Last Charge Energy (Measured).
 
         Returns ``(completed_charge_or_None, state_changed)``; the caller
         persists when state_changed and fires an event for a completed charge.
@@ -2945,6 +3067,9 @@ class TripStatsManager:
                 self.open_charge_power = track_charge_power(
                     None, snapshot.ts, power_kw, charging=True
                 )
+                self.open_charge_input_power = track_charge_power(
+                    None, snapshot.ts, input_power_kw, charging=True
+                )
                 return None, True
             # Already charging. The start snapshot stands; keep following the
             # car's record, which restarts whenever charging restarts.
@@ -2961,6 +3086,12 @@ class TripStatsManager:
                 getattr(self, "open_charge_power", None),
                 snapshot.ts,
                 power_kw,
+                charging=True,
+            )
+            self.open_charge_input_power = track_charge_power(
+                getattr(self, "open_charge_input_power", None),
+                snapshot.ts,
+                input_power_kw,
                 charging=True,
             )
             return None, changed
@@ -2997,9 +3128,11 @@ class TripStatsManager:
             self.charge_stopped_snapshot = None
             self.charge_progress = None
             self.open_charge_power = None
+            self.open_charge_input_power = None
             if unseen is not None:
                 unseen = self._record(unseen, "charge")
                 self.last_charge = unseen
+                self.note_measured_charge(unseen)
                 return unseen, True
             return None, changed
 
@@ -3018,12 +3151,18 @@ class TripStatsManager:
                 self.open_charge_power = track_charge_power(
                     getattr(self, "open_charge_power", None), snapshot.ts, power_kw
                 )
+                self.open_charge_input_power = track_charge_power(
+                    getattr(self, "open_charge_input_power", None), snapshot.ts, input_power_kw
+                )
                 return None, True
             waited = _duration_seconds(paused.ts, now_iso)
             if waited is not None and waited < CHARGE_PAUSE_MAX_SECONDS:
                 self._note_charge_progress(snapshot, False, None)
                 self.open_charge_power = track_charge_power(
                     getattr(self, "open_charge_power", None), snapshot.ts, power_kw
+                )
+                self.open_charge_input_power = track_charge_power(
+                    getattr(self, "open_charge_input_power", None), snapshot.ts, input_power_kw
                 )
                 return None, False
             # It never resumed: the charge ended when it stopped.
@@ -3050,10 +3189,12 @@ class TripStatsManager:
         start = self.open_charge
         car_record = self.open_charge_record
         power_record = getattr(self, "open_charge_power", None)
+        input_power_record = getattr(self, "open_charge_input_power", None)
         self.open_charge = None
         self.open_charge_record = None
         self.charge_progress = None
         self.open_charge_power = None
+        self.open_charge_input_power = None
 
         age = _duration_seconds(start.ts, now_iso)
         if age is not None and age > MAX_OPEN_CHARGE_SECONDS:
@@ -3066,6 +3207,7 @@ class TripStatsManager:
             capacity_kwh=capacity_kwh,
             car_record=car_record,
             power_record=power_record,
+            input_power_record=input_power_record,
         )
         if charge is None:
             return None, True
@@ -3074,6 +3216,7 @@ class TripStatsManager:
         charge = self._record(charge, "charge")
         self.last_charge = charge
         self.note_capacity_sample(charge)
+        self.note_measured_charge(charge)
         return charge, True
 
     def note_charge_stopped(self, snapshot: "ChargeSnapshot | None") -> bool:

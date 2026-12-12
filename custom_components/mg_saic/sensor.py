@@ -907,6 +907,9 @@ async def async_setup_entry(hass, entry, async_add_entities):
                 # across the session, since the API only reports energy taken
                 # back out afterwards.
                 sensors.append(SAICMGLastChargeEnergySensor(coordinator, entry))
+                # Measured rather than estimated, when ticked in Configure.
+                if getattr(coordinator, "measured_charge_energy_sensor", False):
+                    sensors.append(SAICMGMeasuredChargeEnergySensor(coordinator, entry))
                 # The battery's usable capacity, measured from big charges and
                 # averaged, to watch for battery fade.
                 sensors.append(SAICMGMeasuredBatteryCapacitySensor(coordinator, entry))
@@ -4649,6 +4652,12 @@ class SAICMGBatteryHealthSensor(CoordinatorEntity, SensorEntity):
 class SAICMGLastChargeEnergySensor(CoordinatorEntity, SensorEntity):
     """Energy delivered into the battery by the last completed charge (#262).
 
+    An ESTIMATE: the battery % added times the battery size held for the
+    model (``method: soc``), or the car's own pack-energy figure, which is
+    the same arithmetic done by the car (``method: counter``). Named "Last
+    Charge Energy (Estimated)" from 2.0.1-beta03, beside Last Charge Energy
+    (Measured); its translation key and entity ID are unchanged.
+
     The API reports charging power live, and ``powerUsageSinceLastCharge``
     (energy taken *out* since the charge), but has no field for how much a
     charge put *in* — there is no ``lastChargeStartingPower`` to subtract
@@ -4691,6 +4700,13 @@ class SAICMGLastChargeEnergySensor(CoordinatorEntity, SensorEntity):
         "energy_measured_max_gap_s",
         "energy_measured_ignored_zero_samples",
         "energy_measured_unseen_s",
+        # The same from the on-board charger's AC input, on the cars that
+        # report it (2.0.1-beta03, for Last Charge Energy (Measured)).
+        "energy_input_measured_kWh",
+        "energy_input_measured_estimated_kWh",
+        "energy_input_measured_samples",
+        "energy_input_measured_max_gap_s",
+        "energy_input_measured_unseen_s",
         "odometer_km",
         # When the charge itself started and ended, from the car's record.
         "charge_start_ts",
@@ -4704,8 +4720,8 @@ class SAICMGLastChargeEnergySensor(CoordinatorEntity, SensorEntity):
 
     def __init__(self, coordinator, entry):
         super().__init__(coordinator)
-        self._name = "Last Charge Energy"
-        use_translated_name(self, self._name)
+        self._name = "Last Charge Energy (Estimated)"
+        use_translated_name(self, self._name, key="last_charge_energy")
         self._attr_icon = "mdi:battery-charging-medium"
         self._attr_device_class = SensorDeviceClass.ENERGY
         self._attr_native_unit_of_measurement = UnitOfEnergy.KILO_WATT_HOUR
@@ -4752,6 +4768,75 @@ class SAICMGLastChargeEnergySensor(CoordinatorEntity, SensorEntity):
         return {
             k: charge.get(k) for k in self._CHARGE_ATTR_KEYS if charge.get(k) is not None
         }
+
+
+class SAICMGMeasuredChargeEnergySensor(CoordinatorEntity, SensorEntity):
+    """Last Charge Energy (Measured): the energy the charges since the car was
+    last driven took, measured, never estimated from the battery %.
+
+    For the Spritmonitor integration's charging log (matbott/
+    home_assistant_Spritmonitor), which reads a car's "energy of the last
+    charge" when the wallbox didn't measure it (public charging), and won't
+    use one worked out from the battery %. Only there when ticked in
+    Configure.
+
+    Each charge's figure is the power readings taken through it added up:
+    the on-board charger's AC input (wall side) on the cars whose scales are
+    known (MG4, MGS6), otherwise the battery's (see
+    trip_stats.measured_charge_figure). On James's MGS6, Dec 2026, the
+    battery's came out 9-13 % under his Ohme's meter on every home charge,
+    the charger input's about 3 %. The charges since the car was last driven
+    are added up, as Spritmonitor counts everything while parked as one
+    charge; the total updates as each one ends and is kept until the first
+    charge after the next drive. Unknown when a charge in it couldn't be
+    measured (more than an hour without a reading, or more than a quarter
+    filled in): better nothing sent than a figure far too low.
+    """
+
+    def __init__(self, coordinator, entry):
+        super().__init__(coordinator)
+        use_translated_name(self, "Last Charge Energy (Measured)")
+        self._attr_icon = "mdi:meter-electric"
+        self._attr_device_class = SensorDeviceClass.ENERGY
+        self._attr_native_unit_of_measurement = UnitOfEnergy.KILO_WATT_HOUR
+        # No state_class, as for Last Charge Energy: a per-charge figure,
+        # neither a total nor a measurement.
+        self._attr_state_class = None
+        self._attr_unique_id = (
+            f"{entry.entry_id}_{coordinator.vin_info.vin}_last_charge_energy_measured"
+        )
+        self._attr_device_info = create_device_info(coordinator, entry.entry_id)
+
+    def _since(self):
+        stats = getattr(self.coordinator, "trip_stats", None)
+        since = getattr(stats, "measured_since_drive", None) if stats else None
+        return since if isinstance(since, dict) else None
+
+    @property
+    def available(self):
+        return True
+
+    @property
+    def native_value(self):
+        since = self._since()
+        if not since or since.get("not_measured") or not since.get("sources"):
+            return None
+        return since.get("kWh")
+
+    @property
+    def extra_state_attributes(self):
+        since = self._since()
+        if not since:
+            return None
+        sources = since.get("sources") or []
+        attrs = {
+            "charges": since.get("charges"),
+            "measured_at": sources[0] if len(sources) == 1 else ("mixed" if sources else None),
+            "first_charge_start": since.get("first_charge_start"),
+            "last_charge_end": since.get("last_charge_end"),
+            "not_measured": since.get("not_measured"),
+        }
+        return {k: v for k, v in attrs.items() if v is not None}
 
 
 class SAICMGLastChargeRangeSensor(CoordinatorEntity, SensorEntity):

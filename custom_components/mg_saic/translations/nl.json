@@ -458,7 +458,8 @@
           "charger_entity_all_day": "Status laadpaal: de hele dag volgen",
           "has_power_tailgate": "Heeft elektrische achterklep (openen/sluiten)",
           "has_v2l": "Heeft V2L (Vehicle-to-Load)",
-          "push_notifications": "Realtime pushmeldingen"
+          "push_notifications": "Realtime pushmeldingen",
+          "measured_charge_energy_sensor": "Sensor energie laatste laadbeurt (gemeten)"
         },
         "description": "Stel extra instellingen in voor de MG/SAIC-integratie",
         "title": "MG/SAIC-opties",
@@ -479,7 +480,8 @@
           "has_v2l": "Alleen als je auto apparaten van stroom kan voorzien via een V2L-adapter in de laadpoort. Voegt V2L-sensoren toe: resterende ontlaadtijd, bereik bij de V2L-ontlaadlimiet en, bij modellen met de sensoren Ingangsspanning, -stroom en -vermogen lader, de uitgangsspanning, -stroom en -vermogen. Bevestigd op de MG S6 EV.",
           "v2x_discharging_update_interval": "Hoe vaak de auto wordt opgevraagd tijdens het ontladen: V2L, of een bidirectionele lader die je huis van stroom voorziet. Geldt voor elke auto. Standaard 30. Vóór 1.5.0-beta12 werd hiervoor het AC-laadinterval (5 minuten) gebruikt.",
           "v2l_adapter_update_interval": "Hoe vaak de auto wordt opgevraagd terwijl er een V2L-adapter in de laadpoort zit en er niets wordt ontladen (Laadstatus: V2L-adapter aangesloten). Geldt voor elke auto. Standaard 30. Vóór 1.5.0-beta12 werd hiervoor het DC-laadinterval (5 minuten) gebruikt.",
-          "push_notifications": "Ontvang de meldingen van de auto van SAIC op het moment dat ze gebeuren, in plaats van SAIC elke minuut te vragen. Starten van de motor en afgeronde laadbeurten verversen de auto dan binnen enkele seconden. Home Assistant controleert de berichtenwachtrij van SAIC dan alleen elke 30 minuten als vangnet (en gaat terug naar elke minuut als push wegvalt), zodat de 12V-accu van de auto veel minder vaak wordt gewekt. Voegt de sensoren Status pushmeldingen en Laatste pushmelding ontvangen toe, en genereert voor elke push een mg_saic_push-event dat je in automatiseringen kunt gebruiken. Vereist dat deze integratie een eigen SAIC-account heeft, los van het account in de iSmart-app: SAIC staat één sessie per account toe, dus een gedeeld account zou de app uitloggen."
+          "push_notifications": "Ontvang de meldingen van de auto van SAIC op het moment dat ze gebeuren, in plaats van SAIC elke minuut te vragen. Starten van de motor en afgeronde laadbeurten verversen de auto dan binnen enkele seconden. Home Assistant controleert de berichtenwachtrij van SAIC dan alleen elke 30 minuten als vangnet (en gaat terug naar elke minuut als push wegvalt), zodat de 12V-accu van de auto veel minder vaak wordt gewekt. Voegt de sensoren Status pushmeldingen en Laatste pushmelding ontvangen toe, en genereert voor elke push een mg_saic_push-event dat je in automatiseringen kunt gebruiken. Vereist dat deze integratie een eigen SAIC-account heeft, los van het account in de iSmart-app: SAIC staat één sessie per account toe, dus een gedeeld account zou de app uitloggen.",
+          "measured_charge_energy_sensor": "Voegt een sensor Energie laatste laadbeurt (gemeten) toe: de energie die je laadbeurten sinds de laatste rit hebben opgenomen, opgeteld uit de vermogensmetingen van de auto in plaats van geschat uit het accupercentage. Gebruikt de ingang van de lader (netzijde) bij auto's die die doorgeven, anders die van de accu. Onbekend als een laadbeurt niet gemeten kon worden, bijvoorbeeld tijdens Stil laden. Handig voor het laadlogboek van de Spritmonitor-integratie, die hem kan gebruiken voor laadbeurten die je laadpaal niet heeft gemeten. Standaard uit."
         }
       }
     },
@@ -887,7 +889,7 @@
         "name": "Duur laatste laadbeurt"
       },
       "last_charge_energy": {
-        "name": "Energie laatste laadbeurt"
+        "name": "Energie laatste laadbeurt (geschat)"
       },
       "last_charge_range_added": {
         "name": "Bereik toegevoegd bij laatste laadbeurt"
@@ -1060,6 +1062,27 @@
       },
       "vin": {
         "name": "VIN"
+      },
+      "last_charge_energy_measured": {
+        "name": "Energie laatste laadbeurt (gemeten)",
+        "state_attributes": {
+          "measured_at": {
+            "name": "Gemeten bij",
+            "state": {
+              "charger_input": "Laderingang (netzijde)",
+              "battery": "Accu",
+              "mixed": "Laderingang en accu"
+            }
+          },
+          "not_measured": {
+            "name": "Niet gemeten",
+            "state": {
+              "gap_over_an_hour": "Meer dan een uur zonder meting",
+              "mostly_estimated": "Grotendeels geschat",
+              "not_measured": "Geen vermogensmetingen"
+            }
+          }
+        }
       }
     },
     "switch": {

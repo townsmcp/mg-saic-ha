@@ -1375,6 +1375,10 @@ V2L_ADAPTER_CHARGING_STATUSES = frozenset({11, 13, 14})
 # same table as the charge target. Not yet confirmed on a car (#484).
 V2X_LIMIT_PCTS = (40, 50, 60, 70, 80, 90, 100)
 CONF_NEGATIVE_CHARGING_SWITCH = "negative_charging_switch"
+# Adds the Last Charge Energy (Measured) sensor, off by default: the energy of
+# the charges since the car was last driven, measured rather than estimated
+# from the battery %, for the Spritmonitor integration's charging log.
+CONF_MEASURED_CHARGE_ENERGY = "measured_charge_energy_sensor"
 CONF_NEGATIVE_CHARGING_VALUES = "negative_charging_values"
 CONF_FUEL_TANK_OVERRIDE = "fuel_tank_override_litres"
 # Battery Health (Estimated): an official battery health %, from a dealer or

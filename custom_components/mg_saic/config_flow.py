@@ -21,6 +21,7 @@ from .const import (
     CONF_STALE_DATA_THRESHOLD,
     CONF_NEGATIVE_CHARGING_SWITCH,
     CONF_NEGATIVE_CHARGING_VALUES,
+    CONF_MEASURED_CHARGE_ENERGY,
     CONF_PUSH_NOTIFICATIONS,
     CONF_BATTERY_CAPACITY_OVERRIDE,
     CONF_OFFICIAL_BATTERY_HEALTH,
@@ -1002,6 +1003,12 @@ class SAICMGOptionsFlowHandler(config_entries.OptionsFlow):
                 vol.Optional(
                     CONF_NEGATIVE_CHARGING_SWITCH,
                     default=self.options.get(CONF_NEGATIVE_CHARGING_SWITCH, False),
+                ): bool,
+                # Adds Last Charge Energy (Measured), e.g. for the
+                # Spritmonitor integration. Off by default.
+                vol.Optional(
+                    CONF_MEASURED_CHARGE_ENERGY,
+                    default=self.options.get(CONF_MEASURED_CHARGE_ENERGY, False),
                 ): bool,
                 # Quiet hours (#269). The times and the Live Polling switch
                 # are controls on the device; this only adds or removes them.
