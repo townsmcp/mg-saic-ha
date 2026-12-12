@@ -458,7 +458,8 @@
           "charger_entity_all_day": "Estado del cargador: seguirlo todo el día",
           "has_power_tailgate": "Tiene portón eléctrico (abrir/cerrar)",
           "has_v2l": "Tiene V2L (vehículo a carga)",
-          "push_notifications": "Notificaciones push en tiempo real"
+          "push_notifications": "Notificaciones push en tiempo real",
+          "measured_charge_energy_sensor": "Sensor de energía de la última carga (medida)"
         },
         "description": "Define ajustes adicionales para la Integración MG/SAIC",
         "title": "Opciones de MG/SAIC",
@@ -479,7 +480,8 @@
           "has_v2l": "Solo si tu coche puede alimentar aparatos con un adaptador V2L en el puerto de carga. Añade sensores V2L: tiempo de descarga restante, autonomía al límite de descarga y, en los modelos con los sensores de entrada del cargador, la tensión, corriente y potencia de salida. Confirmado en el MG S6 EV.",
           "v2x_discharging_update_interval": "Cada cuánto consultar mientras el coche se descarga: V2L, o un cargador bidireccional alimentando tu casa. Se aplica a todos los coches. Por defecto 30. Antes de 1.5.0-beta12 se usaba el intervalo de carga AC (5 minutos).",
           "v2l_adapter_update_interval": "Cada cuánto consultar mientras hay un adaptador V2L en el puerto de carga y no se descarga nada (Estado de carga: V2L Adapter Connected). Se aplica a todos los coches. Por defecto 30. Antes de 1.5.0-beta12 se usaba el intervalo de carga DC (5 minutos).",
-          "push_notifications": "Recibe de SAIC los avisos del coche en el mismo momento en que ocurren, en lugar de consultar a SAIC cada minuto. Los arranques y los fines de carga actualizan el coche en segundos. Home Assistant solo revisa la cola de mensajes de SAIC cada 30 minutos como red de seguridad (y vuelve a cada minuto si el push falla), así que la batería de 12 V del coche se despierta mucho menos. Añade los sensores Push Status y Last Push Received, y lanza un evento mg_saic_push por cada aviso para usarlo en automatizaciones. Requiere que esta integración tenga su propia cuenta de SAIC, distinta de la de la app iSmart: SAIC permite una sola sesión por cuenta, así que compartirla desconectaría la app."
+          "push_notifications": "Recibe de SAIC los avisos del coche en el mismo momento en que ocurren, en lugar de consultar a SAIC cada minuto. Los arranques y los fines de carga actualizan el coche en segundos. Home Assistant solo revisa la cola de mensajes de SAIC cada 30 minutos como red de seguridad (y vuelve a cada minuto si el push falla), así que la batería de 12 V del coche se despierta mucho menos. Añade los sensores Push Status y Last Push Received, y lanza un evento mg_saic_push por cada aviso para usarlo en automatizaciones. Requiere que esta integración tenga su propia cuenta de SAIC, distinta de la de la app iSmart: SAIC permite una sola sesión por cuenta, así que compartirla desconectaría la app.",
+          "measured_charge_energy_sensor": "Añade un sensor de Energía de la última carga (medida): la energía de tus cargas desde la última vez que se condujo el coche, sumada a partir de las lecturas de potencia del coche en lugar de estimada a partir del % de batería. Usa la entrada del cargador (lado de red) en los coches que la indican y, si no, la de la batería. Desconocida cuando una carga no se pudo medir, por ejemplo una durante la Carga silenciosa. Útil para el registro de cargas de la integración Spritmonitor, que puede usarla para las cargas que tu wallbox no midió. Desactivado por defecto."
         }
       }
     },
@@ -887,7 +889,7 @@
         "name": "Duración de la última carga"
       },
       "last_charge_energy": {
-        "name": "Energía de la última carga"
+        "name": "Energía de la última carga (estimada)"
       },
       "last_charge_range_added": {
         "name": "Autonomía añadida en la última carga"
@@ -1060,6 +1062,27 @@
       },
       "vin": {
         "name": "VIN"
+      },
+      "last_charge_energy_measured": {
+        "name": "Energía de la última carga (medida)",
+        "state_attributes": {
+          "measured_at": {
+            "name": "Medida en",
+            "state": {
+              "charger_input": "Entrada del cargador (lado de red)",
+              "battery": "Batería",
+              "mixed": "Entrada del cargador y batería"
+            }
+          },
+          "not_measured": {
+            "name": "Sin medir",
+            "state": {
+              "gap_over_an_hour": "Más de una hora sin lectura",
+              "mostly_estimated": "Mayormente estimada",
+              "not_measured": "Sin lecturas de potencia"
+            }
+          }
+        }
       }
     },
     "switch": {

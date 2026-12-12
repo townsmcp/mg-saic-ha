@@ -128,6 +128,24 @@ ENGLISH_NAMES = {
 }
 
 
+# Names changed on purpose since, by key: the old English name above still
+# gives the key, so entity IDs don't change.
+RENAMED = {
+    # 2.0.1-beta03: it's an estimate (battery % x capacity), beside the new
+    # Last Charge Energy (Measured).
+    ("sensor", "last_charge_energy"): "Last Charge Energy (Estimated)",
+}
+# Entities added since 2.0.0-beta17.
+ADDED_NAMES = {
+    # 2.0.1-beta03, an option (for the Spritmonitor integration).
+    "sensor": ("Last Charge Energy (Measured)",),
+}
+
+
+def _name(platform, key, name):
+    return RENAMED.get((platform, key), name)
+
+
 def _key(platform, name):
     return KEY_OVERRIDES.get((platform, name)) or naming.entity_translation_key(name)
 
@@ -135,7 +153,8 @@ def _key(platform, name):
 def _expected_keys():
     return {
         (platform, _key(platform, name))
-        for platform, names in ENGLISH_NAMES.items()
+        for names_by_platform in (ENGLISH_NAMES, ADDED_NAMES)
+        for platform, names in names_by_platform.items()
         for name in names
     }
 
@@ -166,7 +185,13 @@ class TranslationFileTests(unittest.TestCase):
             for name in names:
                 with self.subTest(platform=platform, name=name):
                     key = _key(platform, name)
-                    self.assertEqual(entities[platform][key]["name"], name)
+                    self.assertEqual(entities[platform][key]["name"], _name(platform, key, name))
+
+    def test_added_names(self):
+        entities = load("en")["entity"]
+        for platform, names in ADDED_NAMES.items():
+            for name in names:
+                self.assertEqual(entities[platform][_key(platform, name)]["name"], name)
 
     def test_no_other_names_in_english(self):
         entities = load("en")["entity"]
@@ -285,7 +310,10 @@ class EntityTests(unittest.TestCase):
         english = load("en")["entity"]
         expected = _expected_keys()
         old_names = {
-            f"MG MGS6 EV {name}" for names in ENGLISH_NAMES.values() for name in names
+            f"MG MGS6 EV {_name(platform, _key(platform, name), name)}"
+            for names_by_platform in (ENGLISH_NAMES, ADDED_NAMES)
+            for platform, names in names_by_platform.items()
+            for name in names
         }
         seen = set()
         for vehicle_type in ("BEV", "PHEV", "HEV", "ICE"):

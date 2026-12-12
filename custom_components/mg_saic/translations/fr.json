@@ -458,7 +458,8 @@
           "charger_entity_all_day": "État du chargeur : suivre toute la journée",
           "has_power_tailgate": "Hayon électrique (ouvrir/fermer)",
           "has_v2l": "V2L (véhicule vers charge)",
-          "push_notifications": "Notifications push en temps réel"
+          "push_notifications": "Notifications push en temps réel",
+          "measured_charge_energy_sensor": "Capteur d'énergie de la dernière charge (mesurée)"
         },
         "description": "Définir des paramètres supplémentaires pour l'intégration MG/SAIC",
         "title": "Options MG/SAIC",
@@ -479,7 +480,8 @@
           "has_v2l": "Uniquement si votre voiture peut alimenter des appareils via un adaptateur V2L dans la prise de charge. Ajoute des capteurs V2L : temps de décharge restant, autonomie à la limite de décharge et, sur les modèles avec les capteurs d'entrée du chargeur, la tension, le courant et la puissance de sortie. Confirmé sur le MG S6 EV.",
           "v2x_discharging_update_interval": "Fréquence des interrogations pendant que la voiture se décharge : V2L, ou un chargeur bidirectionnel qui alimente la maison. S'applique à toutes les voitures. 30 par défaut. Avant 1.5.0-beta12, l'intervalle de charge AC (5 minutes) était utilisé.",
           "v2l_adapter_update_interval": "Fréquence des interrogations pendant qu'un adaptateur V2L est dans la prise de charge sans rien décharger (État de charge : V2L Adapter Connected). S'applique à toutes les voitures. 30 par défaut. Avant 1.5.0-beta12, l'intervalle de charge DC (5 minutes) était utilisé.",
-          "push_notifications": "Recevez de SAIC les alertes du véhicule au moment même où elles se produisent, au lieu d'interroger SAIC chaque minute. Les démarrages et les fins de charge actualisent alors le véhicule en quelques secondes. Home Assistant ne vérifie la file de messages de SAIC que toutes les 30 minutes, par sécurité (et repasse à chaque minute si le push s'interrompt), ce qui réveille bien moins la batterie 12 V. Ajoute les capteurs Push Status et Last Push Received, et déclenche un événement mg_saic_push pour chaque alerte, utilisable dans vos automatisations. Nécessite que cette intégration ait son propre compte SAIC, distinct de celui de l'application iSmart : SAIC n'autorise qu'une session par compte, donc le partager déconnecterait l'application."
+          "push_notifications": "Recevez de SAIC les alertes du véhicule au moment même où elles se produisent, au lieu d'interroger SAIC chaque minute. Les démarrages et les fins de charge actualisent alors le véhicule en quelques secondes. Home Assistant ne vérifie la file de messages de SAIC que toutes les 30 minutes, par sécurité (et repasse à chaque minute si le push s'interrompt), ce qui réveille bien moins la batterie 12 V. Ajoute les capteurs Push Status et Last Push Received, et déclenche un événement mg_saic_push pour chaque alerte, utilisable dans vos automatisations. Nécessite que cette intégration ait son propre compte SAIC, distinct de celui de l'application iSmart : SAIC n'autorise qu'une session par compte, donc le partager déconnecterait l'application.",
+          "measured_charge_energy_sensor": "Ajoute un capteur Énergie de la dernière charge (mesurée) : l'énergie prise par vos charges depuis le dernier trajet, additionnée à partir des relevés de puissance de la voiture plutôt qu'estimée à partir du % de batterie. Utilise l'entrée du chargeur (côté réseau) sur les voitures qui l'indiquent, sinon celle de la batterie. Inconnue quand une charge n'a pas pu être mesurée, par exemple pendant la Charge silencieuse. Utile pour le journal de charge de l'intégration Spritmonitor, qui peut l'utiliser pour les charges que votre borne n'a pas mesurées. Désactivé par défaut."
         }
       }
     },
@@ -887,7 +889,7 @@
         "name": "Durée de la dernière charge"
       },
       "last_charge_energy": {
-        "name": "Énergie de la dernière charge"
+        "name": "Énergie de la dernière charge (estimée)"
       },
       "last_charge_range_added": {
         "name": "Autonomie ajoutée lors de la dernière charge"
@@ -1060,6 +1062,27 @@
       },
       "vin": {
         "name": "VIN"
+      },
+      "last_charge_energy_measured": {
+        "name": "Énergie de la dernière charge (mesurée)",
+        "state_attributes": {
+          "measured_at": {
+            "name": "Mesurée sur",
+            "state": {
+              "charger_input": "Entrée du chargeur (côté réseau)",
+              "battery": "Batterie",
+              "mixed": "Entrée du chargeur et batterie"
+            }
+          },
+          "not_measured": {
+            "name": "Non mesurée",
+            "state": {
+              "gap_over_an_hour": "Plus d'une heure sans relevé",
+              "mostly_estimated": "Surtout estimée",
+              "not_measured": "Aucun relevé de puissance"
+            }
+          }
+        }
       }
     },
     "switch": {

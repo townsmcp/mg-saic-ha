@@ -680,6 +680,8 @@ ENTITY_CAPABILITY_OPTIONS = (
     "quiet_hours",
     # Adds or removes the Negative Charging Values switch (#442).
     "negative_charging_switch",
+    # Adds or removes Last Charge Energy (Measured).
+    "measured_charge_energy_sensor",
 )
 
 
