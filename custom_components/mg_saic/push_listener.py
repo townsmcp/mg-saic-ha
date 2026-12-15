@@ -53,6 +53,11 @@ except ImportError:  # no protobuf, or a library that predates push
     PushCredentials = PushRegistrationError = SaicPushClient = None  # type: ignore[assignment,misc]
     PUSH_LIBRARY_AVAILABLE = False
 
+try:  # mg-saic-client 0.11.0: each SAIC backend's own iSmart app
+    from saic_ismart_client_ng.push import push_app_for_region
+except ImportError:
+    push_app_for_region = None  # type: ignore[assignment]
+
 STORAGE_VERSION = 1
 # Pushes' message ids kept across restarts, so a restart doesn't see old ones again.
 MAX_SAVED_MESSAGE_IDS = 200
@@ -107,11 +112,18 @@ async def async_unregister_account(hass, account_key) -> None:
 class PushListener:
     """Receives SAIC's pushes for one account and acts on them."""
 
-    def __init__(self, hass, account_key, api_lock: asyncio.Lock) -> None:
+    def __init__(
+        self, hass, account_key, api_lock: asyncio.Lock, region_code: str | None = None
+    ) -> None:
         self._hass = hass
         self._account_key = account_key
         self._api_lock = api_lock
         self._client = None  # the account's SAICMGAPIClient
+        # The SAIC region code ("eu", "au", ...): each backend pushes through
+        # its own iSmart app's Firebase project, and Google only delivers to a
+        # registration made under it (an MG4 in Australia, #506: connected,
+        # never a push, while registered under the EU app).
+        self._region_code = region_code
         self._poller = None  # the account's message poller
 
         self._store_instance = None
@@ -256,12 +268,30 @@ class PushListener:
             self._saved_ids = list(saved.get("persistent_ids") or [])
             self._rearmed = set(saved.get("rearmed") or [])
 
+        push_app = (
+            push_app_for_region(self._region_code)
+            if push_app_for_region is not None
+            else None
+        )
+        replaced = None
+        if credentials is not None and push_app is not None:
+            if getattr(credentials, "push_app", push_app) != push_app:
+                # Registered under another app's project (saved before
+                # 2.0.1-beta04, or the region changed): it can never receive
+                # this backend's pushes, so register again.
+                LOGGER.info(
+                    "Push: registering again for the %s iSmart app (was %s)",
+                    push_app.name,
+                    credentials.push_app.name,
+                )
+                replaced, credentials = credentials, None
         push = SaicPushClient(
             self._on_message,
             credentials=credentials,
             persistent_ids=self._saved_ids,
             on_connection_state=self._on_connection_state,
             on_credentials_rejected=self._on_credentials_rejected,
+            **({"push_app": push_app} if push_app is not None else {}),
         )
         try:
             if credentials is None:
@@ -269,6 +299,8 @@ class PushListener:
                     credentials = await push.register()
                 self._registered_at = time.time()
                 self._saved_ids = []
+                if replaced is not None:
+                    self._remove_old_registration(replaced)
         except Exception as exc:  # noqa: BLE001 - polling carries on
             self._failure = PushReason.REGISTRATION_FAILED
             self._next_attempt_at = time.time() + RETRY_AFTER_FAILURE_SECONDS
@@ -287,6 +319,18 @@ class PushListener:
         await self._async_save()
         LOGGER.debug("Push: registration ready")
         return self._token
+
+    def _remove_old_registration(self, credentials) -> None:
+        """Best-effort removal of a registration that's been replaced."""
+
+        async def _remove() -> None:
+            client = SaicPushClient(lambda _message: None, credentials=credentials)
+            with suppress(Exception):
+                await asyncio.wait_for(client.unregister(), timeout=20)
+
+        task = self._hass.async_create_task(_remove())
+        self._tasks.add(task)
+        task.add_done_callback(self._tasks.discard)
 
     async def async_bind_if_needed(self) -> None:
         """Log in again with the token if the client was logged in without it."""

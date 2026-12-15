@@ -35,6 +35,21 @@ The car-start push is the main feature; treat charging stopped as a bonus where 
 
 **Got a car that isn't listed, or a different result?** Please tell us in [Push notifications – known compatibility (discussion #506)](https://github.com/townsmcp/mg-saic-ha/discussions/506): your model, **model year** and trim, whether **Push Status** reaches `push`, and whether you get a **Last Start Push** and a **Last Charging Stopped Push**. The table there is kept up to date.
 
+## Which MG servers
+
+Each MG server sends its pushes through its own iSMART app's push channel, and a registration only receives pushes from the app it was made for.
+
+| MG server (region) | Push |
+|---|---|
+| EU (UK and Europe), and Rest of World | Working |
+| Australia (and New Zealand) | *From 2.0.1-beta04:* registers as the Australian iSMART app. **Being tested** (#506) |
+| Brazil, Israel, Turkey, Thailand, China | Not yet supported: registers as the European app, so Push Status can show `push` while no push ever arrives |
+| India | No push (a different MG system) |
+
+Before 2.0.1-beta04, every region registered as the European app, which is why push connected in Australia but nothing arrived (thanks @halfcab1981). After updating, an existing Australian registration is replaced with one for the Australian app automatically.
+
+**Push login suffix** (in Configure, from 2.0.1-beta04): what the integration tells MG it is when it logs in with push. The European app uses `europecar`, which is the default. Another region's app may use its own, which isn't known yet, so this lets you try others. Leave it as it is unless you've been asked to change it. Changing it logs in again.
+
 ## What push doesn't cover
 
 SAIC only sends two kinds of push: car start and charging stopped. There's none for **plugging in**, **a charge starting** or **V2L**, so on those Home Assistant still waits for the next poll. On an MG4 this was tested twice by @Heiko-Schneider (#484): with the charger unpowered and then powered and charging, nothing arrived for over 3 minutes, until a manual **Update Vehicle Data**.
@@ -80,9 +95,10 @@ SAIC keeps one session per account, and the most recent login owns the push chan
 
 ## Requirements
 
-`mg-saic-client` 0.10.1 or later and `protobuf`. Both are installed automatically.
+`mg-saic-client` 0.10.1 or later (0.11.0 from 2.0.1-beta04, for servers outside the EU) and `protobuf`. Both are installed automatically.
 
 ## Troubleshooting
 
 - **Push Status stays on `polling`:** check the `reason` attribute. `registration_failed` and `login_with_push_token_failed` usually clear on their own after 30 minutes; if not, turn the option off and on.
+- **Push Status is `push`, but no push ever arrives, and `missed_pushes` keeps going up:** MG is sending the alerts, but not to the integration. Outside the EU server that's most likely the push channel: see [which MG servers](#which-mg-servers), and please report it in [discussion #506](https://github.com/townsmcp/mg-saic-ha/discussions/506).
 - **No charging-stopped push:** only the MGS5 and MGS6 have been confirmed sending it. An earlier MG4 and an HS PHEV have been observed not to (a 2026 MG4 may; not yet confirmed), and other models may not be able to be enabled for it. This is down to the car and SAIC, not the integration. See [which cars send which pushes](#which-cars-send-which-pushes), and please report your model in [discussion #506](https://github.com/townsmcp/mg-saic-ha/discussions/506).

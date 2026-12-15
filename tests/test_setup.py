@@ -97,6 +97,8 @@ def _load_integration_module(client):
         LOGGER=MagicMock(),
         PLATFORMS=(),
         CONF_PUSH_NOTIFICATIONS="push_notifications",
+        CONF_PUSH_DEVICE_SUFFIX="push_device_suffix",
+        REGION_API_CODES={"EU": "eu", "Australia": "au"},
         EVENT_PUSH_RECEIVED="mg_saic_push",
     )
 

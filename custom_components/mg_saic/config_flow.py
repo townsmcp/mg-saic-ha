@@ -23,6 +23,8 @@ from .const import (
     CONF_NEGATIVE_CHARGING_VALUES,
     CONF_MEASURED_CHARGE_ENERGY,
     CONF_PUSH_NOTIFICATIONS,
+    CONF_PUSH_DEVICE_SUFFIX,
+    DEFAULT_PUSH_DEVICE_SUFFIX,
     CONF_BATTERY_CAPACITY_OVERRIDE,
     CONF_OFFICIAL_BATTERY_HEALTH,
     CONF_TYRE_LOW_THRESHOLD,
@@ -986,7 +988,15 @@ class SAICMGOptionsFlowHandler(config_entries.OptionsFlow):
                         vol.Optional(
                             CONF_PUSH_NOTIFICATIONS,
                             default=self.options.get(CONF_PUSH_NOTIFICATIONS, False),
-                        ): bool
+                        ): bool,
+                        # What follows "###" in the login's deviceId. Only for
+                        # trying push outside the EU backend (#506).
+                        vol.Optional(
+                            CONF_PUSH_DEVICE_SUFFIX,
+                            default=self.options.get(
+                                CONF_PUSH_DEVICE_SUFFIX, DEFAULT_PUSH_DEVICE_SUFFIX
+                            ),
+                        ): str,
                     }
                     if self.config_entry.data.get("region") != REGION_INDIA
                     else {}

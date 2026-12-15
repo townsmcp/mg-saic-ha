@@ -123,6 +123,9 @@ class SAICMGAPIClient:
         # keeps one session per account, so the most recent login owns the
         # binding -- which is why it is set on the client, not on one call.
         self.push_token: str | None = None
+        # What follows "###" in the deviceId when logging in with push_token
+        # (the Push login suffix option); None for the library's default.
+        self.push_device_suffix: str | None = None
 
     # GENERAL API HANDLING
     async def _ensure_initialized(self):
@@ -203,6 +206,8 @@ class SAICMGAPIClient:
             # Only passed when there is one, so a library that predates push
             # support (which has no such field) is never handed it.
             config.push_token = self.push_token
+            if self.push_device_suffix:
+                config.push_device_suffix = self.push_device_suffix
         LOGGER.debug(
             "Logging in with base URL: %s, region: %s (code: %s), tenant: %s",
             base_uri,

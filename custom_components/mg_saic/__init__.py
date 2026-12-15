@@ -16,7 +16,14 @@ from .backends import Feature, REGION_INDIA, backend_supports, create_backend
 from .errors import raise_india_login_error
 from .coordinator import SAICMGDataUpdateCoordinator
 from .message_poller import SAICMGAccountPoller
-from .const import CONF_PUSH_NOTIFICATIONS, DOMAIN, LOGGER, PLATFORMS
+from .const import (
+    CONF_PUSH_DEVICE_SUFFIX,
+    CONF_PUSH_NOTIFICATIONS,
+    DOMAIN,
+    LOGGER,
+    PLATFORMS,
+    REGION_API_CODES,
+)
 from .push_listener import PushListener, async_unregister_account
 from .push_issue import async_remove_push_issue, async_sync_push_issue
 from .state_values_issue import async_create_state_values_issue
@@ -190,8 +197,23 @@ def _push_listener_for(hass, entry, client, acct_key, api_lock):
         return None
     listeners = hass.data[DOMAIN].setdefault("account_push", {})
     if acct_key not in listeners:
-        listeners[acct_key] = PushListener(hass, acct_key, api_lock)
+        listeners[acct_key] = PushListener(
+            hass, acct_key, api_lock, region_code=_region_code(entry)
+        )
     return listeners[acct_key]
+
+
+def _region_code(entry) -> str:
+    """The SAIC region code the account's backend uses ("eu", "au", ...),
+    which decides whose Firebase project its pushes come through."""
+    data = entry.data
+    return data.get("region_code") or REGION_API_CODES.get(data.get("region"), "eu")
+
+
+def _push_device_suffix(entry) -> str | None:
+    """The Push login suffix option, cleaned; None for the library's default."""
+    value = "".join(str(entry.options.get(CONF_PUSH_DEVICE_SUFFIX) or "").split())
+    return value or None
 
 
 async def _discard_push_listener(domain, acct_key) -> None:
@@ -369,6 +391,7 @@ async def _async_setup_entry_impl(hass: HomeAssistant, entry: ConfigEntry) -> bo
             # SAIC is told about it from the start.
             push_listener = _push_listener_for(hass, entry, client, acct_key, api_lock)
             if push_listener is not None:
+                client.push_device_suffix = _push_device_suffix(entry)
                 client.push_token = await push_listener.async_prepare()
             try:
                 async with api_lock if india else nullcontext():
@@ -705,6 +728,17 @@ async def update_listener(hass: HomeAssistant, entry: ConfigEntry) -> None:
     ):
         # Push is connected at setup, so switching it needs a reload.
         LOGGER.info("Push notifications changed for %s; reloading", entry.title)
+        hass.async_create_task(hass.config_entries.async_reload(entry.entry_id))
+        return
+    client = hass.data[DOMAIN].get(entry.entry_id)
+    if (
+        getattr(coordinator, "push_enabled", False)
+        and client is not None
+        and hasattr(client, "push_device_suffix")
+        and client.push_device_suffix != _push_device_suffix(entry)
+    ):
+        # The suffix is sent at login, so it needs a fresh one.
+        LOGGER.info("Push login suffix changed for %s; reloading", entry.title)
         hass.async_create_task(hass.config_entries.async_reload(entry.entry_id))
         return
     if _capabilities(coordinator) != before:

@@ -459,7 +459,8 @@
           "has_power_tailgate": "Tiene portón eléctrico (abrir/cerrar)",
           "has_v2l": "Tiene V2L (vehículo a carga)",
           "push_notifications": "Notificaciones push en tiempo real",
-          "measured_charge_energy_sensor": "Sensor de energía de la última carga (medida)"
+          "measured_charge_energy_sensor": "Sensor de energía de la última carga (medida)",
+          "push_device_suffix": "Sufijo de inicio de sesión push"
         },
         "description": "Define ajustes adicionales para la Integración MG/SAIC",
         "title": "Opciones de MG/SAIC",
@@ -481,7 +482,8 @@
           "v2x_discharging_update_interval": "Cada cuánto consultar mientras el coche se descarga: V2L, o un cargador bidireccional alimentando tu casa. Se aplica a todos los coches. Por defecto 30. Antes de 1.5.0-beta12 se usaba el intervalo de carga AC (5 minutos).",
           "v2l_adapter_update_interval": "Cada cuánto consultar mientras hay un adaptador V2L en el puerto de carga y no se descarga nada (Estado de carga: V2L Adapter Connected). Se aplica a todos los coches. Por defecto 30. Antes de 1.5.0-beta12 se usaba el intervalo de carga DC (5 minutos).",
           "push_notifications": "Recibe de SAIC los avisos del coche en el mismo momento en que ocurren, en lugar de consultar a SAIC cada minuto. Los arranques y los fines de carga actualizan el coche en segundos. Home Assistant solo revisa la cola de mensajes de SAIC cada 30 minutos como red de seguridad (y vuelve a cada minuto si el push falla), así que la batería de 12 V del coche se despierta mucho menos. Añade los sensores Push Status y Last Push Received, y lanza un evento mg_saic_push por cada aviso para usarlo en automatizaciones. Requiere que esta integración tenga su propia cuenta de SAIC, distinta de la de la app iSmart: SAIC permite una sola sesión por cuenta, así que compartirla desconectaría la app.",
-          "measured_charge_energy_sensor": "Añade un sensor de Energía de la última carga (medida): la energía de tus cargas desde la última vez que se condujo el coche, sumada a partir de las lecturas de potencia del coche en lugar de estimada a partir del % de batería. Usa la entrada del cargador (lado de red) en los coches que la indican y, si no, la de la batería. Desconocida cuando una carga no se pudo medir, por ejemplo una durante la Carga silenciosa. Útil para el registro de cargas de la integración Spritmonitor, que puede usarla para las cargas que tu wallbox no midió. Desactivado por defecto."
+          "measured_charge_energy_sensor": "Añade un sensor de Energía de la última carga (medida): la energía de tus cargas desde la última vez que se condujo el coche, sumada a partir de las lecturas de potencia del coche en lugar de estimada a partir del % de batería. Usa la entrada del cargador (lado de red) en los coches que la indican y, si no, la de la batería. Desconocida cuando una carga no se pudo medir, por ejemplo una durante la Carga silenciosa. Útil para el registro de cargas de la integración Spritmonitor, que puede usarla para las cargas que tu wallbox no midió. Desactivado por defecto.",
+          "push_device_suffix": "Déjalo en europecar salvo que se te pida cambiarlo. Es lo que la integración indica a MG al iniciar sesión con push: europecar es lo que usa la app iSMART europea. Los coches en otros servidores de MG (Australia, por ejemplo) pueden necesitar el de su propia app, que aún no se conoce, así que esto permite probar otros. Al cambiarlo se vuelve a iniciar sesión."
         }
       }
     },
