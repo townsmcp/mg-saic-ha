@@ -1392,6 +1392,11 @@ CONF_TYRE_LOW_THRESHOLD = "tyre_low_threshold"
 # new installs; an existing entry that has no value for it stays off until the
 # owner switches it on, so nothing changes under people who upgrade.
 CONF_PUSH_NOTIFICATIONS = "push_notifications"
+# What follows "###" in the deviceId when logging in with push. The EU iSmart
+# app's is "europecar"; another region's app may use its own (the AU/NZ app's
+# isn't known: its code is protected), so it can be changed to try others.
+CONF_PUSH_DEVICE_SUFFIX = "push_device_suffix"
+DEFAULT_PUSH_DEVICE_SUFFIX = "europecar"
 # Home Assistant event fired for every push received for a car with push on.
 EVENT_PUSH_RECEIVED = "mg_saic_push"
 

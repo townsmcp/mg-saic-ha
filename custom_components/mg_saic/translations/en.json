@@ -459,7 +459,8 @@
           "has_power_tailgate": "Has Power Tailgate (Open/Close)",
           "has_v2l": "Has V2L (Vehicle-to-Load)",
           "push_notifications": "Real-time push notifications",
-          "measured_charge_energy_sensor": "Last Charge Energy (Measured) sensor"
+          "measured_charge_energy_sensor": "Last Charge Energy (Measured) sensor",
+          "push_device_suffix": "Push login suffix"
         },
         "description": "Define additional settings for MG/SAIC Integration",
         "title": "MG/SAIC Options",
@@ -481,7 +482,8 @@
           "v2x_discharging_update_interval": "How often to poll while the car is discharging: V2L, or a two-way charger powering your home. Applies to every car. Default 30. Before 1.5.0-beta12 this used the AC charging interval (5 minutes).",
           "v2l_adapter_update_interval": "How often to poll while a V2L adapter is in the charge port and nothing is being discharged (Charging Status: V2L Adapter Connected). Applies to every car. Default 30. Before 1.5.0-beta12 this used the DC charging interval (5 minutes).",
           "push_notifications": "Get the car's alerts from SAIC the moment they happen instead of asking SAIC every minute. Engine starts and finished charges then refresh the car within seconds. Home Assistant only checks SAIC's message queue every 30 minutes as a safety net (and goes back to every minute if push drops), so the car's 12V battery is woken far less. Adds the Push Status and Last Push Received sensors, and fires an mg_saic_push event for every push that you can use in automations. Needs this integration to have its own SAIC account, separate from the one in the iSmart app: SAIC allows one session per account, so sharing one would knock the app out.",
-          "measured_charge_energy_sensor": "Adds a Last Charge Energy (Measured) sensor: the energy your charges took since the car was last driven, added up from the car's power readings rather than estimated from the battery %. Uses the charger's input (wall side) on cars that report it, otherwise the battery's. Unknown when a charge couldn't be measured, for example one during Quiet Charging hours. Helps with the Spritmonitor integration's charging log, which can use it for charges your wallbox didn't measure. Off by default."
+          "measured_charge_energy_sensor": "Adds a Last Charge Energy (Measured) sensor: the energy your charges took since the car was last driven, added up from the car's power readings rather than estimated from the battery %. Uses the charger's input (wall side) on cars that report it, otherwise the battery's. Unknown when a charge couldn't be measured, for example one during Quiet Charging hours. Helps with the Spritmonitor integration's charging log, which can use it for charges your wallbox didn't measure. Off by default.",
+          "push_device_suffix": "Leave as europecar unless you're asked to change it. What the integration tells MG it is when logging in with push: europecar is what the European iSMART app uses. Cars on other MG servers (Australia, for example) may need their own app's, which isn't known yet, so this lets you try others. Changing it logs in again."
         }
       }
     },
