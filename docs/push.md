@@ -42,13 +42,13 @@ Each MG server sends its pushes through its own iSMART app's push channel, and a
 | MG server (region) | Push |
 |---|---|
 | EU (UK and Europe), and Rest of World | Working |
-| Australia (and New Zealand) | *From 2.0.1-beta04:* registers as the Australian iSMART app. **Being tested** (#506) |
+| Australia (and New Zealand) | **Working** from 2.0.1-beta05 (registers as the Australian iSMART app and logs in as it) |
 | Brazil, Israel, Turkey, Thailand, China | Not yet supported: registers as the European app, so Push Status can show `push` while no push ever arrives |
 | India | No push (a different MG system) |
 
-Before 2.0.1-beta04, every region registered as the European app, which is why push connected in Australia but nothing arrived (thanks @halfcab1981). After updating, an existing Australian registration is replaced with one for the Australian app automatically.
+Before 2.0.1-beta04, every region registered as the European app, which is why push connected in Australia but nothing arrived. beta04 registered as the Australian app, and beta05 also logs in the way the Australian app does (thanks @halfcab1981 for testing, #552). After updating, an existing Australian registration is replaced automatically, and there's nothing to set.
 
-**Push login suffix** (in Configure, from 2.0.1-beta04): what the integration tells MG it is when it logs in with push. The European app uses `europecar`, which is the default. Another region's app may use its own, which isn't known yet, so this lets you try others. Leave it as it is unless you've been asked to change it. Changing it logs in again.
+**Push login suffix** (in Configure): what the integration tells MG it is when it logs in with push. **Leave it blank**, and the integration uses the right one for your MG server: `europecar` for Europe, `au` for Australia. It's only there for testing push on another MG server: a value typed in is used instead. A `europecar` saved by beta04 counts as blank, so Australian accounts that kept it switch to `au` on their own. Changing it logs in again.
 
 ## What push doesn't cover
 
