@@ -18,6 +18,7 @@ from .coordinator import SAICMGDataUpdateCoordinator
 from .message_poller import SAICMGAccountPoller
 from .const import (
     CONF_PUSH_DEVICE_SUFFIX,
+    LEGACY_PUSH_DEVICE_SUFFIX,
     CONF_PUSH_NOTIFICATIONS,
     DOMAIN,
     LOGGER,
@@ -211,9 +212,15 @@ def _region_code(entry) -> str:
 
 
 def _push_device_suffix(entry) -> str | None:
-    """The Push login suffix option, cleaned; None for the library's default."""
+    """The Push login suffix option, cleaned; None for automatic (the library
+    then uses the region's own app suffix: europecar for EU, au for Australia).
+
+    A saved ``europecar`` (beta04's default) also counts as automatic: it's what
+    automatic gives everywhere except Australia, where it never worked."""
     value = "".join(str(entry.options.get(CONF_PUSH_DEVICE_SUFFIX) or "").split())
-    return value or None
+    if not value or value.lower() == LEGACY_PUSH_DEVICE_SUFFIX:
+        return None
+    return value
 
 
 async def _discard_push_listener(domain, acct_key) -> None:

@@ -1396,7 +1396,13 @@ CONF_PUSH_NOTIFICATIONS = "push_notifications"
 # app's is "europecar"; another region's app may use its own (the AU/NZ app's
 # isn't known: its code is protected), so it can be changed to try others.
 CONF_PUSH_DEVICE_SUFFIX = "push_device_suffix"
-DEFAULT_PUSH_DEVICE_SUFFIX = "europecar"
+# Blank = automatic: the library uses the region's own app suffix
+# (europecar for EU, au for Australia).
+DEFAULT_PUSH_DEVICE_SUFFIX = ""
+# The default saved by 2.0.1-beta04. It's what automatic gives everywhere
+# except Australia, where it never worked, so a saved europecar counts as
+# automatic.
+LEGACY_PUSH_DEVICE_SUFFIX = "europecar"
 # Home Assistant event fired for every push received for a car with push on.
 EVENT_PUSH_RECEIVED = "mg_saic_push"
 

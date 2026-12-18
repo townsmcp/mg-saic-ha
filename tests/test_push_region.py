@@ -165,19 +165,28 @@ class LoginSuffixTests(unittest.TestCase):
         source = (PKG / "__init__.py").read_text()
         self.assertIn("client.push_device_suffix != _push_device_suffix(entry)", source)
 
-    def test_in_configure_with_europecar_by_default(self):
+    def test_in_configure_blank_by_default(self):
+        source = (PKG / "config_flow.py").read_text()
+        self.assertIn('"suggested_value": _shown_push_suffix(self.options)', source)
+        const = (PKG / "const.py").read_text()
+        self.assertIn('DEFAULT_PUSH_DEVICE_SUFFIX = ""', const)
+        self.assertIn('LEGACY_PUSH_DEVICE_SUFFIX = "europecar"', const)
+
+    def test_blank_is_dropped_on_save(self):
         source = (PKG / "config_flow.py").read_text()
         self.assertIn(
-            "CONF_PUSH_DEVICE_SUFFIX, DEFAULT_PUSH_DEVICE_SUFFIX", source
+            'if not str(user_input.get(CONF_PUSH_DEVICE_SUFFIX) or "").strip():\n'
+            "                user_input.pop(CONF_PUSH_DEVICE_SUFFIX, None)",
+            source,
         )
-        const = (PKG / "const.py").read_text()
-        self.assertIn('DEFAULT_PUSH_DEVICE_SUFFIX = "europecar"', const)
 
     def test_text_in_every_language(self):
         for path in sorted((PKG / "translations").glob("*.json")):
             init = json.loads(path.read_text())["options"]["step"]["init"]
             self.assertIn("push_device_suffix", init["data"], path.name)
-            self.assertIn("europecar", init["data_description"]["push_device_suffix"], path.name)
+            text = init["data_description"]["push_device_suffix"]
+            self.assertIn("europecar", text, path.name)
+            self.assertIn("au", text, path.name)
 
 
 class HelperTests(unittest.TestCase):
@@ -203,11 +212,14 @@ class HelperTests(unittest.TestCase):
         self.assertIsNone(suffix(self._entry()))
         self.assertIsNone(suffix(self._entry(options={"push_device_suffix": "  "})))
         self.assertEqual(suffix(self._entry(options={"push_device_suffix": " au car "})), "aucar")
-        self.assertEqual(suffix(self._entry(options={"push_device_suffix": "europecar"})), "europecar")
+        self.assertEqual(suffix(self._entry(options={"push_device_suffix": "au"})), "au")
+        # beta04's saved default counts as automatic (Australia gets au).
+        self.assertIsNone(suffix(self._entry(options={"push_device_suffix": "europecar"})))
+        self.assertIsNone(suffix(self._entry(options={"push_device_suffix": " EuropeCar "})))
 
     def test_needs_the_library_with_push_apps(self):
         manifest = json.loads((PKG / "manifest.json").read_text())
-        self.assertIn("mg-saic-client==0.11.0", manifest["requirements"])
+        self.assertIn("mg-saic-client==0.11.1", manifest["requirements"])
 
 
 if __name__ == "__main__":

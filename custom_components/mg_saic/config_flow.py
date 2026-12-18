@@ -25,6 +25,7 @@ from .const import (
     CONF_PUSH_NOTIFICATIONS,
     CONF_PUSH_DEVICE_SUFFIX,
     DEFAULT_PUSH_DEVICE_SUFFIX,
+    LEGACY_PUSH_DEVICE_SUFFIX,
     CONF_BATTERY_CAPACITY_OVERRIDE,
     CONF_OFFICIAL_BATTERY_HEALTH,
     CONF_TYRE_LOW_THRESHOLD,
@@ -91,6 +92,15 @@ RUNTIME_OPTION_KEYS = (
     CONF_QUIET_HOURS_LIVE_POLLING,
     CONF_QUIET_HOURS_LIVE_POLLING_AT,
 )
+
+
+def _shown_push_suffix(options) -> str:
+    """The Push login suffix as shown in Configure: blank for automatic,
+    including beta04's saved default (europecar)."""
+    value = str(options.get(CONF_PUSH_DEVICE_SUFFIX) or DEFAULT_PUSH_DEVICE_SUFFIX)
+    if value.strip().lower() == LEGACY_PUSH_DEVICE_SUFFIX:
+        return ""
+    return value
 
 
 def override_as_text(value) -> str:
@@ -835,6 +845,9 @@ class SAICMGOptionsFlowHandler(config_entries.OptionsFlow):
             _normalise_tank(user_input, errors)
             _normalise_health(user_input, errors)
             _normalise_tyre_threshold(user_input, errors)
+            # Blank Push login suffix: automatic.
+            if not str(user_input.get(CONF_PUSH_DEVICE_SUFFIX) or "").strip():
+                user_input.pop(CONF_PUSH_DEVICE_SUFFIX, None)
             # Cleared picker: no charger entity.
             if not user_input.get(CONF_QUIET_CHARGER_ENTITY):
                 user_input.pop(CONF_QUIET_CHARGER_ENTITY, None)
@@ -989,13 +1002,14 @@ class SAICMGOptionsFlowHandler(config_entries.OptionsFlow):
                             CONF_PUSH_NOTIFICATIONS,
                             default=self.options.get(CONF_PUSH_NOTIFICATIONS, False),
                         ): bool,
-                        # What follows "###" in the login's deviceId. Only for
-                        # trying push outside the EU backend (#506).
+                        # What follows "###" in the login's deviceId. Blank =
+                        # automatic for the region; a value forces one, for
+                        # trying another region's app (#506, #552).
                         vol.Optional(
                             CONF_PUSH_DEVICE_SUFFIX,
-                            default=self.options.get(
-                                CONF_PUSH_DEVICE_SUFFIX, DEFAULT_PUSH_DEVICE_SUFFIX
-                            ),
+                            description={
+                                "suggested_value": _shown_push_suffix(self.options)
+                            },
                         ): str,
                     }
                     if self.config_entry.data.get("region") != REGION_INDIA
