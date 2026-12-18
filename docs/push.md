@@ -95,7 +95,7 @@ SAIC keeps one session per account, and the most recent login owns the push chan
 
 ## Requirements
 
-`mg-saic-client` 0.10.1 or later (0.11.0 from 2.0.1-beta04, for servers outside the EU) and `protobuf`. Both are installed automatically.
+`mg-saic-client` 0.10.1 or later (0.11.1 from 2.0.1-beta05, for servers outside the EU) and `protobuf`. Both are installed automatically.
 
 ## Troubleshooting
 
