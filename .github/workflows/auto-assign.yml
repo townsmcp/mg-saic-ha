@@ -1,9 +1,13 @@
 name: Auto Assign PR
 on:
-  pull_request:
+  # pull_request_target, not pull_request: a PR from a fork gets a read-only
+  # token under pull_request, so assigning failed with a 403 (#557). This job
+  # never checks out or runs the PR's code, so the base repo's token is safe.
+  pull_request_target:
     types: [opened, reopened]
 
 permissions:
+  issues: write
   pull-requests: write
 
 jobs:
