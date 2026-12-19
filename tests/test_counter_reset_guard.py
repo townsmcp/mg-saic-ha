@@ -358,6 +358,77 @@ class OdometerInMileageTests(unittest.TestCase):
         self.assertFalse(persist)
 
 
+# ── SAIC's "no figure" (65535) as Mileage Since Last Charge (#555) ─────────
+#
+# HS Super Hybrid, raw values from the #555 log (19 Dec): charge record
+# start 1797611885 / end 1797612856, then parked and plugged in with
+# mileageSinceLastCharge 65535, powerUsageSinceLastCharge 0, odometer 76240.
+# Shown as 4,072.2 mi (6553.5 km) before the fix.
+
+NF = 65535
+PRE_555 = _h(410, 52, 76240, 1797500000, 62.0, start=1797490000)
+CHARGED_555 = _h(NF, 0, 76240, 1797612856, 100.0, plugged=True, start=1797611885)
+PARKED_555 = _h(NF, 0, 76240, 1797612856, 100.0, plugged=True, start=1797611885)
+
+
+class NoFigureInMileageTests(unittest.TestCase):
+    def _shown(self, guard, reading):
+        adjusted, _event, _persist = guard.process("t", reading)
+        return adjusted["km"], adjusted["km_from_odometer"]
+
+    def test_after_a_charge_it_is_zero_not_6553_km(self):
+        g = LOGIC.SinceChargeCounterGuard()
+        self.assertEqual(self._shown(g, PRE_555), (410, False))
+        self.assertEqual(self._shown(g, CHARGED_555), (0, True))
+        self.assertEqual(self._shown(g, PARKED_555), (0, True))
+
+    def test_driving_on_counts_from_the_charge(self):
+        g = LOGIC.SinceChargeCounterGuard()
+        g.process("t", PRE_555)
+        g.process("t", CHARGED_555)
+        drive = _h(NF, 31, 76420, 1797612856, 88.0, start=1797611885)
+        self.assertEqual(self._shown(g, drive), (180, True))  # 18.0 km
+        # The car's own figure back: trusted again.
+        self.assertEqual(
+            self._shown(g, _h(190, 33, 76430, 1797612856, 87.5, start=1797611885)),
+            (190, False),
+        )
+
+    def test_a_baseline_saved_from_65535_is_thrown_out(self):
+        """What #555's installation saved before the fix: 65535 taken as a real
+        figure set the baseline to odometer - 65535."""
+        g = LOGIC.SinceChargeCounterGuard.from_dict(
+            {"last": dict(PARKED_555), "baseline_odo": 76240 - NF}
+        )
+        km, from_odo = self._shown(g, PARKED_555)
+        self.assertEqual((km, from_odo), (0, True))
+        self.assertEqual(g.baseline_odo, 76240)
+
+    def test_no_baseline_and_energy_used_means_nothing_shown(self):
+        """65535 with energy used since the charge: the distance can't be
+        worked out, so nothing rather than 6553.5 km."""
+        g = LOGIC.SinceChargeCounterGuard()
+        self.assertEqual(self._shown(g, _h(NF, 40, 76240, 5, 80.0)), (None, True))
+
+    def test_driven_past_the_fields_limit_counts_on(self):
+        g = LOGIC.SinceChargeCounterGuard()
+        g.process("t", _h(65000, 900, 80000, 5, 40.0))   # baseline 15000
+        self.assertEqual(self._shown(g, _h(NF, 905, 81000, 5, 39.0)), (66000, True))
+
+    def test_flagged_in_the_attributes(self):
+        g = LOGIC.SinceChargeCounterGuard()
+        g.process("t", PRE_555)
+        g.process("t", CHARGED_555)
+        self.assertTrue(g.attributes()["mileage_since_charge_from_odometer"])
+
+    def test_the_fixed_baseline_is_saved(self):
+        g = LOGIC.SinceChargeCounterGuard.from_dict(
+            {"last": dict(PARKED_555), "baseline_odo": 76240 - NF}
+        )
+        _, _, persist = g.process("t", PARKED_555)
+        self.assertTrue(persist)
+
+
 class OdometerInMileageCoordinatorTests(unittest.TestCase):
     def _coord(self, payloads):
         return CoordinatorIntegrationTests._coord(CoordinatorIntegrationTests(), payloads)
@@ -383,6 +454,17 @@ class OdometerInMileageCoordinatorTests(unittest.TestCase):
         lines = [r for r in logs.records if "reporting the odometer" in r.getMessage()]
         self.assertEqual([r.levelno for r in lines], [logging.WARNING])
 
+
+    def test_65535_after_a_charge_reaches_the_sensor_as_zero(self):
+        """#555: the payload the sensors read carries 0, not 65535 (4,072 mi)."""
+        c = self._coord([_payload(PRE_555), _payload(CHARGED_555), _payload(PARKED_555)])
+        self._cycle(c)
+        with self.assertLogs(COORD_MOD.LOGGER, logging.INFO) as logs:
+            self.assertEqual(self._cycle(c).mileageSinceLastCharge, 0)
+        lines = [r for r in logs.records if "reporting no figure" in r.getMessage()]
+        self.assertEqual([r.levelno for r in lines], [logging.INFO])
+        self.assertIn("#555", lines[0].getMessage())
+        self.assertEqual(self._cycle(c).mileageSinceLastCharge, 0)
 
 if __name__ == "__main__":
     unittest.main()

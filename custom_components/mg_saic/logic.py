@@ -879,6 +879,13 @@ COUNTER_RESET_FRACTION = 0.5
 # moves by more than 1 km.
 BASELINE_PERSIST_TOLERANCE = 10
 
+# mileageSinceLastCharge is a 16-bit field; SAIC sends its maximum, 65535
+# (6553.5 km), as "no figure". Seen on an HS Super Hybrid straight after a
+# charge, parked and plugged in, with powerUsageSinceLastCharge 0 (#555): shown
+# as 4,072 mi. The same value would also be what a car driven more than
+# 6553.5 km since its last charge gets stuck at.
+SINCE_CHARGE_KM_NO_FIGURE = 65535
+
 
 class SinceChargeCounterGuard:
     """Hold the since-charge counters through a reset that wasn't a charge.
@@ -906,7 +913,8 @@ class SinceChargeCounterGuard:
     the ODOMETER instead (@HarryFlatter's HS PHEV: 61120 == odometer 61120
     after the 23 Sep charge, rising with it -- 61150/61150, 61160/61160 --
     until the next plug-in reset it to 0; the 25 Sep charge ended correctly
-    at 0). A reading whose km equals the odometer is never trusted: it plays
+    at 0). Third: 65535, SAIC's "no figure" (SINCE_CHARGE_KM_NO_FIGURE, #555).
+    A reading whose km equals the odometer, or is 65535, is never trusted: it plays
     no part in reset detection, and the figure is worked out from
     ``baseline_odo`` -- the odometer at the last charge, i.e. odo - km from
     every sane reading (constant while driving, as both rise together). If
@@ -1056,6 +1064,14 @@ class SinceChargeCounterGuard:
         km, odo = reading.get("km"), reading.get("odo")
         return km is not None and bool(odo) and km == odo
 
+    @classmethod
+    def _km_untrusted(cls, reading):
+        """SAIC's km is the odometer (#262) or its "no figure" 65535 (#555)."""
+        return (
+            cls._km_is_odometer(reading)
+            or reading.get("km") == SINCE_CHARGE_KM_NO_FIGURE
+        )
+
     def process(self, now_iso, reading):
         """Feed one raw reading. Returns ``(adjusted, event, persist)``.
 
@@ -1065,9 +1081,12 @@ class SinceChargeCounterGuard:
         baseline moves, so a restart can't lose either.
 
         ``adjusted["km_from_odometer"]`` is True when SAIC's km was the
-        odometer and was replaced (possibly by None).
+        odometer or 65535 and was replaced (possibly by None).
         """
-        bogus = self._km_is_odometer(reading)
+        bogus = self._km_untrusted(reading)
+        # The last km as stored: 65535 there means a version before #555 took
+        # it as a real figure (this one stores the worked-out one instead).
+        prev_km = (self.last or {}).get("km")
         logic_reading = dict(reading, km=None) if bogus else reading
         self._accepted_reset = False
         baseline_before = self.baseline_odo
@@ -1078,8 +1097,30 @@ class SinceChargeCounterGuard:
         if bogus:
             if self._accepted_reset:
                 self.baseline_odo = odo  # a genuine charge, just now
+            elif (
+                prev_km == SINCE_CHARGE_KM_NO_FIGURE
+                and self.baseline_odo is not None
+                and odo
+                and odo - self.baseline_odo >= SINCE_CHARGE_KM_NO_FIGURE
+            ):
+                # Worked out from a 65535 taken as a real figure (before #555
+                # was fixed): no baseline at all is better.
+                self.baseline_odo = None
+            if (
+                self.baseline_odo is None
+                and odo
+                and reading.get("km") == SINCE_CHARGE_KM_NO_FIGURE
+                and reading.get("kwh") == 0
+            ):
+                # "No figure" with nothing used since the charge: the car
+                # hasn't been driven since it, so it's 0 from here (#555).
+                self.baseline_odo = odo
             km_out = None
-            if self.baseline_odo is not None and odo >= self.baseline_odo:
+            if (
+                self.baseline_odo is not None
+                and odo
+                and odo >= self.baseline_odo
+            ):
                 km_out = odo - self.baseline_odo
             adjusted["km"] = km_out
             self.last["km"] = km_out
