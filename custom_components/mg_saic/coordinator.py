@@ -37,6 +37,7 @@ from .logic import (
     command_rejection_advice,
     command_rejection_is_limit,
     SinceChargeCounterGuard,
+    SINCE_CHARGE_KM_NO_FIGURE,
     TARGET_SOC_PERCENT_BY_CODE,
     resolve_fuel_tank_litres,
     apply_energy_correction,
@@ -5099,14 +5100,18 @@ class SAICMGDataUpdateCoordinator(DataUpdateCoordinator):
                 # WARNING as a fault (#468) when the figure shown was right.
                 # Still a WARNING when there's no odometer at the last charge
                 # to work it out from, as the figure shown is then a held one.
+                no_figure = reading["km"] == SINCE_CHARGE_KM_NO_FIGURE
                 LOGGER.log(
                     logging.INFO if adjusted["km"] is not None else logging.WARNING,
-                    "VIN %s: SAIC is reporting the odometer (%s) as Mileage "
-                    "Since Last Charge -- showing %s instead, worked out from "
-                    "the odometer at the last charge (#262)",
-                    self.vin, reading["km"],
+                    "VIN %s: SAIC is reporting %s (%s) as Mileage Since Last "
+                    "Charge -- showing %s instead, worked out from the "
+                    "odometer at the last charge (%s)",
+                    self.vin,
+                    "no figure" if no_figure else "the odometer",
+                    reading["km"],
                     adjusted["km"] if adjusted["km"] is not None
                     else "the last value (no charge baseline yet)",
+                    "#555" if no_figure else "#262",
                 )
             elif was_odometer and not adjusted.get("km_from_odometer"):
                 LOGGER.info(
@@ -5147,9 +5152,9 @@ class SAICMGDataUpdateCoordinator(DataUpdateCoordinator):
                 if adjusted[key] is not None and adjusted[key] != reading[key]:
                     setattr(rcs, field, adjusted[key])
             if adjusted.get("km_from_odometer") and adjusted["km"] is None:
-                # SAIC sent the odometer and there's no baseline to work the
-                # real figure out from: pass nothing on (sensors hold their
-                # last value) rather than showing the odometer.
+                # SAIC sent the odometer or 65535 and there's no baseline to
+                # work the real figure out from: pass nothing on (sensors hold
+                # their last value) rather than showing it.
                 rcs.mileageSinceLastCharge = None
 
             trip_stats = getattr(self, "trip_stats", None)
