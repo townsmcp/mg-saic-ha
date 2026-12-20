@@ -1392,6 +1392,7 @@ CONF_TYRE_LOW_THRESHOLD = "tyre_low_threshold"
 # new installs; an existing entry that has no value for it stays off until the
 # owner switches it on, so nothing changes under people who upgrade.
 CONF_PUSH_NOTIFICATIONS = "push_notifications"
+CONF_PARKED_LOCK_CHECKS = "parked_lock_checks"
 # What follows "###" in the deviceId when logging in with push. The EU iSmart
 # app's is "europecar"; another region's app may use its own (the AU/NZ app's
 # isn't known: its code is protected), so it can be changed to try others.

@@ -5,6 +5,7 @@ import asyncio
 import logging
 from contextlib import suppress
 from homeassistant.config_entries import ConfigEntryNotReady
+from homeassistant.core import callback as ha_callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.event import (
     async_call_later,
@@ -62,7 +63,7 @@ from .saved_data import (
     encode_vehicle_data,
     saved_charging_is_current,
 )
-from .const import CONF_PUSH_NOTIFICATIONS
+from .const import CONF_PARKED_LOCK_CHECKS, CONF_PUSH_NOTIFICATIONS
 from .push_logic import PushLedger, percent_in_text
 from .quiet_hours import (
     CHARGER_STOP_SETTLE,
@@ -93,14 +94,6 @@ from .quiet_hours import (
     stored_rewrite_while_plugged,
     stored_status_epoch,
 )
-
-# After the car turns off, fire extra refreshes at these intervals (seconds)
-# to catch plug-in as quickly as possible.  The coordinator is still on its
-# powered-on poll cycle when shutdown occurs; without this we could wait the
-# full powered interval before detecting plug-in.
-# The sequence exits early as soon as is_charging is detected.
-# Sequence: 1 min, 3 min, 7 min, 15 min, 25 min → catches plug-in within ~1-25 min.
-POST_SHUTDOWN_REFRESH_SEQUENCE = [60, 120, 240, 480, 600]
 
 from .const import (
     POWER_ON_UNCONFIRMED_LIMIT,
@@ -181,6 +174,24 @@ from .const import (
     UPDATE_INTERVAL_POWERED,
     VEHICLE_PROFILES,
 )
+
+# After the car turns off, fire extra refreshes at these intervals (seconds)
+# to catch plug-in as quickly as possible.  The coordinator is still on its
+# powered-on poll cycle when shutdown occurs; without this we could wait the
+# full powered interval before detecting plug-in.
+# The sequence exits early as soon as is_charging is detected.
+# Sequence: 1 min, 3 min, 7 min, 15 min, 25 min → catches plug-in within ~1-25 min.
+POST_SHUTDOWN_REFRESH_SEQUENCE = [60, 120, 240, 480, 600]
+
+PARKED_LOCK_INTERVAL = 120
+PARKED_LOCK_REFRESH = "parked lock or door confirmation"
+
+
+def _parked_status_epoch(status, now: datetime) -> float | None:
+    epoch = getattr(status, "statusTime", None)
+    if type(epoch) in (int, float) and 0 < epoch <= now.timestamp():
+        return epoch
+    return None
 
 
 # Number of consecutive polls that must fail to bring fresh data (with a return
@@ -941,12 +952,18 @@ class SAICMGDataUpdateCoordinator(DataUpdateCoordinator):
 
         Called by SAICMGAccountPoller when it detects a significant event
         (engine start, shutdown, charging) for this coordinator's VIN.
-        Uses async_request_refresh so HA's built-in deduplication prevents
-        a pile-up if multiple messages arrive in the same poll cycle.
+        Message events use HA's debouncer. A parked confirmation already
+        has one coalesced task and needs to keep its eligibility guard.
 
         Args:
             reason: short human-readable description for log output.
         """
+        if reason == PARKED_LOCK_REFRESH:
+            if self._parked_lock_eligible() and not getattr(self, "refresh_in_progress", False):
+                data = await self._run_update_cycle()
+                if data is not self.data:
+                    self.async_set_updated_data(data)
+            return
         if self.holiday_fully_quiet_active:
             LOGGER.info(
                 "Coordinator VIN %s: event-driven refresh (%s) skipped, Holiday "
@@ -961,6 +978,148 @@ class SAICMGDataUpdateCoordinator(DataUpdateCoordinator):
             reason,
         )
         await self.async_request_refresh()
+
+    def _set_parked_lock_watch(self, enabled: bool) -> None:
+        client = getattr(self, "client", None)
+        self._parked_lock_enabled = (
+            enabled and not is_india_backend(client)
+            and callable(getattr(client, "get_cached_vehicle_status", None))
+        )
+        unsub = getattr(self, "_parked_lock_unsub", None)
+        if self._parked_lock_enabled:
+            if unsub is None:
+                self._parked_lock_unsub = async_call_later(
+                    self.hass, PARKED_LOCK_INTERVAL, self._parked_lock_tick
+                )
+        else:
+            if unsub is not None:
+                unsub()
+                self._parked_lock_unsub = None
+            self._cancel_parked_lock_check()
+
+    def _cancel_parked_lock_check(self) -> None:
+        task = getattr(self, "_parked_lock_task", None)
+        if task is not None and not task.done():
+            task.cancel()
+
+    @ha_callback
+    def _parked_lock_tick(self, _now) -> None:
+        self._parked_lock_unsub = None
+        if getattr(self, "_parked_lock_enabled", False):
+            self._set_parked_lock_watch(True)
+            self.request_parked_lock_check()
+
+    def _parked_lock_eligible(self) -> bool:
+        return (
+            getattr(self, "_parked_lock_enabled", False)
+            and getattr(self, "live_polling", True)
+            and not self.holiday_mode
+            and not self.is_powered_on
+            and not getattr(self, "_power_on_unconfirmed", False)
+            and (self._shutdown_refresh_task is None or self._shutdown_refresh_task.done())
+            and not getattr(self, "_action_interval_active", False)
+        )
+
+    @ha_callback
+    def request_parked_lock_check(self) -> bool:
+        """Share a pending read or confirmation with timer and push callers."""
+        task = getattr(self, "_parked_lock_task", None)
+        if (
+            not self._parked_lock_eligible()
+            or getattr(self, "_parked_lock_status", None) is None
+            or datetime.now(timezone.utc).timestamp() < getattr(self, "_parked_next_read", 0)
+            or getattr(self, "refresh_in_progress", False)
+            or (task is not None and not task.done())
+        ):
+            return False
+        self._parked_lock_task = self.config_entry.async_create_background_task(
+            self.hass, self._async_check_parked_lock(), "mg_saic_parked_lock"
+        )
+        return True
+
+    def _confirming_parked_lock(self) -> bool:
+        task = getattr(self, "_parked_lock_task", None)
+        return task is not None and task is asyncio.current_task()
+
+    def _remember_parked_status(self, status) -> None:
+        """Keep the freshest full reading, never the restored or stored copy."""
+        epoch = _parked_status_epoch(status, datetime.now(timezone.utc))
+        basic = getattr(status, "basicVehicleStatus", None)
+        lock = getattr(basic, "lockStatus", None)
+        previous = getattr(self, "_parked_lock_status", None)
+        if (
+            epoch is None or type(lock) is not int or lock not in (0, 1)
+            or (previous is not None and epoch <= previous[0])
+        ):
+            return
+        doors = ["driverDoor", "passengerDoor"]
+        if getattr(self, "has_rear_doors", True):
+            doors.extend(("rearLeftDoor", "rearRightDoor"))
+        values = [getattr(basic, door, None) for door in doors]
+        if all(value == 0 for value in values):
+            self._parked_door_checked = False
+        self._parked_lock_status = (epoch, lock, 1 in values)
+        # A regular poll can confirm the reading before a retry is due.
+        if epoch >= getattr(self, "_parked_lock_checked_epoch", float("inf")):
+            self._parked_retry_at = float("inf")
+        # Advancing full timestamps alone do not resolve a disagreement.
+        if previous is not None and lock != previous[1]:
+            self._parked_lock_conflict = None
+
+    async def _async_check_parked_lock(self) -> None:
+        try:
+            async with self._api_lock or asyncio.Lock():
+                if not self._parked_lock_eligible() or getattr(self, "refresh_in_progress", False):
+                    return
+                self._parked_next_read = datetime.now(timezone.utc).timestamp() + 30
+                reply = await self.client.get_cached_vehicle_status(self.vin)
+            now = datetime.now(timezone.utc)
+            epoch = _parked_status_epoch(reply, now)
+            if epoch is None or not self._parked_lock_eligible():
+                return
+            full_epoch, full_lock, open_door = self._parked_lock_status
+            if epoch <= max(full_epoch, getattr(self, "_parked_cache_epoch", 0)):
+                return
+            lock = stored_lock_status(summarise_cached_status(reply, now))
+            if lock is None:
+                return
+            self._parked_cache_epoch = epoch
+            conflict = getattr(self, "_parked_lock_conflict", None)
+            if conflict is not None and lock == full_lock:
+                if full_epoch >= conflict:
+                    self._parked_lock_conflict = None
+                return
+            if lock == full_lock and not open_door:
+                return
+            # One retry on newer evidence after ten minutes, then wait for
+            # ordinary polling to resolve the disagreement.
+            if lock != full_lock:
+                repeated = conflict is not None
+                self._parked_lock_conflict = conflict or epoch
+            else:
+                repeated = getattr(self, "_parked_door_checked", False)
+            if repeated and now.timestamp() < self._parked_retry_at:
+                return
+            self._parked_retry_at = float("inf") if repeated else now.timestamp() + 600
+            if open_door:
+                self._parked_door_checked = True
+            self._parked_lock_checked_epoch = epoch
+            self._parked_lock_expected_full = full_epoch
+            await self.async_trigger_refresh(PARKED_LOCK_REFRESH)
+        except Exception as err:  # noqa: BLE001 - normal polling remains available
+            LOGGER.debug("Parked lock check failed: %s", err)
+
+    async def _fetch_parked_live(self, method: str, check_generic):
+        """Guard each live call, including the client's authentication retry."""
+        async def read(vin):
+            if self._parked_lock_eligible():
+                return await getattr(self.client.saic_api, method)(vin)
+            return None
+
+        reply = await self.client._make_api_call(read, self.vin)
+        if reply is not None and not check_generic(reply):
+            return reply
+        return None
 
     def hint_vehicle_started(self, started_at: datetime) -> None:
         """Pre-apply powered-on state from a vehicle-start alarm message timestamp.
@@ -1032,6 +1191,7 @@ class SAICMGDataUpdateCoordinator(DataUpdateCoordinator):
         )
 
         self.is_powered_on = True
+        self._cancel_parked_lock_check()
         self.last_powered_on_time = started_at
         # Counted from now, not the message time: a message that arrives late
         # still gets the full window for a poll to confirm it.
@@ -1272,6 +1432,10 @@ class SAICMGDataUpdateCoordinator(DataUpdateCoordinator):
         else:
             self.next_update_time = utcnow() + self.update_interval
             self.async_update_listeners()
+
+        self._set_parked_lock_watch(bool(options.get(CONF_PARKED_LOCK_CHECKS, False)))
+        if not self._parked_lock_eligible():
+            self._cancel_parked_lock_check()
 
     # --- Last Powered On / Off / Vehicle Activity across restarts ----------
     _ACTIVITY_TIME_ATTRS = {
@@ -1528,6 +1692,9 @@ class SAICMGDataUpdateCoordinator(DataUpdateCoordinator):
         self._start_quiet_hours(restore=True)
         self._watch_charger()
         self._arm_holiday_until()
+        self._set_parked_lock_watch(
+            bool(self.config_entry.options.get(CONF_PARKED_LOCK_CHECKS, False))
+        )
 
         # NOTE: set_alarm_switches and message-queue polling are no longer
         # managed here.  Both are handled by __init__.async_setup_entry under
@@ -1551,6 +1718,7 @@ class SAICMGDataUpdateCoordinator(DataUpdateCoordinator):
         failures, so a car that is genuinely away or asleep isn't polled every
         few minutes forever. Any successful cycle resets the counter.
         """
+        self._cancel_parked_lock_check()
         try:
             if getattr(self, "_scheduled_refresh", False) and self.holiday_fully_quiet_active:
                 # Holiday Mode Fully Quiet (#460): nothing goes to the car,
@@ -1677,6 +1845,7 @@ class SAICMGDataUpdateCoordinator(DataUpdateCoordinator):
         account.
         """
         data = {}
+        parked = self._confirming_parked_lock()
         # Reset the per-cycle marker; note_command_unreachable() sets it if a
         # code 4 is seen during this cycle's fetches (#238 debounce).
         self._code4_this_cycle = False
@@ -1697,17 +1866,22 @@ class SAICMGDataUpdateCoordinator(DataUpdateCoordinator):
         lock = self._api_lock or asyncio.Lock()
 
         async with lock:
-            # Fetch vehicle info with retries
+            if parked and (
+                not self._parked_lock_eligible()
+                or self._parked_lock_status[0] != self._parked_lock_expected_full
+            ):
+                return self.data
             data["info"] = (
+                (self.data or {}).get("info") if parked else
                 await self._fetch_with_retries(
                     (lambda: self.client.get_vehicle_info(vin=self.vin))
                     if is_india_backend(getattr(self, "client", None))
                     else self.client.get_vehicle_info,
                     self._is_generic_response_vehicle_info,
                     "vehicle info",
-                )
-                or []
+                ) or []
             )
+
 
             if not data["info"]:
                 raise UpdateFailed("Cannot proceed without vehicle info.")
@@ -1728,11 +1902,17 @@ class SAICMGDataUpdateCoordinator(DataUpdateCoordinator):
             # with, causing all cars on the account to show the same data.
             vin = self.vin
             try:
-                status_fetch = self._fetch_with_retries(
-                    lambda: self.client.get_vehicle_status(vin),
-                    self._is_generic_response_vehicle_status,
-                    "vehicle status",
-                )
+                if parked:
+                    status_fetch = self._fetch_parked_live(
+                        "get_vehicle_status",
+                        self._is_generic_response_vehicle_status,
+                    )
+                else:
+                    status_fetch = self._fetch_with_retries(
+                        lambda: self.client.get_vehicle_status(vin),
+                        self._is_generic_response_vehicle_status,
+                        "vehicle status",
+                    )
                 if self.is_initial_setup:
                     # Don't let a sleeping car use up the whole startup
                     # allowance (#425): carry on without its status.
@@ -1793,6 +1973,17 @@ class SAICMGDataUpdateCoordinator(DataUpdateCoordinator):
                 else:
                     raise
 
+            parked_now_driving = False
+            if parked:
+                confirmed = _parked_status_epoch(data["status"], datetime.now(timezone.utc))
+                if confirmed is None or confirmed < self._parked_lock_checked_epoch:
+                    return self.data
+                basic = getattr(data["status"], "basicVehicleStatus", None)
+                lock_value = getattr(basic, "lockStatus", None)
+                if type(lock_value) is not int or lock_value not in (0, 1):
+                    return self.data
+                parked_now_driving = getattr(basic, "powerMode", None) in (2, 3)
+
             # Read charging info, retrying independent network fetches only.
             # Same explicit-vin pattern as above.
             # Backend-gated: only fetched where the backend supports charging
@@ -1808,7 +1999,7 @@ class SAICMGDataUpdateCoordinator(DataUpdateCoordinator):
                     datetime.now(timezone.utc), "Car not answering (asleep)"
                 )
                 self._charging_outcome_recorded = True
-            elif self.charging_data_applies:
+            elif self.charging_data_applies and not parked_now_driving:
                 # Charging data is non-essential (status is the core payload) and
                 # its endpoint can be slow or fail for long stretches (SAIC-side,
                 # return code 4) independently of everything else. Cap the fetch
@@ -1841,13 +2032,19 @@ class SAICMGDataUpdateCoordinator(DataUpdateCoordinator):
                         if charging_timeout < STARTUP_CHARGING_MIN:
                             # The status took most of the startup allowance.
                             raise asyncio.TimeoutError
-                        data["charging"] = await asyncio.wait_for(
-                            self._fetch_with_retries(
+                        if parked:
+                            charging_fetch = self._fetch_parked_live(
+                                "get_vehicle_charging_management_data",
+                                self._is_generic_response_charging,
+                            )
+                        else:
+                            charging_fetch = self._fetch_with_retries(
                                 lambda: self.client.get_charging_info(vin),
                                 self._is_generic_response_charging,
                                 "charging info",
-                            ),
-                            timeout=charging_timeout,
+                            )
+                        data["charging"] = await asyncio.wait_for(
+                            charging_fetch, timeout=charging_timeout,
                         )
                 except asyncio.TimeoutError:
                     if charging_timeout < STARTUP_CHARGING_MIN:
@@ -1917,9 +2114,10 @@ class SAICMGDataUpdateCoordinator(DataUpdateCoordinator):
             # Non-fatal: on failure, retain the last known value so the
             # schedule entities do not flap during SAIC API outages.
             # Backend-gated alongside the vehicle-level flag.
-            if self.has_battery_heating and self.backend_supports(
-                Feature.BATTERY_HEATING
-            ):
+            if parked:
+                if "battery_heating_schedule" in self.data:
+                    data["battery_heating_schedule"] = self.data["battery_heating_schedule"]
+            elif self.has_battery_heating and self.backend_supports(Feature.BATTERY_HEATING):
                 try:
                     data["battery_heating_schedule"] = await self.client.get_battery_heating_schedule(vin)
                 except Exception as e:
@@ -1955,8 +2153,11 @@ class SAICMGDataUpdateCoordinator(DataUpdateCoordinator):
         # Update internal state variables
         self._update_state(data)
 
-        # Adjust update intervals dynamically
-        self._adjust_update_interval()
+        # A confirmation keeps the existing normal polling cadence.
+        if not parked:
+            self._adjust_update_interval()
+        if not is_india_backend(self.client):
+            self._remember_parked_status(data.get("status"))
 
         # Log data
         LOGGER.debug("Vehicle Type: %s", self.vehicle_type)
@@ -2030,7 +2231,8 @@ class SAICMGDataUpdateCoordinator(DataUpdateCoordinator):
         # Push telemetry to ABRP, but only on a genuinely fresh status response
         # (advanced statusTime) so we never feed ABRP a cached/stale SoC. Reuses
         # the freshness signal computed above for the reachability flag.
-        await self._maybe_send_abrp(data, fresh_status)
+        if not parked:
+            await self._maybe_send_abrp(data, fresh_status)
 
         return data
 
@@ -3492,6 +3694,9 @@ class SAICMGDataUpdateCoordinator(DataUpdateCoordinator):
         so that plug-in events are detected within ~1-25 minutes (refreshes at
         1, 3, 7, 15 and 25 minutes), exiting early as soon as charging is seen.
         """
+        if self._confirming_parked_lock():
+            return
+
         # Cancel any existing shutdown refresh from a previous cycle
         if self._shutdown_refresh_task and not self._shutdown_refresh_task.done():
             self._shutdown_refresh_task.cancel()
@@ -4140,6 +4345,8 @@ class SAICMGDataUpdateCoordinator(DataUpdateCoordinator):
         enabled = bool(enabled)
         changed = enabled != self.live_polling
         self.live_polling = enabled
+        if not enabled:
+            self._cancel_parked_lock_check()
         if changed:
             self._save_live_polling()
             LOGGER.info(
@@ -4742,6 +4949,8 @@ class SAICMGDataUpdateCoordinator(DataUpdateCoordinator):
         the whole point is to leave the car alone while you're away.
         """
         self.holiday_mode = enabled
+        if enabled:
+            self._cancel_parked_lock_check()
         changes = {"holiday_mode": enabled}
         if not enabled:
             # Holiday Mode Until belongs to the holiday that's just ended.
@@ -5290,6 +5499,11 @@ class SAICMGDataUpdateCoordinator(DataUpdateCoordinator):
         __init__.async_unload_entry, which stops the poller only when the last
         coordinator for that account is unloaded.
         """
+        task = getattr(self, "_parked_lock_task", None)
+        self._set_parked_lock_watch(False)
+        if task is not None:
+            with suppress(asyncio.CancelledError):
+                await task
         for name in ("_charger_unsub", "_charger_stop_unsub", "_holiday_until_unsub"):
             unsub = getattr(self, name, None)
             if unsub is not None:
@@ -5323,7 +5537,8 @@ class SAICMGDataUpdateCoordinator(DataUpdateCoordinator):
             self._unsub_refresh = None
 
         if self.update_interval and self.update_interval > timedelta(0):
-            self.next_update_time = utcnow() + self.update_interval
+            if not self._confirming_parked_lock() or self.next_update_time is None:
+                self.next_update_time = utcnow() + self.update_interval
             self._unsub_refresh = async_track_point_in_utc_time(
                 self.hass, self._handle_refresh_interval, self.next_update_time
             )

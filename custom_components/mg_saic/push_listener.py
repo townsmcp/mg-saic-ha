@@ -510,6 +510,10 @@ class PushListener:
             else:
                 action = "already_handled"
 
+        elif vin and age is not None and 0 <= age and not stale:
+            if coordinator.request_parked_lock_check():
+                action = "stored_check"
+
         LOGGER.info(
             "Push received: type=%s title=%r age=%s -> %s",
             message.message_type,

@@ -52,11 +52,21 @@ Before 2.0.1-beta04, every region registered as the European app, which is why p
 
 ## What push doesn't cover
 
-SAIC only sends two kinds of push: car start and charging stopped. There's none for **plugging in**, **a charge starting** or **V2L**, so on those Home Assistant still waits for the next poll. On an MG4 this was tested twice by @Heiko-Schneider (#484): with the charger unpowered and then powered and charging, nothing arrived for over 3 minutes, until a manual **Update Vehicle Data**.
+The integration recognises car starts and charging stops directly. Don't rely on push for **plugging in**, **a charge starting** or **V2L**, so on those Home Assistant still waits for the next poll. On an MG4 this was tested twice by @Heiko-Schneider (#484): with the charger unpowered and then powered and charging, nothing arrived for over 3 minutes, until a manual **Update Vehicle Data**.
 
 To catch a charge starting straight away, pick your charger's status under **Charger status** in Configure and tick **Charger status: follow all day**. The integration then does one live poll when the charger starts and one once it has stopped. See [Following the charger all day](power-management.md), which also covers chargers that only have an energy meter.
 
-## Turning it on
+## Parked lock checks
+
+A lock or unlock may happen without a push. On the global backend, enable **Parked lock checks** under **Configure** for each car you want to monitor. It is off by default and works with push turned off.
+
+While parked, the integration checks SAIC's stored lock status every two minutes (up to 30 scheduled requests per hour). With push enabled, a fresh message for that car that has no other handler can prompt an extra check. All checks for one car share a 30-second minimum interval. The checks pause during quiet hours and Holiday Mode, while driving and during post-shutdown refreshes.
+
+If a newer stored reading disagrees with the last full lock reading, the integration requests a live confirmation. It can also check once when a door was last seen open, even if the lock is unchanged. After a failed confirmation, newer evidence can prompt one retry after ten minutes. **Live requests may wake the car.** The stored copy alone never changes a lock or door entity.
+
+For notifications, trigger a Home Assistant automation on changes to the lock or door entities. The `stored_check` action on `mg_saic_push` only means a check was scheduled. SAIC may update its copy late or omit door states. A door opening without a lock change, or a failed confirmation, can still leave you waiting for the next regular poll.
+
+## Turning on push
 
 - **New installs:** on by default.
 - **Existing cars:** off until you choose. A Repair item ("Turn on real-time push") appears; **Submit** turns it on. You can also tick **Push notifications** under **Configure**.

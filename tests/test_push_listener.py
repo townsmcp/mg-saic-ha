@@ -84,6 +84,9 @@ class FakeCoordinator:
     async def async_trigger_refresh(self, reason):
         self.refreshes.append(reason)
 
+    def request_parked_lock_check(self):
+        return False
+
     def record_push(self, message, *, stale=False):
         self.recorded.append((message.message_type, stale))
 
@@ -183,6 +186,18 @@ class HandlingPushes(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(car.started, [])
         self.assertEqual(car.refreshes, [])
         self.assertEqual(len(hass.bus.events), 1)
+
+    async def test_only_fresh_vin_matched_unhandled_push_requests_cache(self):
+        listener, _hass, car = _listener()
+        car.request_parked_lock_check = MagicMock(return_value=True)
+        for vin, age in ((None, 2), (VIN, None), (VIN, -1), (VIN, 86400)):
+            await listener._on_message(FakeMessage("801", vin=vin, age=age))
+        await listener._on_message(FakeMessage("323"))
+        await listener._on_message(FakeMessage("328"))
+        car.request_parked_lock_check.assert_not_called()
+        await listener._on_message(FakeMessage("801"))
+        car.request_parked_lock_check.assert_called_once_with()
+        await _settle()
 
     async def test_a_car_not_using_push_is_ignored(self):
         listener, hass, car = _listener()

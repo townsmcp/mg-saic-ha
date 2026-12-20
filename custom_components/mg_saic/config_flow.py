@@ -22,6 +22,7 @@ from .const import (
     CONF_NEGATIVE_CHARGING_SWITCH,
     CONF_NEGATIVE_CHARGING_VALUES,
     CONF_MEASURED_CHARGE_ENERGY,
+    CONF_PARKED_LOCK_CHECKS,
     CONF_PUSH_NOTIFICATIONS,
     CONF_PUSH_DEVICE_SUFFIX,
     DEFAULT_PUSH_DEVICE_SUFFIX,
@@ -994,8 +995,7 @@ class SAICMGOptionsFlowHandler(config_entries.OptionsFlow):
                         "suggested_value": self.options.get(CONF_ABRP_API_KEY, "")
                     },
                 ): str,
-                # Real-time push from SAIC; the integration then checks the
-                # message queue only now and then. Not offered for India.
+                # Options for the global backend only.
                 **(
                     {
                         vol.Optional(
@@ -1011,6 +1011,10 @@ class SAICMGOptionsFlowHandler(config_entries.OptionsFlow):
                                 "suggested_value": _shown_push_suffix(self.options)
                             },
                         ): str,
+                        vol.Optional(
+                            CONF_PARKED_LOCK_CHECKS,
+                            default=self.options.get(CONF_PARKED_LOCK_CHECKS, False),
+                        ): bool,
                     }
                     if self.config_entry.data.get("region") != REGION_INDIA
                     else {}

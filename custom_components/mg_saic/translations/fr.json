@@ -459,6 +459,7 @@
           "has_power_tailgate": "Hayon électrique (ouvrir/fermer)",
           "has_v2l": "V2L (véhicule vers charge)",
           "push_notifications": "Notifications push en temps réel",
+          "parked_lock_checks": "Vérifier le verrouillage en stationnement",
           "measured_charge_energy_sensor": "Capteur d'énergie de la dernière charge (mesurée)",
           "push_device_suffix": "Suffixe de connexion push"
         },
@@ -483,7 +484,8 @@
           "v2l_adapter_update_interval": "Fréquence des interrogations pendant qu'un adaptateur V2L est dans la prise de charge sans rien décharger (État de charge : V2L Adapter Connected). S'applique à toutes les voitures. 30 par défaut. Avant 1.5.0-beta12, l'intervalle de charge DC (5 minutes) était utilisé.",
           "push_notifications": "Recevez de SAIC les alertes du véhicule au moment même où elles se produisent, au lieu d'interroger SAIC chaque minute. Les démarrages et les fins de charge actualisent alors le véhicule en quelques secondes. Home Assistant ne vérifie la file de messages de SAIC que toutes les 30 minutes, par sécurité (et repasse à chaque minute si le push s'interrompt), ce qui réveille bien moins la batterie 12 V. Ajoute les capteurs Push Status et Last Push Received, et déclenche un événement mg_saic_push pour chaque alerte, utilisable dans vos automatisations. Nécessite que cette intégration ait son propre compte SAIC, distinct de celui de l'application iSmart : SAIC n'autorise qu'une session par compte, donc le partager déconnecterait l'application.",
           "measured_charge_energy_sensor": "Ajoute un capteur Énergie de la dernière charge (mesurée) : l'énergie prise par vos charges depuis le dernier trajet, additionnée à partir des relevés de puissance de la voiture plutôt qu'estimée à partir du % de batterie. Utilise l'entrée du chargeur (côté réseau) sur les voitures qui l'indiquent, sinon celle de la batterie. Inconnue quand une charge n'a pas pu être mesurée, par exemple pendant la Charge silencieuse. Utile pour le journal de charge de l'intégration Spritmonitor, qui peut l'utiliser pour les charges que votre borne n'a pas mesurées. Désactivé par défaut.",
-          "push_device_suffix": "Laissez vide : l'intégration utilise celui qui convient à votre serveur MG (europecar pour l'Europe, au pour l'Australie). Uniquement pour tester le push sur un autre serveur MG : saisissez une valeur pour l'imposer. Le modifier reconnecte la session."
+          "push_device_suffix": "Laissez vide : l'intégration utilise celui qui convient à votre serveur MG (europecar pour l'Europe, au pour l'Australie). Uniquement pour tester le push sur un autre serveur MG : saisissez une valeur pour l'imposer. Le modifier reconnecte la session.",
+          "parked_lock_checks": "Ajoute une requête à SAIC toutes les 120 secondes pour consulter l’état de verrouillage enregistré lorsque la voiture est stationnée. Si les notifications push sont activées, elles peuvent déclencher des vérifications supplémentaires. Une actualisation complète pour confirmer un changement peut réveiller la voiture. L’ouverture d’une porte auparavant fermée, sans changement du verrouillage, peut passer inaperçue jusqu’à la prochaine actualisation complète."
         }
       }
     },
