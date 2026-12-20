@@ -297,8 +297,8 @@ class SAICMGAPIClient:
         it opens -- not the "ask the car" request every poll uses, so it
         doesn't wake the car. Used by Quiet Charging and the
         ``read_cached_status`` action. Sent by mg-saic-client's
-        get_vehicle_status_cached (0.9.7+), whose reply keeps every field as
-        SAIC sent it.
+        get_vehicle_status_cached (0.9.7+). From 0.12.0 the reply has typed
+        fields plus ``raw_data``, the reply as SAIC sent it.
         """
         return await self._make_api_call(
             self.saic_api.get_vehicle_status_cached, vin or self.vin

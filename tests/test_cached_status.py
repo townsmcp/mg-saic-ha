@@ -134,6 +134,55 @@ class SummaryTests(unittest.TestCase):
             self.assertIsNone(summary["age_seconds"], bad)
 
 
+class LibraryReplyTests(unittest.TestCase):
+    """mg-saic-client 0.12.0+: typed fields plus raw_data (the reply as sent)."""
+
+    @staticmethod
+    def _library_reply(data, *, keep_raw=True):
+        from dataclasses import dataclass, field, make_dataclass
+
+        known = [k for k in data["basicVehicleStatus"] if k != "somethingNew"]
+        Basic = make_dataclass(
+            "BasicVehicleStatus",
+            [(k, int, field(default=None)) for k in known]
+            + [("powerMode", int, field(default=None))],  # a field SAIC didn't send
+        )
+
+        @dataclass
+        class Reply:
+            basicVehicleStatus: object = None
+            gpsPosition: object = None
+            statusTime: int = None
+            onlineStatus: int = None
+            raw_data: dict = None
+
+        basic = Basic(**{k: data["basicVehicleStatus"][k] for k in known})
+        return Reply(
+            basicVehicleStatus=basic,
+            gpsPosition=data.get("gpsPosition"),
+            statusTime=data.get("statusTime"),
+            onlineStatus=data.get("onlineStatus"),
+            raw_data=data if keep_raw else None,
+        )
+
+    def test_the_fields_come_back_as_sent_even_unknown_ones(self):
+        data = {
+            **APP_REPLY,
+            "basicVehicleStatus": {**APP_REPLY["basicVehicleStatus"], "somethingNew": 5},
+        }
+        summary = CACHED.summarise_cached_status(self._library_reply(data), ASKED_AT)
+        self.assertEqual(summary["fields"], data["basicVehicleStatus"])
+        self.assertEqual(summary["fields"]["somethingNew"], 5)
+        self.assertEqual(summary["age_seconds"], 91)
+        self.assertTrue(summary["has_position"])
+
+    def test_typed_fields_without_raw_data(self):
+        reply = self._library_reply(APP_REPLY, keep_raw=False)
+        fields = CACHED.summarise_cached_status(reply, ASKED_AT)["fields"]
+        self.assertEqual(fields, APP_REPLY["basicVehicleStatus"])
+        self.assertNotIn("powerMode", fields)  # unset typed fields left out
+
+
 class ApiTests(unittest.TestCase):
     """The request is made by mg-saic-client's get_vehicle_status_cached
     (0.9.7+), which sends GET /vehicle/status/cache with the hashed VIN and

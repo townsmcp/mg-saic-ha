@@ -191,10 +191,16 @@ class RealLibraryTests(unittest.TestCase):
         if f"mg-saic-client=={self.out['version']}" != PINNED:
             self.skipTest(f"installed {self.out['version']}, manifest pins {PINNED}")
 
+    # mg-saic-client 0.12.0 (in line with upstream 0.16.2) ends these commands
+    # with the end-of-parameters marker (255) like the other control
+    # commands. The app sends them without it; both were tested on an MGS6
+    # and both work (upstream #57).
+    END = [255, [0, 0, 0, 0]]
+
     def test_steering_wheel_command_matches_the_app(self):
-        # Exactly what the integration used to build itself: type 8, param 24.
-        self.assertEqual(self.out["sent"][0], ["8", [[24, [1]]]])
-        self.assertEqual(self.out["sent"][1], ["8", [[24, [0]]]])
+        # Type 8, param 24, as the integration used to build itself, plus the end marker.
+        self.assertEqual(self.out["sent"][0], ["8", [[24, [1]], self.END]])
+        self.assertEqual(self.out["sent"][1], ["8", [[24, [0]], self.END]])
 
     def test_door_window_commands_match_the_app(self):
         for sent, value in zip(self.out["sent"][2:], (0, 1, 2)):
@@ -205,10 +211,15 @@ class RealLibraryTests(unittest.TestCase):
         self.assertEqual(self.out["actions"], {"CLOSE": 0, "VENTILATE": 1, "OPEN": 2})
 
     def test_heated_seat_commands_match_the_app(self):
-        # One parameter per seat, as the integration used to build itself.
+        # One parameter per seat, as the integration used to build itself, plus the end marker.
         self.assertEqual(
             self.out["sent"][5:9],
-            [["5", [[17, [2]]]], ["5", [[18, [1]]]], ["5", [[25, [3]]]], ["5", [[26, [0]]]]],
+            [
+                ["5", [[17, [2]], self.END]],
+                ["5", [[18, [1]], self.END]],
+                ["5", [[25, [3]], self.END]],
+                ["5", [[26, [0]], self.END]],
+            ],
         )
 
     def test_integration_seat_keys_match_the_library(self):

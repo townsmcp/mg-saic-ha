@@ -32,13 +32,15 @@ action shows it on demand.
 The request itself is in mg-saic-client (``get_vehicle_status_cached``,
 0.9.7+; it was made here up to 1.4.0-beta22). The library's reply,
 ``VehicleStatusCacheResp``, has the same four fields as
-``CachedVehicleStatus`` below and keeps every field as SAIC sent it.
+``CachedVehicleStatus`` below. Up to 0.11.x they were as SAIC sent them;
+from 0.12.0 (in line with upstream) they're typed, with ``raw_data`` holding
+the reply as sent, so fields the library doesn't know aren't lost.
 
 No Home Assistant imports: used by the coordinator and services.py, and
 testable directly.
 """
 
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass, is_dataclass
 from datetime import datetime, timezone
 from typing import Any, Dict, Optional
 
@@ -53,6 +55,26 @@ class CachedVehicleStatus:
     gpsPosition: Optional[Dict[str, Any]] = None
     statusTime: Optional[int] = None
     onlineStatus: Optional[int] = None
+
+
+def _stored_fields(reply) -> dict:
+    """The stored basicVehicleStatus as SAIC sent it.
+
+    mg-saic-client 0.12.0+ gives typed fields plus ``raw_data`` (the reply as
+    sent, fields it doesn't know included), which is used when there. Older
+    versions gave the fields as sent directly; a typed object without
+    raw_data is turned back into its set fields.
+    """
+    raw = getattr(reply, "raw_data", None)
+    if isinstance(raw, dict):
+        fields = raw.get("basicVehicleStatus")
+        return dict(fields) if isinstance(fields, dict) else {}
+    basic = getattr(reply, "basicVehicleStatus", None)
+    if basic is None:
+        return {}
+    if is_dataclass(basic) and not isinstance(basic, type):
+        return {key: value for key, value in asdict(basic).items() if value is not None}
+    return dict(basic)
 
 
 def summarise_cached_status(reply, now=None) -> dict:
@@ -70,7 +92,7 @@ def summarise_cached_status(reply, now=None) -> dict:
         "status_time": None,
         "age_seconds": None,
         "has_position": bool(getattr(reply, "gpsPosition", None)),
-        "fields": dict(getattr(reply, "basicVehicleStatus", None) or {}),
+        "fields": _stored_fields(reply),
     }
     if isinstance(status_time, (int, float)) and not isinstance(status_time, bool) and status_time > 0:
         taken = datetime.fromtimestamp(status_time, timezone.utc)
