@@ -58,6 +58,11 @@ try:  # mg-saic-client 0.11.0: each SAIC backend's own iSmart app
 except ImportError:
     push_app_for_region = None  # type: ignore[assignment]
 
+try:  # mg-saic-client 0.12.0: by tenant as well as region, as login does
+    from saic_ismart_client_ng.push import push_app_for
+except ImportError:
+    push_app_for = None  # type: ignore[assignment]
+
 STORAGE_VERSION = 1
 # Pushes' message ids kept across restarts, so a restart doesn't see old ones again.
 MAX_SAVED_MESSAGE_IDS = 200
@@ -113,7 +118,12 @@ class PushListener:
     """Receives SAIC's pushes for one account and acts on them."""
 
     def __init__(
-        self, hass, account_key, api_lock: asyncio.Lock, region_code: str | None = None
+        self,
+        hass,
+        account_key,
+        api_lock: asyncio.Lock,
+        region_code: str | None = None,
+        tenant_id: str | None = None,
     ) -> None:
         self._hass = hass
         self._account_key = account_key
@@ -124,6 +134,10 @@ class PushListener:
         # registration made under it (an MG4 in Australia, #506: connected,
         # never a push, while registered under the EU app).
         self._region_code = region_code
+        # The SAIC tenant (brand): login picks its push suffix by tenant and
+        # region, so the registration has to use the same app (a MAXUS app on
+        # the "eu" region would be a different one from MG's).
+        self._tenant_id = tenant_id
         self._poller = None  # the account's message poller
 
         self._store_instance = None
@@ -236,6 +250,16 @@ class PushListener:
 
     # ── Registration ─────────────────────────────────────────────────────────
 
+    def _push_app(self):
+        """The iSmart app this account's pushes come through: by tenant and
+        region where the library can (0.12.0+), else by region (0.11.x); None
+        for a library without push apps."""
+        if push_app_for is not None:
+            return push_app_for(self._region_code, self._tenant_id)
+        if push_app_for_region is not None:
+            return push_app_for_region(self._region_code)
+        return None
+
     async def async_prepare(self) -> str | None:
         """Make sure there is a registration, and return its token.
 
@@ -268,11 +292,7 @@ class PushListener:
             self._saved_ids = list(saved.get("persistent_ids") or [])
             self._rearmed = set(saved.get("rearmed") or [])
 
-        push_app = (
-            push_app_for_region(self._region_code)
-            if push_app_for_region is not None
-            else None
-        )
+        push_app = self._push_app()
         replaced = None
         if credentials is not None and push_app is not None:
             if getattr(credentials, "push_app", push_app) != push_app:

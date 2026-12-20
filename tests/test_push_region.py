@@ -76,13 +76,21 @@ def _push_client_class(new_credentials):
 
 
 class PreparingTests(unittest.IsolatedAsyncioTestCase):
-    async def _prepare(self, region, saved_credentials, new_token="token-new"):
+    async def _prepare(
+        self, region, saved_credentials, new_token="token-new", tenant=None, asked=None
+    ):
         new = FakeCredentials(new_token, _apps(region))
         client_class, made = _push_client_class(new)
         listener = pls.PushListener(
             FakeHass(), ("halfcab@example.com", "Australia"), asyncio.Lock(),
-            region_code=region,
+            region_code=region, tenant_id=tenant,
         )
+
+        def by_tenant_and_region(region_code, tenant_id):
+            if asked is not None:
+                asked.append((region_code, tenant_id))
+            return _apps(region_code)
+
         store = FakeStore({"credentials": {"saved": True}} if saved_credentials else None)
         listener._store_instance = store
         listener._hass.async_create_task = (
@@ -92,6 +100,7 @@ class PreparingTests(unittest.IsolatedAsyncioTestCase):
             patch.object(pls, "PUSH_LIBRARY_AVAILABLE", True),
             patch.object(pls, "SaicPushClient", client_class),
             patch.object(pls, "push_app_for_region", _apps),
+            patch.object(pls, "push_app_for", by_tenant_and_region),
             patch.object(
                 pls, "PushCredentials",
                 NS(from_dict=lambda _d: saved_credentials),
@@ -138,9 +147,30 @@ class PreparingTests(unittest.IsolatedAsyncioTestCase):
             patch.object(pls, "PUSH_LIBRARY_AVAILABLE", True),
             patch.object(pls, "SaicPushClient", client_class),
             patch.object(pls, "push_app_for_region", None),
+            patch.object(pls, "push_app_for", None),
         ):
             await listener.async_prepare()
         self.assertNotIn("push_app", made[0].kwargs)
+
+    async def test_the_app_is_chosen_by_tenant_and_region(self):
+        asked = []
+        await self._prepare("au", None, tenant="459771", asked=asked)
+        self.assertEqual(asked, [("au", "459771")])
+
+    async def test_a_0_11_library_still_chooses_by_region(self):
+        listener = pls.PushListener(
+            FakeHass(), ("a", "AU"), asyncio.Lock(), region_code="au", tenant_id="459771"
+        )
+        listener._store_instance = FakeStore(None)
+        client_class, made = _push_client_class(FakeCredentials("t", AU))
+        with (
+            patch.object(pls, "PUSH_LIBRARY_AVAILABLE", True),
+            patch.object(pls, "SaicPushClient", client_class),
+            patch.object(pls, "push_app_for_region", _apps),
+            patch.object(pls, "push_app_for", None),
+        ):
+            await listener.async_prepare()
+        self.assertIs(made[0].kwargs["push_app"], AU)
 
 
 class LoginSuffixTests(unittest.TestCase):
@@ -206,6 +236,16 @@ class HelperTests(unittest.TestCase):
         self.assertEqual(
             self.init._region_code(self._entry({"region": "Custom", "region_code": "au"})), "au"
         )
+
+    def test_tenant(self):
+        tenant = self.init._tenant_id
+        self.assertEqual(tenant(self._entry({"region": "EU"})), "459771")
+        self.assertEqual(tenant(self._entry({"region": "Custom", "tenant_id": " 590224 "})), "590224")
+        self.assertEqual(tenant(self._entry({"region": "Custom", "tenant_id": ""})), "459771")
+
+    def test_listener_gets_the_tenant(self):
+        source = (PKG / "__init__.py").read_text()
+        self.assertIn("tenant_id=_tenant_id(entry)", source)
 
     def test_suffix(self):
         suffix = self.init._push_device_suffix

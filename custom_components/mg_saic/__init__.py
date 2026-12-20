@@ -18,6 +18,7 @@ from .coordinator import SAICMGDataUpdateCoordinator
 from .message_poller import SAICMGAccountPoller
 from .const import (
     CONF_PUSH_DEVICE_SUFFIX,
+    DEFAULT_TENANT_ID,
     LEGACY_PUSH_DEVICE_SUFFIX,
     CONF_PUSH_NOTIFICATIONS,
     DOMAIN,
@@ -199,7 +200,11 @@ def _push_listener_for(hass, entry, client, acct_key, api_lock):
     listeners = hass.data[DOMAIN].setdefault("account_push", {})
     if acct_key not in listeners:
         listeners[acct_key] = PushListener(
-            hass, acct_key, api_lock, region_code=_region_code(entry)
+            hass,
+            acct_key,
+            api_lock,
+            region_code=_region_code(entry),
+            tenant_id=_tenant_id(entry),
         )
     return listeners[acct_key]
 
@@ -209,6 +214,13 @@ def _region_code(entry) -> str:
     which decides whose Firebase project its pushes come through."""
     data = entry.data
     return data.get("region_code") or REGION_API_CODES.get(data.get("region"), "eu")
+
+
+def _tenant_id(entry) -> str:
+    """The SAIC tenant the account logs in with (as api.py does): a custom
+    region's own, otherwise the default. Login picks the push suffix by tenant
+    and region, so the push registration has to as well."""
+    return str(entry.data.get("tenant_id") or "").strip() or DEFAULT_TENANT_ID
 
 
 def _push_device_suffix(entry) -> str | None:
