@@ -141,6 +141,7 @@ from saic_ismart_client_ng.api.vehicle.climate import HeatedSeat, REAR_HEATED_SE
 from saic_ismart_client_ng.api.vehicle.schema import BasicVehicleStatus
 from saic_ismart_client_ng.api.vehicle.windows import DoorWindowsAction
 from saic_ismart_client_ng.model import SaicApiConfiguration
+from saic_ismart_client_ng.push_binding import push_device_id_suffix
 
 api = SaicApi(SaicApiConfiguration(username="offline@example.com", password="x"))
 sent = []
@@ -161,6 +162,16 @@ for seat, level in (("FRONT_LEFT", 2), ("FRONT_RIGHT", 1),
 
 dated = MessageEntity(messageTime="2026-09-25 18:57:38", createTime=1790359058000)
 undated = MessageEntity()
+push_regions = {}
+for code in ("eu", "au", "br", "il", "tr", "th", "cn"):
+    try:  # needs protobuf, which the integration's manifest brings in
+        from saic_ismart_client_ng.push import push_app_for
+        app = push_app_for(code, "459771")
+        found = [app.package, app.device_suffix]
+    except ImportError:
+        found = [None, None]
+    push_regions[code] = [*found, push_device_id_suffix(None, code, "459771")]
+
 print(json.dumps({
     "version": version("mg-saic-client"),
     "sent": sent,
@@ -169,6 +180,7 @@ print(json.dumps({
     "undated": [undated.message_time_or_none, undated.create_time_utc],
     "seat_names": [s.name for s in HeatedSeat],
     "status_fields": sorted(BasicVehicleStatus.__dataclass_fields__),
+    "push_regions": push_regions,
 }))
 """
 
@@ -242,6 +254,26 @@ class RealLibraryTests(unittest.TestCase):
             "elecRangeDspMode",
         ):
             self.assertIn(name, fields)
+
+    def test_each_region_code_gets_its_own_app(self):
+        # The region codes the integration sends (const.REGION_API_CODES).
+        # Registering as one app and logging in as another gets no pushes.
+        eu = ("com.saicmotor.iov.europe", "europecar")
+        expected = {
+            "eu": eu,
+            "au": ("com.saicmotor.iov.au", "au"),
+            "br": ("com.saicmotor.iov.sa", "sacar"),
+            "il": ("com.mgismart.israel", "israel"),
+            "tr": eu,  # these three aren't known yet
+            "th": eu,
+            "cn": eu,
+        }
+        for code, (package, suffix) in expected.items():
+            with self.subTest(code):
+                got_package, app_suffix, login_suffix = self.out["push_regions"][code]
+                self.assertEqual(login_suffix, suffix)
+                if got_package is not None:
+                    self.assertEqual((got_package, app_suffix), (package, suffix))
 
     def test_message_times(self):
         self.assertEqual(

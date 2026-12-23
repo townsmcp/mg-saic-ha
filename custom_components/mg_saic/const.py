@@ -1393,15 +1393,15 @@ CONF_TYRE_LOW_THRESHOLD = "tyre_low_threshold"
 # owner switches it on, so nothing changes under people who upgrade.
 CONF_PUSH_NOTIFICATIONS = "push_notifications"
 # What follows "###" in the deviceId when logging in with push. The EU iSmart
-# app's is "europecar"; another region's app may use its own (the AU/NZ app's
-# isn't known: its code is protected), so it can be changed to try others.
+# app's is "europecar"; each regional app has its own, so it can be changed to
+# try one that isn't known yet.
 CONF_PUSH_DEVICE_SUFFIX = "push_device_suffix"
 # Blank = automatic: the library uses the region's own app suffix
-# (europecar for EU, au for Australia).
+# (europecar for EU, au for Australia, sacar for Brazil, israel for Israel).
 DEFAULT_PUSH_DEVICE_SUFFIX = ""
-# The default saved by 2.0.1-beta04. It's what automatic gives everywhere
-# except Australia, where it never worked, so a saved europecar counts as
-# automatic.
+# The default saved by 2.0.1-beta04. It's what automatic gives except where the
+# region has its own app, and there it never worked, so a saved europecar
+# counts as automatic.
 LEGACY_PUSH_DEVICE_SUFFIX = "europecar"
 # Home Assistant event fired for every push received for a car with push on.
 EVENT_PUSH_RECEIVED = "mg_saic_push"
