@@ -8,7 +8,7 @@ These are optional helpers and notes for **investigating and improving the integ
 
 | File | Purpose |
 |------|---------|
-| `redact.py` | A helper to strip your login token and other sensitive headers out of a captured log **before** you share it. Always run this before posting any capture. |
+| `redact.py` | Makes a safe copy of a captured log: hides passwords, login and push tokens, your email and phone number, the VIN, GPS positions and digital key values, and removes everything the phone sent to anyone but MG. Always run this before posting any capture. |
 
 The test procedures further down document exactly which actions to perform in the app so that a capture is useful for profiling a model.
 
@@ -30,9 +30,9 @@ The complete step-by-step guide (proxy setup, routing your phone, running the te
 4. Save the captured traffic to a log file (e.g. `saic_capture.log`).
 5. **Before sharing any log**, run it through `redact.py`:
    ```bash
-   python3 redact.py saic_capture.log > saic_capture_redacted.log
+   python3 redact.py saic_capture.log saic_capture_redacted.log
    ```
-   and double-check no `blade-auth` value remains.
+   It prints what it hid. Then read through the new file yourself: the script can't promise to catch everything.
 6. Post the **redacted** capture and your timing notes in the discussion.
 
 ### Climate tests to record times
@@ -92,9 +92,11 @@ Do the front-LEFT seat through all levels so we map the 4-step scale:
 A live capture contains your **iSmart login token**, which can be used to send commands to your car and is valid for a long time. Treat any raw capture as a password.
 
 - **Never** paste or upload a raw, un-redacted capture anywhere.
-- Always run `redact.py` first, and verify the token is gone.
+- Always run `redact.py` first, and check the result before posting it. Use the version from 23 December 2026 or later: earlier ones left your email, password, VIN and location in the file.
+- **On some regional apps (Thailand) the captured password can be turned straight back into your real one.** Use a password you don't use anywhere else, and change it afterwards.
+- If a maintainer asks for the app's own login header, run it with `--keep-app-header` and send the result **privately**, not in a discussion.
 - If you believe a token has been exposed, log out and back in to the iSmart app to invalidate it.
 
 ## Regions
 
-The iSmart app talks to a regional SAIC gateway — a `*.soimt.com` host that differs by region (EU, Australia, China, Brazil, Israel, Turkey, India). If your traffic isn't being captured, find the gateway host your app is talking to in mitmweb's flow view and mention it in the discussion so we can help.
+The iSmart app talks to a regional SAIC gateway — a `*.soimt.com` host that differs by region ([which country uses which](../docs/regions.md)). If your traffic isn't being captured, find the gateway host your app is talking to in mitmweb's flow view and mention it in the discussion so we can help.

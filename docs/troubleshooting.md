@@ -205,7 +205,7 @@ The [`tools/`](tools/) folder contains optional helper scripts for **researching
  
 | File | Purpose |
 |------|---------|
-| `redact.py` | Strips your login token and sensitive headers from a capture **before** you share it — always run this first. |
+| `redact.py` | Makes a safe copy of a capture **before** you share it, hiding passwords, tokens, your email, VIN and location. Always run this first, then check the result. |
  
 These scripts only *observe* app traffic; they do not modify your car, account, or the integration. See [`tools/README.md`](tools/README.md) for the full walkthrough. If you'd like to help profile your model, contributions of captured (redacted) data are very welcome.
  
