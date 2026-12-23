@@ -29,3 +29,24 @@ Europe and Rest of World use the same server, so either works for both lists.
 **Not listed, or MG has moved your country?** Choose **Custom** and enter the server address, region code and tenant ID yourself. Known addresses are collected in the [SAIC iSmart API community URI database](https://github.com/orgs/SAIC-iSmart-API/discussions/8).
 
 Push notifications don't work on every server. See [Which MG servers](push.md#which-mg-servers).
+
+## Server details
+
+You don't need these unless you use **Custom** or are helping to test a region. Every address starts with `https://` and ends with `/api.app/v1/`, and the tenant ID is `459771` for all of them.
+
+| Region | Server | Region code | Push login suffix |
+|---|---|---|---|
+| Europe, Rest of World | `gateway-mg-eu.soimt.com` | `eu` | `europecar` |
+| Australia and New Zealand | `gateway-mg-au.soimt.com` | `au` | `au` |
+| Brazil, Latin America and the Caribbean | `gateway-mg-br.soimt.com` | `br` | `sacar` |
+| Israel | `gateway-mg-il.soimt.com` | `il` | `israel` |
+| Mexico | `gateway-mg-use.soimt.com` | `use` * | `sacar` * |
+| Turkey | `gateway-mg-tr.soimt.com` | `tr` | not known yet |
+| Middle East and North Africa | `gateway-mg-gcc.soimt.com` | `gcc` * | not known yet |
+| Southern and East Africa | `gateway-mg-za.soimt.com` | `za` * | not known yet |
+| Indonesia | `gateway-mg-id.soimt.com` | `id` * | not known yet |
+| Thailand | `gateway-mg-th.soimt.com` | `th` | not known yet |
+
+\* Not confirmed. These region codes follow the server's name, and Mexico's suffix is the Latin America app's because MG gives both the same app number.
+
+Where the suffix isn't known yet, the integration uses `europecar`, so pushes aren't expected to arrive.

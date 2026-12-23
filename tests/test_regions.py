@@ -75,6 +75,15 @@ class RegionTests(unittest.TestCase):
         # 118 of the lookup's 120: not China or Thailand.
         self.assertEqual(len(countries), 118)
 
+    def test_the_server_details_match_the_code(self):
+        docs = (ROOT / "docs" / "regions.md").read_text()
+        rows = re.findall(r"^\| .+? \| `(gateway-[a-z-]+)\.soimt\.com` \| `([a-z]+)`", docs, re.M)
+        listed = set(rows)
+        for region, (host, code) in SERVERS.items():
+            with self.subTest(region):
+                self.assertIn((host, code), listed)
+        self.assertEqual(listed - set(SERVERS.values()), {("gateway-mg-th", "th")})
+
     def test_phone_codes(self):
         codes = [c["code"] for c in const.COUNTRY_CODES]
         self.assertEqual(len(codes), len(set(codes)))
