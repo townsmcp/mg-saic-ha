@@ -163,7 +163,7 @@ for seat, level in (("FRONT_LEFT", 2), ("FRONT_RIGHT", 1),
 dated = MessageEntity(messageTime="2026-09-25 18:57:38", createTime=1790359058000)
 undated = MessageEntity()
 push_regions = {}
-for code in ("eu", "au", "br", "il", "tr", "th", "cn"):
+for code in ("eu", "au", "br", "il", "use", "tr", "th", "cn", "gcc", "za", "id"):
     try:  # needs protobuf, which the integration's manifest brings in
         from saic_ismart_client_ng.push import push_app_for
         app = push_app_for(code, "459771")
@@ -264,9 +264,13 @@ class RealLibraryTests(unittest.TestCase):
             "au": ("com.saicmotor.iov.au", "au"),
             "br": ("com.saicmotor.iov.sa", "sacar"),
             "il": ("com.mgismart.israel", "israel"),
-            "tr": eu,  # these three aren't known yet
+            "use": ("com.saicmotor.iov.sa", "sacar"),  # Mexico: LATAM app
+            "tr": eu,  # the rest aren't known yet
             "th": eu,
             "cn": eu,
+            "gcc": eu,
+            "za": eu,
+            "id": eu,
         }
         for code, (package, suffix) in expected.items():
             with self.subTest(code):

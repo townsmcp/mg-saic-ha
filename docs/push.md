@@ -41,10 +41,12 @@ Each MG server sends its pushes through its own iSMART app's push channel, and a
 
 | MG server (region) | Push |
 |---|---|
-| EU (UK and Europe), and Rest of World | Working |
+| Europe, including the UK | Working |
+| Rest of World (European server) | Should connect, but not confirmed. Going by MG's own settings, the countries in Asia, Central Asia and parts of West Africa have their own iSMART apps, so pushes may not arrive |
 | Australia (and New Zealand) | **Working** from 2.0.1-beta05 (registers as the Australian iSMART app and logs in as it) |
-| Brazil, Israel | **New in 2.0.1-beta11, waiting for a first report** (registers and logs in as that country's own iSMART app) |
-| Turkey, Thailand, China | Not yet supported: registers as the European app, so Push Status can show `push` while no push ever arrives |
+| Brazil (and Latin America), Israel | **New in 2.0.1-beta11, waiting for a first report** (registers and logs in as that country's own iSMART app) |
+| Mexico | **New in 2.0.1-beta11, waiting for a first report** (uses the Latin America app, which MG's settings point to; not captured) |
+| Turkey, Thailand, China, Middle East and North Africa, Southern and East Africa, Indonesia | Not yet supported: registers as the European app, so Push Status can show `push` while no push ever arrives |
 | India | No push (a different MG system) |
 
 Before 2.0.1-beta04, every region registered as the European app, which is why push connected in Australia but nothing arrived. beta04 registered as the Australian app, and beta05 also logs in the way the Australian app does (thanks @halfcab1981 for testing, #552). After updating, an existing Australian registration is replaced automatically, and there's nothing to set. The same applies to Brazil and Israel from 2.0.1-beta11: their apps' details and logins were captured in December 2026, but nobody there has confirmed a push yet. If that's you, please tell us in [discussion #506](https://github.com/townsmcp/mg-saic-ha/discussions/506) whether **Last Start Push** fills in after a drive.

@@ -273,7 +273,7 @@ class HelperTests(unittest.TestCase):
 
     def test_needs_the_library_with_push_apps(self):
         manifest = json.loads((PKG / "manifest.json").read_text())
-        self.assertIn("mg-saic-client==0.13.0", manifest["requirements"])
+        self.assertIn("mg-saic-client==0.14.0", manifest["requirements"])
 
 
 if __name__ == "__main__":

@@ -19,7 +19,7 @@
   ],
   "requirements": [
     "pycryptodome",
-    "mg-saic-client==0.13.0",
+    "mg-saic-client==0.14.0",
     "protobuf>=6.30.2,<8.0.0",
     "mg-ismart-india-client==1.4.1"
   ],
