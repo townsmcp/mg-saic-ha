@@ -110,6 +110,10 @@ class SAICMGAPIClient:
         self.username_is_email = username_is_email
         self.country_code = country_code
         self._login_lock = asyncio.Lock()
+        # Every login makes a new SaicApi. Requests can overlap a login, so the
+        # replaced one is closed once its last request is done (_retire).
+        self._requests_in_flight: dict = {}
+        self._retired_sessions: set = set()
         if region is None:
             LOGGER.debug("No region specified, defaulting to Europe.")
         self.region_name = region if region is not None else "Europe"
@@ -135,11 +139,52 @@ class SAICMGAPIClient:
                 if not self.saic_api or not self.saic_api.is_logged_in:
                     await self.login()
 
+    def _on_current_session(self, api_call):
+        """*api_call* as a method of the SaicApi in use now.
+
+        Callers pass ``self.saic_api.some_method``, which stays tied to the
+        SaicApi of that moment. After a re-login that one is logged out, so
+        calling it again could only fail.
+        """
+        owner = getattr(api_call, "__self__", None)
+        if owner is self.saic_api or type(owner) is not type(self.saic_api):
+            return api_call
+        return getattr(self.saic_api, api_call.__name__)
+
+    async def _send(self, api_call, *args, **kwargs):
+        """Make one request on the current session, keeping it open meanwhile."""
+        api_call = self._on_current_session(api_call)
+        session = getattr(api_call, "__self__", None)
+        if session is None:
+            return await api_call(*args, **kwargs)
+        self._requests_in_flight[session] = self._requests_in_flight.get(session, 0) + 1
+        try:
+            return await api_call(*args, **kwargs)
+        finally:
+            self._requests_in_flight[session] -= 1
+            if not self._requests_in_flight[session]:
+                del self._requests_in_flight[session]
+                if session in self._retired_sessions:
+                    await self._close_retired(session)
+
+    async def _retire(self, session) -> None:
+        """Close a replaced SaicApi, now or when its last request is done."""
+        self._retired_sessions.add(session)
+        if session not in self._requests_in_flight:
+            await self._close_retired(session)
+
+    async def _close_retired(self, session) -> None:
+        self._retired_sessions.discard(session)
+        try:
+            await session.close()
+        except Exception:  # noqa: BLE001 - cleanup only
+            LOGGER.debug("Could not close the previous SAIC session")
+
     async def _make_api_call(self, api_call, *args, **kwargs):
         """Wrap API calls to handle token expiration, re-login, and command limits."""
         await self._ensure_initialized()
         try:
-            return await api_call(*args, **kwargs)
+            return await self._send(api_call, *args, **kwargs)
         except Exception as e:
             # What went wrong is read from SAIC's return code and message
             # (errors.py), not by searching the error text.
@@ -151,7 +196,7 @@ class SAICMGAPIClient:
                     if not self.saic_api.is_logged_in:
                         await self.login()
                 try:
-                    return await api_call(*args, **kwargs)
+                    return await self._send(api_call, *args, **kwargs)
                 except Exception as retry_e:
                     LOGGER.error(f"API call failed after re-login: {retry_e}")
                     raise
@@ -216,7 +261,10 @@ class SAICMGAPIClient:
             tenant_id,
         )
 
-        self.saic_api = await asyncio.to_thread(SaicApi, config)
+        new_session = await asyncio.to_thread(SaicApi, config)
+        previous, self.saic_api = self.saic_api, new_session
+        if previous is not None:
+            await self._retire(previous)
 
         try:
             await self.saic_api.login()
@@ -242,15 +290,7 @@ class SAICMGAPIClient:
         """
         self.push_token = token
         async with self._login_lock:
-            previous = self.saic_api
             await self.login()
-            if previous is not None and previous is not self.saic_api:
-                # login() builds a new SaicApi; release the old one's transport
-                # rather than leave it open.
-                try:
-                    await previous.close()
-                except Exception:  # noqa: BLE001 - cleanup only
-                    LOGGER.debug("Could not close the previous SAIC session")
 
     # GET VEHICLE DATA
 
