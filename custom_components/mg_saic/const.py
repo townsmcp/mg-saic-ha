@@ -11,7 +11,9 @@ LOGGER = logging.getLogger(__package__)
 
 DOMAIN = "mg_saic"
 
-# API Base Urls
+# API Base Urls. The keys are stored in config entries: never rename one (what
+# the form shows is REGION_LABELS). Which countries use which server comes from
+# MG's own country lookup (Dec 2026), listed in docs/regions.md.
 REGION_BASE_URIS = {
     "EU": "https://gateway-mg-eu.soimt.com/api.app/v1/",
     "China": "https://tap-cn.soimt.com/api.app/v1/",
@@ -21,6 +23,10 @@ REGION_BASE_URIS = {
     "Turkey": "https://gateway-mg-tr.soimt.com/api.app/v1/",
     "India": "https://gateway-mg-in.soimt.com/api.app/v1/",
     "Thailand": "https://gateway-mg-th.soimt.com/api.app/v1/",
+    "Mexico": "https://gateway-mg-use.soimt.com/api.app/v1/",
+    "Middle East and North Africa": "https://gateway-mg-gcc.soimt.com/api.app/v1/",
+    "Southern and East Africa": "https://gateway-mg-za.soimt.com/api.app/v1/",
+    "Indonesia": "https://gateway-mg-id.soimt.com/api.app/v1/",
     "Rest of World": "https://gateway-mg-eu.soimt.com/api.app/v1/",
 }
 
@@ -35,6 +41,10 @@ REGION_API_CODES = {
     "Turkey": "tr",
     "India": "in",
     "Thailand": "th",
+    "Mexico": "use",
+    "Middle East and North Africa": "gcc",
+    "Southern and East Africa": "za",
+    "Indonesia": "id",
     "Rest of World": "eu",
 }
 
@@ -45,8 +55,19 @@ DEFAULT_TENANT_ID = "459771"
 # tenant ID), for markets that run on separate SAIC infrastructure.
 REGION_CUSTOM = "Custom"
 
-# List of regions for selection in the config flow
-REGION_CHOICES = list(REGION_BASE_URIS.keys()) + [REGION_CUSTOM]
+# Shown instead of the stored name where that doesn't say who it's for.
+REGION_LABELS = {
+    "EU": "Europe, including the UK",
+    "Australia": "Australia and New Zealand",
+    "Brazil": "Brazil, Latin America and the Caribbean",
+    "Rest of World": "Rest of World (European server)",
+}
+
+# Regions for selection in the config flow: stored name -> what the form shows
+REGION_CHOICES = {
+    region: REGION_LABELS.get(region, region)
+    for region in (*REGION_BASE_URIS, REGION_CUSTOM)
+}
 
 # Phone Login Country Codes
 COUNTRY_CODES = [
@@ -114,6 +135,69 @@ COUNTRY_CODES = [
     {"code": "+966", "country": "Saudi Arabia"},
     {"code": "+971", "country": "United Arab Emirates"},
     {"code": "+972", "country": "Israel"},
+    # The rest of the iSMART app's own list (Dec 2026)
+    {"code": "+51", "country": "Peru"},
+    {"code": "+84", "country": "Vietnam"},
+    {"code": "+92", "country": "Pakistan"},
+    {"code": "+212", "country": "Morocco"},
+    {"code": "+213", "country": "Algeria"},
+    {"code": "+216", "country": "Tunisia"},
+    {"code": "+218", "country": "Libya"},
+    {"code": "+225", "country": "Ivory Coast"},
+    {"code": "+228", "country": "Togo"},
+    {"code": "+229", "country": "Benin"},
+    {"code": "+230", "country": "Mauritius"},
+    {"code": "+233", "country": "Ghana"},
+    {"code": "+234", "country": "Nigeria"},
+    {"code": "+241", "country": "Gabon"},
+    {"code": "+242", "country": "Republic of the Congo"},
+    {"code": "+243", "country": "Democratic Republic of the Congo"},
+    {"code": "+244", "country": "Angola"},
+    {"code": "+248", "country": "Seychelles"},
+    {"code": "+250", "country": "Rwanda"},
+    {"code": "+255", "country": "Tanzania"},
+    {"code": "+256", "country": "Uganda"},
+    {"code": "+257", "country": "Burundi"},
+    {"code": "+258", "country": "Mozambique"},
+    {"code": "+260", "country": "Zambia"},
+    {"code": "+261", "country": "Madagascar"},
+    {"code": "+263", "country": "Zimbabwe"},
+    {"code": "+264", "country": "Namibia"},
+    {"code": "+265", "country": "Malawi"},
+    {"code": "+266", "country": "Lesotho"},
+    {"code": "+267", "country": "Botswana"},
+    {"code": "+268", "country": "Swaziland"},
+    {"code": "+269", "country": "Comoros"},
+    {"code": "+297", "country": "Aruba"},
+    {"code": "+298", "country": "Faroe Islands"},
+    {"code": "+352", "country": "Luxembourg"},
+    {"code": "+356", "country": "Malta"},
+    {"code": "+375", "country": "Belarus"},
+    {"code": "+377", "country": "Monaco"},
+    {"code": "+502", "country": "Guatemala"},
+    {"code": "+506", "country": "Costa Rica"},
+    {"code": "+507", "country": "Panama"},
+    {"code": "+509", "country": "Haiti"},
+    {"code": "+591", "country": "Bolivia"},
+    {"code": "+593", "country": "Ecuador"},
+    {"code": "+595", "country": "Paraguay"},
+    {"code": "+598", "country": "Uruguay"},
+    {"code": "+599", "country": "Curaçao"},
+    {"code": "+855", "country": "Cambodia"},
+    {"code": "+961", "country": "Lebanon"},
+    {"code": "+962", "country": "Jordan"},
+    {"code": "+964", "country": "Iraq"},
+    {"code": "+965", "country": "Kuwait"},
+    {"code": "+968", "country": "Oman"},
+    {"code": "+970", "country": "Palestinian territories"},
+    {"code": "+973", "country": "Bahrain"},
+    {"code": "+974", "country": "Qatar"},
+    {"code": "+977", "country": "Nepal"},
+    {"code": "+992", "country": "Tajikistan"},
+    {"code": "+997", "country": "Kazakhstan"},
+    {"code": "+998", "country": "Uzbekistan"},
+    {"code": "+1868", "country": "Trinidad and Tobago"},
+    {"code": "+1876", "country": "Jamaica"},
 ]
 
 # Conversion factors
@@ -1393,15 +1477,15 @@ CONF_TYRE_LOW_THRESHOLD = "tyre_low_threshold"
 # owner switches it on, so nothing changes under people who upgrade.
 CONF_PUSH_NOTIFICATIONS = "push_notifications"
 # What follows "###" in the deviceId when logging in with push. The EU iSmart
-# app's is "europecar"; another region's app may use its own (the AU/NZ app's
-# isn't known: its code is protected), so it can be changed to try others.
+# app's is "europecar"; each regional app has its own, so it can be changed to
+# try one that isn't known yet.
 CONF_PUSH_DEVICE_SUFFIX = "push_device_suffix"
 # Blank = automatic: the library uses the region's own app suffix
-# (europecar for EU, au for Australia).
+# (europecar for EU, au for Australia, sacar for Brazil, israel for Israel).
 DEFAULT_PUSH_DEVICE_SUFFIX = ""
-# The default saved by 2.0.1-beta04. It's what automatic gives everywhere
-# except Australia, where it never worked, so a saved europecar counts as
-# automatic.
+# The default saved by 2.0.1-beta04. It's what automatic gives except where the
+# region has its own app, and there it never worked, so a saved europecar
+# counts as automatic.
 LEGACY_PUSH_DEVICE_SUFFIX = "europecar"
 # Home Assistant event fired for every push received for a car with push on.
 EVENT_PUSH_RECEIVED = "mg_saic_push"

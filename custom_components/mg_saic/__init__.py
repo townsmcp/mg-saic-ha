@@ -225,10 +225,11 @@ def _tenant_id(entry) -> str:
 
 def _push_device_suffix(entry) -> str | None:
     """The Push login suffix option, cleaned; None for automatic (the library
-    then uses the region's own app suffix: europecar for EU, au for Australia).
+    then uses the region's own app suffix, e.g. europecar for EU, au for Australia).
 
     A saved ``europecar`` (beta04's default) also counts as automatic: it's what
-    automatic gives everywhere except Australia, where it never worked."""
+    automatic gives except where the region has its own app, and there it never
+    worked."""
     value = "".join(str(entry.options.get(CONF_PUSH_DEVICE_SUFFIX) or "").split())
     if not value or value.lower() == LEGACY_PUSH_DEVICE_SUFFIX:
         return None

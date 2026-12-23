@@ -22,10 +22,12 @@ PKG = Path(__file__).resolve().parents[1] / "custom_components" / "mg_saic"
 
 EU = NS(name="eu")
 AU = NS(name="au")
+BR = NS(name="br")
+IL = NS(name="il")
 
 
 def _apps(region):
-    return AU if region == "au" else EU
+    return {"au": AU, "br": BR, "il": IL}.get(region, EU)
 
 
 class FakeStore:
@@ -132,6 +134,17 @@ class PreparingTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(remover.unregistered)
         self.assertEqual(store.writes[-1]["credentials"]["app"], "au")
 
+    async def test_brazil_and_israel_move_off_the_eu_registration(self):
+        # They registered as the EU app until 2.0.1-beta11, so nothing arrived.
+        for region, app in (("br", BR), ("il", IL)):
+            with self.subTest(region):
+                old = FakeCredentials("token-old", EU)
+                token, made, store = await self._prepare(region, old)
+                self.assertEqual(token, "token-new")
+                self.assertIs(made[0].kwargs["push_app"], app)
+                self.assertTrue(made[1].unregistered)
+                self.assertEqual(store.writes[-1]["credentials"]["app"], region)
+
     async def test_a_matching_registration_is_kept(self):
         saved = FakeCredentials("token-saved", EU)
         token, made, _store = await self._prepare("eu", saved)
@@ -216,7 +229,8 @@ class LoginSuffixTests(unittest.TestCase):
             self.assertIn("push_device_suffix", init["data"], path.name)
             text = init["data_description"]["push_device_suffix"]
             self.assertIn("europecar", text, path.name)
-            self.assertIn("au", text, path.name)
+            for suffix in ("au ", "sacar", "israel"):
+                self.assertIn(suffix, text, path.name)
 
 
 class HelperTests(unittest.TestCase):
@@ -259,7 +273,7 @@ class HelperTests(unittest.TestCase):
 
     def test_needs_the_library_with_push_apps(self):
         manifest = json.loads((PKG / "manifest.json").read_text())
-        self.assertIn("mg-saic-client==0.12.0", manifest["requirements"])
+        self.assertIn("mg-saic-client==0.14.0", manifest["requirements"])
 
 
 if __name__ == "__main__":
