@@ -298,7 +298,7 @@ class SAICMGConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         """Step for entering a custom SAIC API endpoint (base URI, region code, tenant ID).
 
         For markets running on separate SAIC infrastructure that do not have a
-        built-in preset (see issue #217 for Thailand).
+        built-in preset.
         """
         errors = {}
         if user_input is not None:

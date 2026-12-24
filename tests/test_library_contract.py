@@ -172,7 +172,20 @@ for code in ("eu", "au", "br", "il", "use", "tr", "th", "cn", "gcc", "za", "id")
         found = [None, None]
     push_regions[code] = [*found, push_device_id_suffix(None, code, "459771")]
 
+logins = {}
+async def capture_login(method, path, *, form_body, out_type, headers):
+    logins[code] = [form_body, headers["Authorization"]]
+    return out_type(access_token="t", expires_in=3600)
+for code in ("th", "tr", "eu"):  # built the way the integration does
+    phone = SaicApi(SaicApiConfiguration(
+        username="812345678", password="Test12345", region=code,
+        base_uri=f"https://gateway-mg-{code}.soimt.com/api.app/v1/",
+        tenant_id="459771", phone_country_code="66", username_is_email=False))
+    phone.execute_api_call = capture_login
+    asyncio.run(phone.login())
+
 print(json.dumps({
+    "logins": logins,
     "version": version("mg-saic-client"),
     "sent": sent,
     "actions": {a.name: a.value for a in DoorWindowsAction},
@@ -265,9 +278,9 @@ class RealLibraryTests(unittest.TestCase):
             "br": ("com.saicmotor.iov.sa", "sacar"),
             "il": ("com.mgismart.israel", "israel"),
             "use": ("com.saicmotor.iov.sa", "sacar"),  # Mexico: LATAM app
-            "tr": eu,  # the rest aren't known yet
-            "th": eu,
-            "cn": eu,
+            "tr": ("com.mgismart.turkeyapp", "turkey"),
+            "th": ("com.saicmotor.ismartthai", "AndroidThaiBom3"),
+            "cn": eu,  # the rest aren't known yet
             "gcc": eu,
             "za": eu,
             "id": eu,
@@ -278,6 +291,28 @@ class RealLibraryTests(unittest.TestCase):
                 self.assertEqual(login_suffix, suffix)
                 if got_package is not None:
                     self.assertEqual((got_package, app_suffix), (package, suffix))
+
+    def test_thailand_logs_in_the_way_its_app_does(self):
+        # Captured from the Thai app on 24 Dec 2026 with this made-up number
+        # and password. Until 2.0.1-beta12 it got the EU app's login, which
+        # MG answered with 12010, wrong number or password (#217).
+        form, header = self.out["logins"]["th"]
+        self.assertEqual(form["username"], "0812345678")
+        self.assertEqual(form["password"], "VGVzdDEyMzQ1")
+        self.assertEqual((form["loginType"], form["countryCode"]), ("1", "66"))
+        self.assertNotIn("language", form)
+        self.assertEqual(header, "Basic YXBwOmFwcF9zZWNyZXQ=")
+
+    def test_other_regions_log_in_as_before(self):
+        for code in ("eu", "tr"):
+            with self.subTest(code):
+                form, header = self.out["logins"][code]
+                self.assertEqual(form["username"], "812345678")
+                self.assertEqual(
+                    form["password"], "f988c245b3c789a608b34cd1b7c1b612542dbd09"
+                )
+                self.assertEqual(form["language"], "EN")
+                self.assertEqual(header, "Basic c3dvcmQ6c3dvcmRfc2VjcmV0")
 
     def test_message_times(self):
         self.assertEqual(

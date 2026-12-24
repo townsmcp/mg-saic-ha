@@ -927,6 +927,12 @@ class TestAuthFailureClassifier(unittest.TestCase):
         )
         self.assertTrue(SETUP._is_auth_failure(exc))
 
+    def test_the_thai_servers_wrong_password_is_auth(self):
+        # Its wording differs from the European server's (#217).
+        exc = Exception("return code: 12010, message: Wrong number or password.")
+        exc.return_code = 12010
+        self.assertTrue(SETUP._is_auth_failure(exc))
+
     def test_transient_500_is_not_auth(self):
         exc = Exception("Internal server error")
         exc.return_code = 500

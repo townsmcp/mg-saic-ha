@@ -24,10 +24,12 @@ EU = NS(name="eu")
 AU = NS(name="au")
 BR = NS(name="br")
 IL = NS(name="il")
+TR = NS(name="tr")
+TH = NS(name="th")
 
 
 def _apps(region):
-    return {"au": AU, "br": BR, "il": IL}.get(region, EU)
+    return {"au": AU, "br": BR, "il": IL, "tr": TR, "th": TH}.get(region, EU)
 
 
 class FakeStore:
@@ -134,9 +136,10 @@ class PreparingTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(remover.unregistered)
         self.assertEqual(store.writes[-1]["credentials"]["app"], "au")
 
-    async def test_brazil_and_israel_move_off_the_eu_registration(self):
-        # They registered as the EU app until 2.0.1-beta11, so nothing arrived.
-        for region, app in (("br", BR), ("il", IL)):
+    async def test_other_countries_move_off_the_eu_registration(self):
+        # They registered as the EU app until 2.0.1-beta11 (Brazil, Israel) or
+        # beta12 (Turkey, Thailand), so nothing arrived.
+        for region, app in (("br", BR), ("il", IL), ("tr", TR), ("th", TH)):
             with self.subTest(region):
                 old = FakeCredentials("token-old", EU)
                 token, made, store = await self._prepare(region, old)
@@ -229,7 +232,7 @@ class LoginSuffixTests(unittest.TestCase):
             self.assertIn("push_device_suffix", init["data"], path.name)
             text = init["data_description"]["push_device_suffix"]
             self.assertIn("europecar", text, path.name)
-            for suffix in ("au ", "sacar", "israel"):
+            for suffix in ("au ", "sacar", "israel", "turkey", "AndroidThaiBom3"):
                 self.assertIn(suffix, text, path.name)
 
 
@@ -273,7 +276,7 @@ class HelperTests(unittest.TestCase):
 
     def test_needs_the_library_with_push_apps(self):
         manifest = json.loads((PKG / "manifest.json").read_text())
-        self.assertIn("mg-saic-client==0.14.0", manifest["requirements"])
+        self.assertIn("mg-saic-client==0.15.0", manifest["requirements"])
 
 
 if __name__ == "__main__":
