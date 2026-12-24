@@ -2,7 +2,7 @@
 
 MG runs several separate iSMART servers, and your account exists only on the one for your country. Pick the region that covers the country where the account was made. On the wrong one, login fails with "The account is not registered".
 
-This list comes from MG's own country lookup, the one the iSMART app uses before you sign in (December 2026).
+This list comes from MG's own country lookup, the one the iSMART app uses before you sign in (December 2026). Thailand is the exception: its server comes from the Thai app itself.
 
 | Region in the form | Countries |
 |---|---|
@@ -16,13 +16,14 @@ This list comes from MG's own country lookup, the one the iSMART app uses before
 | **Indonesia** *(new in 2.0.1-beta11)* | Indonesia |
 | **Israel** | Israel |
 | **Turkey** | Türkiye |
+| **Thailand** *(login changed in 2.0.1-beta12)* | Thailand |
 | **India** | India (a different MG system, see [MG India](india.md)) |
 
 Europe and Rest of World use the same server, so either works for both lists.
 
 **The four new regions** use the addresses MG gives for those countries, but nobody has logged in through them with the integration yet. If you try one, please [open an issue](https://github.com/townsmcp/mg-saic-ha/issues) and say whether it worked.
 
-**Thailand:** in the list, but login doesn't work yet. The Thai app signs in differently (#217).
+**Thailand:** login didn't work before 2.0.1-beta12, because the Thai app signs in differently (#217). From beta12 the integration signs in the way the Thai app does, copied from the app's own login (December 2026), but nobody with a Thai account has tried it yet. Choose **phone** as the login type, `+66` as the country code, and enter your mobile number with or without the leading 0. Please tell us in [#217](https://github.com/townsmcp/mg-saic-ha/issues/217) whether it works.
 
 **China:** in the list, but cars sold in mainland China use a separate SAIC system that the integration can't reach.
 
@@ -41,11 +42,11 @@ You don't need these unless you use **Custom** or are helping to test a region. 
 | Brazil, Latin America and the Caribbean | `gateway-mg-br.soimt.com` | `br` | `sacar` |
 | Israel | `gateway-mg-il.soimt.com` | `il` | `israel` |
 | Mexico | `gateway-mg-use.soimt.com` | `use` * | `sacar` * |
-| Turkey | `gateway-mg-tr.soimt.com` | `tr` | not known yet |
+| Turkey | `gateway-mg-tr.soimt.com` | `tr` | `turkey` |
 | Middle East and North Africa | `gateway-mg-gcc.soimt.com` | `gcc` * | not known yet |
 | Southern and East Africa | `gateway-mg-za.soimt.com` | `za` * | not known yet |
 | Indonesia | `gateway-mg-id.soimt.com` | `id` * | not known yet |
-| Thailand | `gateway-mg-th.soimt.com` | `th` | not known yet |
+| Thailand | `gateway-mg-th.soimt.com` | `th` | `AndroidThaiBom3` |
 
 \* Not confirmed. These region codes follow the server's name, and Mexico's suffix is the Latin America app's because MG gives both the same app number.
 

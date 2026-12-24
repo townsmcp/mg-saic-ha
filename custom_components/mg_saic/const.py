@@ -1481,7 +1481,8 @@ CONF_PUSH_NOTIFICATIONS = "push_notifications"
 # try one that isn't known yet.
 CONF_PUSH_DEVICE_SUFFIX = "push_device_suffix"
 # Blank = automatic: the library uses the region's own app suffix
-# (europecar for EU, au for Australia, sacar for Brazil, israel for Israel).
+# (europecar for EU, au for Australia, sacar for Brazil, israel for Israel,
+# turkey for Turkey, AndroidThaiBom3 for Thailand).
 DEFAULT_PUSH_DEVICE_SUFFIX = ""
 # The default saved by 2.0.1-beta04. It's what automatic gives except where the
 # region has its own app, and there it never worked, so a saved europecar

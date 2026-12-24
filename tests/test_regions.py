@@ -72,8 +72,8 @@ class RegionTests(unittest.TestCase):
         for row in re.findall(r"^\| \*\*.+?\| (.+) \|$", docs, re.M):
             countries += [c.strip() for c in re.sub(r"\(.*\)", "", row).split(",")]
         self.assertEqual(len(countries), len(set(countries)))
-        # 118 of the lookup's 120: not China or Thailand.
-        self.assertEqual(len(countries), 118)
+        # 118 of the lookup's 120, plus Thailand (from its own app). Not China.
+        self.assertEqual(len(countries), 119)
 
     def test_the_server_details_match_the_code(self):
         docs = (ROOT / "docs" / "regions.md").read_text()

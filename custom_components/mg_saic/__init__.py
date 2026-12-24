@@ -124,6 +124,7 @@ _AUTH_FAILURE_MARKERS = (
     "invalid password",
     "bad credentials",
     "incorrect password",
+    "wrong number or password",  # MG's Thai server (12010, #217)
     "authentication failed",
 )
 
