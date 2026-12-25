@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 from types import SimpleNamespace as NS
 from unittest.mock import AsyncMock, MagicMock, patch
 
+import aiohttp
 import test_setup_and_config_flow as harness
 from mg_ismart_india_client import MgIndiaClient, MgIndiaApiError, MgIndiaCommandIndeterminate
 from mg_ismart_india_client.tap import _decode_v21
@@ -39,6 +40,11 @@ class _Http:
         self.control_entered = asyncio.Event()
         self.release = asyncio.Event()
         self.release.set()
+
+    def request(self, method, url, **kwargs):
+        # The newer server cannot be reached, so the client uses the older one.
+        raise aiohttp.ClientConnectorError(
+            NS(host='newer.invalid', port=443, ssl=True), OSError('unreachable'))
 
     def post(self, url, *, data, **kwargs):
         session = self
@@ -74,6 +80,7 @@ def _backend(session):
 
 
 class CoreBoundaryTests(unittest.TestCase):
+    @patch('mg_ismart_india_client.client.STATUS_DELAY', 0)
     def test_complete_operation_lock_cancellation_and_close(self):
         async def scenario():
             http = _Http()
@@ -131,6 +138,7 @@ class CoreBoundaryTests(unittest.TestCase):
             self.assertEqual(flow.hass.data['mg_saic']['india_reauth_in_progress'], set())
         asyncio.run(scenario())
 
+    @patch('mg_ismart_india_client.client.STATUS_DELAY', 0)
     def test_public_uncertain_command_preserves_failure_and_no_success_refresh(self):
         # A real client performs PIN and control; the session returns malformed I/O.
         from test_controls_after_failed_poll import LOCK
