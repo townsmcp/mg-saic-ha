@@ -17,7 +17,7 @@ This list comes from MG's own country lookup, the one the iSMART app uses before
 | **Israel** | Israel |
 | **Turkey** | Türkiye |
 | **Thailand** *(login changed in 2.0.1-beta12)* | Thailand |
-| **India** | India (a different MG system, see [MG India](india.md)) |
+| **India** | India (MG India has its own servers, see [MG India](india.md)) |
 
 Europe and Rest of World use the same server, so either works for both lists.
 

@@ -106,7 +106,7 @@ If you change your iSmart password (in the mobile app or on SAIC's website), the
 
 ## MG India Support (Beta)
 
-MG India runs on a completely different backend to the rest of the world (a binary "TAP" protocol rather than the global REST API), maintained by [John Lazarus](https://github.com/john-lazarus). Vehicle status, lock/unlock, climate, windows, sunroof, heated seats and charging telemetry are supported.
+MG India runs on its own servers, so India cars use a separate client, maintained by [John Lazarus](https://github.com/john-lazarus). From 2.0.1-beta13 it tries MG India's newer server first and falls back to the older one. Vehicle status, lock/unlock, climate, windows, sunroof, heated seats and charging telemetry are supported.
 
 Select **India** as your region during setup and follow the same configuration steps as above.
 

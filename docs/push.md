@@ -49,7 +49,7 @@ Each MG server sends its pushes through its own iSMART app's push channel, and a
 | Turkey | **New in 2.0.1-beta12, waiting for a first report** (registers and logs in as the Turkish iSMART app) |
 | Thailand | **New in 2.0.1-beta12, waiting for a first report**, and so is [login itself](regions.md) (registers and logs in as the Thai iSMART app) |
 | China, Middle East and North Africa, Southern and East Africa, Indonesia | Not yet supported: registers as the European app, so Push Status can show `push` while no push ever arrives |
-| India | No push (a different MG system) |
+| India | No push yet (MG India has its own servers) |
 
 Before 2.0.1-beta04, every region registered as the European app, which is why push connected in Australia but nothing arrived. beta04 registered as the Australian app, and beta05 also logs in the way the Australian app does (thanks @halfcab1981 for testing, #552). After updating, an existing Australian registration is replaced automatically, and there's nothing to set. The same applies to Brazil and Israel from 2.0.1-beta11, and to Turkey and Thailand from 2.0.1-beta12: their apps' details and logins were captured in December 2026, but nobody there has confirmed a push yet. If that's you, please tell us in [discussion #506](https://github.com/townsmcp/mg-saic-ha/discussions/506) whether **Last Start Push** fills in after a drive.
 
