@@ -6,7 +6,7 @@
 
 ## MG India Support (Beta)
  
-MG India runs on a completely different backend to the rest of the world (not the global REST API). The client uses MG India's newer server first and falls back to the older one (a binary "TAP" protocol). As of v1.1.4-beta2 this integration supports MG India vehicles natively, powered by the [mg-ismart-india-client](https://pypi.org/project/mg-ismart-india-client/) library created and maintained by [John Lazarus](https://github.com/john-lazarus), who reverse-engineered the protocol.
+MG India runs on its own servers, not the ones used in other regions. The client uses the newer one first and falls back to the older one, which uses a binary "TAP" protocol. As of v1.1.4-beta2 this integration supports MG India vehicles natively, powered by the [mg-ismart-india-client](https://pypi.org/project/mg-ismart-india-client/) library created and maintained by [John Lazarus](https://github.com/john-lazarus), who reverse-engineered the protocol.
  
 ### Setting up an India vehicle
  
@@ -23,14 +23,7 @@ Follow the normal configuration steps above and select **India** as your region 
 - Front heated seats (if equipped)
 - Tailgate release
 - Find My Car
-- Charging sensors for EVs:
-  - Charging Status, Charging Gun State, Charging Voltage, Charging Current, Charging Power, Instant Power
-  - Charging Duration, Remaining Charging Time, Charging Completion Time, Charge Session Duration, Last Charge Duration
-  - Total Battery Capacity, Battery Energy, Battery Capacity (Measured Over Time), Battery Health (Estimated)
-  - Estimated Range After Charging, Last Charge Range Added, Last Charge Energy (Estimated), Last Charge Energy (Measured) (if ticked in Configure)
-  - Mileage Since Last Charge, Power Usage Since Last Charge, Parked Energy Since Last Charge, Efficiency Since Last Charge (Driving and Parked), Efficiency Since Last Charge (Driving Only)
-  - Charging Data Freshness, Charging Data Last Updated
-  - Added Electric Range, Charging Current Limit and Target SOC are also created, but stay unknown
+- Charging data for EVs: charging status, plug, voltage, current, power, battery energy, time remaining, completion time, and distance and energy since the last charge
  
 ### Not available for India
  
