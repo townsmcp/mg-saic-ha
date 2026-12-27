@@ -12,7 +12,7 @@ MG India runs on its own servers, not the ones used in other regions. From 2.0.1
  
 Follow the normal configuration steps above and select **India** as your region (also for the Hector Tomahawk EV, not Custom). You will then be asked for your **4-digit iSmart PIN** — the same PIN you use to authorise commands in the iSmart India app. MG India's older server requires this PIN for all remote commands. Only a secure one-way hash of the PIN is stored by the integration; the PIN itself is never saved. When choosing your vehicle you will see its model name with a shortened VIN (e.g. “MG Comet EV (…0001)”) rather than only the raw VIN.
  
-**Set up with the Custom region?** Before 2.0.1-beta13 that was the only way to add a Hector Tomahawk EV. Remove that entry and add the car again with **India**. This creates new entities, so history from the old ones doesn't carry over. In beta13 the Hector Tomahawk EV's charging sensors are still missing (MG's vehicle list doesn't mark the car as electric), so wait for the next version if you need them.
+**Set up with the Custom region?** Before 2.0.1-beta13 that was the only way to add a Hector Tomahawk EV. Remove that entry and add the car again with **India**. This creates new entities, so history from the old ones doesn't carry over. The Hector Tomahawk EV's charging sensors don't work with either region yet. A fix for **India** is being tested, so you may prefer to wait for that before switching.
 
 **Use a second MG account.** MG India's newer server allows one login per account, so Home Assistant and the iSMART app are likely to sign each other out. Share the car with a second MG account and use that one in Home Assistant.
 
@@ -35,7 +35,7 @@ Follow the normal configuration steps above and select **India** as your region 
 - Window **ventilate** (crack open) — not yet confirmed safe on the India protocol; the open/close buttons work.
 - Event-driven updates — India vehicles use regular polling only.
  
-India support is in **beta** and actively looking for testers — see the [India tracking issue](https://github.com/townsmcp/mg-saic-ha/issues/221) and [Discussion #169](https://github.com/townsmcp/mg-saic-ha/discussions/169).
+India support is in **beta** and actively looking for testers. Whether it works or not, please [open a new issue](https://github.com/townsmcp/mg-saic-ha/issues/new/choose) to tell us how it goes, with your model and year.
  
  
  
