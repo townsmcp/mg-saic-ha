@@ -33,6 +33,7 @@ from .logic import (
     V2X_DISCHARGING_STATUS,
     india_measurement, india_measurements, india_field_provenance, india_not_older,
     parse_holiday_until,
+    charger_input_power_kw,
     charging_freshness_change,
     command_rejection_advice,
     command_rejection_is_limit,
@@ -2664,7 +2665,14 @@ class SAICMGDataUpdateCoordinator(DataUpdateCoordinator):
         for raw in (raw_volts, raw_amps):
             if not isinstance(raw, (int, float)) or isinstance(raw, bool) or raw == -128 or raw < 0:
                 return None
-        return round(raw_volts * volts_factor * raw_amps * amps_factor / 1000.0, 3)
+        return round(
+            charger_input_power_kw(
+                raw_volts * volts_factor,
+                raw_amps * amps_factor,
+                getattr(chrg_mgmt_data, "bmsChrgSts", None),
+            ),
+            3,
+        )
 
     def _update_charge_state(self, basic_status, charging_data):
         """Open/close a charging session so Last Charge Energy can report how

@@ -5,7 +5,7 @@ with the standard library only.
 """
 
 from datetime import time as dtime, timedelta
-from math import isfinite
+from math import isfinite, sqrt
 
 
 def charging_data_for_controls(coordinator):
@@ -1299,6 +1299,26 @@ DC_CHARGING_STATUS = 10
 # (8 Nov 2026).
 V2L_ADAPTER_STATUS = 11
 V2X_DISCHARGING_STATUS = 13
+
+# Charging, and not DC (10) or discharging (13): 3 and 12 only say "Charging".
+AC_CHARGING_STATUSES = frozenset({1, 3, 12})
+# No single-phase supply reads this high, so it is the voltage between phases.
+THREE_PHASE_MIN_VOLTS = 300
+
+
+def charger_input_power_kw(volts, amps, charging_status):
+    """The on-board charger's AC input power in kW, unrounded (#494).
+
+    On three phases the car reports the voltage between phases (about 400 V)
+    and the current per phase, so the power is √3 x volts x amps: an MG4 at
+    404 V and 9.0 A drew 6.2 kW by its wallbox, not 3.64 kW. Only while AC
+    charging. A three-phase supply with 230 V between phases (Norway, for
+    example) can't be told from single phase by its voltage.
+    """
+    power = volts * amps / 1000.0
+    if charging_status in AC_CHARGING_STATUSES and volts >= THREE_PHASE_MIN_VOLTS:
+        power *= sqrt(3)
+    return power
 
 
 # Battery heating (PTC). On/off is bmsPTCHeatReqDspCmd (1 heating, 2 off), as

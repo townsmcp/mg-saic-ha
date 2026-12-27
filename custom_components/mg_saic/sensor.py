@@ -47,6 +47,7 @@ from .logic import (
     CHARGING_DATA_FRESHNESS_STATES,
     india_measurement, india_measurements, india_field_provenance, india_not_older, ENERGY_CORRECTION_FIELDS,
     apply_energy_correction,
+    charger_input_power_kw,
     corrected_aux_voltage,
     is_unreported_zero,
     v2l_enabled,
@@ -5275,7 +5276,8 @@ class SAICMGChargerInputSensor(_SAICMGSimpleSensor):
         volts, amps = self._volts(), self._amps()
         if volts is None or amps is None:
             return None
-        return round(volts * amps / 1000.0, 2)
+        status = getattr(_chrg_mgmt(self.coordinator), "bmsChrgSts", None)
+        return round(charger_input_power_kw(volts, amps, status), 2)
 
 
 # Statuses in which the battery is actually taking (or giving) current.
