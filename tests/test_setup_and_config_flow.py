@@ -1562,7 +1562,7 @@ class TestNoVehiclesSetupMessage(unittest.TestCase):
         import json
 
         base = Path(CF.__file__).resolve().parent / "translations"
-        for lang in ("en", "es", "fr", "pt", "nl"):
+        for lang in ("en", "es", "fr", "pt", "nl", "th"):
             data = json.load(open(base / f"{lang}.json", encoding="utf-8"))
             self.assertIn(
                 "no_vehicles",
@@ -1591,7 +1591,7 @@ class TestNoVehiclesSetupMessage(unittest.TestCase):
 
         base = Path(CF.__file__).resolve().parent / "translations"
         english = keys(json.load(open(base / "en.json", encoding="utf-8")))
-        for lang in ("es", "fr", "pt", "nl"):
+        for lang in ("es", "fr", "pt", "nl", "th"):
             other = keys(json.load(open(base / f"{lang}.json", encoding="utf-8")))
             self.assertEqual(
                 english - other,
@@ -1603,6 +1603,28 @@ class TestNoVehiclesSetupMessage(unittest.TestCase):
                 set(),
                 msg=f"{lang}.json has keys that en.json doesn't",
             )
+
+    def test_every_language_keeps_the_placeholders(self):
+        # Home Assistant fills these in: a missing or misspelt one shows the
+        # user a raw {name}, or drops the detail altogether.
+        import json
+        import re
+
+        def fields(obj, prefix=""):
+            if isinstance(obj, dict):
+                return {
+                    path: found
+                    for k, v in obj.items()
+                    for path, found in fields(v, f"{prefix}.{k}").items()
+                }
+            return {prefix: sorted(set(re.findall(r"\{\w+\}", obj)))}
+
+        base = Path(CF.__file__).resolve().parent / "translations"
+        english = fields(json.loads((base / "en.json").read_text(encoding="utf-8")))
+        for path in sorted(base.glob("*.json")):
+            with self.subTest(path.name):
+                other = fields(json.loads(path.read_text(encoding="utf-8")))
+                self.assertEqual(other, english)
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
 # <img width="256" height="128" src="https://raw.githubusercontent.com/townsmcp/mg-saic-ha/main/custom_components/mg_saic/brand/icon.png"> MG/SAIC Custom Integration
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-steelblue.svg)](https://github.com/townsmcp/mg-saic-ha/blob/main/LICENSE)
-![World Wide Users][ha-installs-shield] ![Lines of Code](https://img.shields.io/badge/Lines_of_Code-39.9k-steelblue.svg) [![HACS](https://img.shields.io/badge/HACS-Default-steelblue.svg)](https://github.com/hacs/default) [![Marketplace](https://img.shields.io/badge/HA_Marketplace-2026.11+-steelblue.svg)](#marketplace-home-assistant-202611-and-later) ![Type](https://img.shields.io/badge/Type-Custom_Integration-steelblue.svg)
+![World Wide Users][ha-installs-shield] ![Lines of Code](https://img.shields.io/badge/Lines_of_Code-41.1k-steelblue.svg) [![HACS](https://img.shields.io/badge/HACS-Default-steelblue.svg)](https://github.com/hacs/default) [![Marketplace](https://img.shields.io/badge/HA_Marketplace-2026.11+-steelblue.svg)](#marketplace-home-assistant-202611-and-later) ![Type](https://img.shields.io/badge/Type-Custom_Integration-steelblue.svg)
 [![HACS Action](https://github.com/townsmcp/mg-saic-ha/actions/workflows/validate.yaml/badge.svg)](https://github.com/townsmcp/mg-saic-ha/actions/workflows/validate.yaml)
 [![Hassfest](https://github.com/townsmcp/mg-saic-ha/actions/workflows/hassfest.yaml/badge.svg)](https://github.com/townsmcp/mg-saic-ha/actions/workflows/hassfest.yaml)
 
@@ -112,7 +112,7 @@ Select **India** as your region during setup and follow the same configuration s
 
 Don't run this integration and the India-only [mg-ismart-india-ha](https://github.com/john-lazarus/mg-ismart-india-ha) on the same MG India account at the same time: they would keep logging each other out and double the polling.
 
-India support is in **beta** and actively looking for testers — see the [India tracking issue](https://github.com/townsmcp/mg-saic-ha/issues/221) and [Discussion #169](https://github.com/townsmcp/mg-saic-ha/discussions/169).
+India support is in **beta** and actively looking for testers. Whether it works or not, please [open a new issue](https://github.com/townsmcp/mg-saic-ha/issues/new/choose) to tell us how it goes, with your model and year.
 
 **Full detail — what's confirmed, what isn't, and PIN setup:** [docs/india.md](docs/india.md)
 
@@ -137,7 +137,7 @@ This README covers installation and initial setup. Everything else lives in its 
  
 Contributions are welcome! If you have any suggestions or find any issues, please open an [issue](https://github.com/townsmcp/mg-saic-ha/issues) or a [pull request](https://github.com/townsmcp/mg-saic-ha/pulls).
 
-The integration, including its entity names, states and options, is available in English, Dutch, Spanish, French and Portuguese (`custom_components/mg_saic/translations`). Corrections from native speakers are very welcome.
+The integration, including its entity names, states and options, is available in English, Dutch, Spanish, French, Portuguese and Thai (`custom_components/mg_saic/translations`). Corrections from native speakers are very welcome, especially for Thai, which is new and hasn't been checked by one yet.
  
 ## Credits
  

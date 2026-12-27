@@ -36,7 +36,7 @@ _spec = importlib.util.spec_from_file_location("state_keys_under_test", PKG / "s
 K = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(K)
 
-LANGUAGES = ("en", "nl", "es", "fr", "pt")
+LANGUAGES = ("en", "nl", "es", "fr", "pt", "th")
 TRANSLATIONS = {
     lang: json.loads((PKG / "translations" / f"{lang}.json").read_text(encoding="utf-8"))
     for lang in LANGUAGES

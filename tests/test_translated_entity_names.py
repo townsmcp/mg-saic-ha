@@ -41,7 +41,7 @@ PLATFORM_MODULES = {
     "device_tracker": DEVICE_TRACKER, "datetime": DATETIME, "climate": CLIMATE,
     "event": EVENT, **MODS,
 }
-LANGUAGES = ("en", "nl", "es", "fr", "pt")
+LANGUAGES = ("en", "nl", "es", "fr", "pt", "th")
 # Kept from before #535: it already translated this sensor's states.
 KEY_OVERRIDES = {("sensor", "Reachability"): "vehicle_reachability"}
 # hassfest's rule for translation keys.

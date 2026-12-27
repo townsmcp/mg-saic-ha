@@ -14,10 +14,10 @@ The MG/SAIC Custom Integration provides the following sensors, binary sensors, a
 
 ### Entity names and your language
 
-*(From 2.0.0-beta18, #535.)* Entity names follow Home Assistant's own language (**Settings → System → General**, not your user profile's language): English, Dutch, Spanish, French or Portuguese. Any other language shows the English names, as before. Home Assistant puts the car's device name (brand and model, e.g. "MG MGS6 EV") in front of each name, so in English nothing has changed: "MG MGS6 EV Battery Heating" is still exactly that. This page uses the English names.
+*(From 2.0.0-beta18, #535.)* Entity names follow Home Assistant's own language (**Settings → System → General**, not your user profile's language): English, Dutch, Spanish, French, Portuguese or (from 2.0.1-beta14) Thai. Any other language shows the English names, as before. Home Assistant puts the car's device name (brand and model, e.g. "MG MGS6 EV") in front of each name, so in English nothing has changed: "MG MGS6 EV Battery Heating" is still exactly that. This page uses the English names.
 
 - **Entity IDs don't change.** Cars already set up keep every entity ID, so automations, scripts and dashboards carry on working. Names you've given entities yourself are kept too.
-- **A car added from now on** gets its entity IDs from its names in Home Assistant's language. In English they're the same as before (`switch.mg_mgs6_ev_battery_heating`); on a Dutch Home Assistant a newly added car's would be in Dutch (for example `switch.mg_mgs6_ev_accuverwarming`).
+- **A car added from now on** gets its entity IDs from its names in Home Assistant's language. In English they're the same as before (`switch.mg_mgs6_ev_battery_heating`); on a Dutch Home Assistant a newly added car's would be in Dutch (for example `switch.mg_mgs6_ev_accuverwarming`). In Thai they stay in English, as Home Assistant only makes entity IDs from certain languages.
 - **Renaming the car's device** (Settings → Devices) now renames its entities to match, as for most integrations. On Home Assistant 2026.11 and later that was already the case.
 - **States and options** follow the language too, from 2.0.0-beta19. That one changes the values automations see: see [State values from 2.0.0](#state-values-from-200).
  
@@ -686,7 +686,7 @@ If your model reads wrong too, the same fix needs the same evidence: a monitor o
 
 Home Assistant can only show a state or a select option in your language when the value is a *key* (lower case, like `charging_ac`), with the words in the translation files. Until 2.0.0, the text sensors and selects below reported English words, so they couldn't be translated. From 2.0.0 they report keys.
 
-- **Dashboards read the same.** In English the labels are the words the entities always showed ("Charging (AC)", "Low"); in Dutch, Spanish, French and Portuguese they're translated.
+- **Dashboards read the same.** In English the labels are the words the entities always showed ("Charging (AC)", "Low"); in Dutch, Spanish, French, Portuguese and Thai they're translated.
 - **Automations, scripts and templates** that compare against the old words need the keys instead: `to: "Charging (AC)"` becomes `to: "charging_ac"`, `{{ is_state('select.mg_mgs6_ev_heated_seat_front_left_level', 'Low') }}` becomes `... 'low') }}`. The history graph and logbook show the labels, so they need nothing.
 - **Actions:** `select.select_option` takes the keys (`option: 16a`). The integration's own `mg_saic.set_charging_current_limit` takes the keys and still accepts the old wording (`16A`, `0A (Ignore)`); `mg_saic.set_scheduled_charging` already used keys.
 - **A heated seat level** chosen before the upgrade is kept.
