@@ -282,6 +282,30 @@ class ChargerInputTests(unittest.TestCase):
         self.assertEqual(self._sensor("voltage", 1, 120)[0].native_value, 240.0)
         self.assertEqual(self._sensor("power", 1, 120)[0].native_value, 0.05)
 
+    def _charging(self, kind, status, volts, current=45):
+        entity, c = self._sensor(kind, current, volts)
+        c.data["charging"].chrgMgmtData.bmsChrgSts = status
+        return entity.native_value
+
+    def test_three_phase(self):
+        # An MG4 (#494): 404 V between phases, 9.0 A per phase, 6.2 kW by the
+        # wallbox.
+        for status in (1, 3, 12):
+            self.assertEqual(self._charging("power", status, 202), 6.3)
+
+    def test_three_phase_voltage_and_current_are_as_reported(self):
+        self.assertEqual(self._charging("voltage", 1, 202), 404.0)
+        self.assertEqual(self._charging("current", 1, 202), 9.0)
+
+    def test_three_phase_starts_at_300_volts(self):
+        self.assertEqual(self._charging("power", 1, 149), 2.68)
+        self.assertEqual(self._charging("power", 1, 150), 4.68)
+
+    def test_single_phase_dc_and_discharging_are_volts_times_amps(self):
+        self.assertEqual(self._charging("power", 1, 115), 2.07)
+        self.assertEqual(self._charging("power", 10, 202), 3.64)
+        self.assertEqual(self._charging("power", 13, 202), 3.64)
+
     def test_a_poll_with_nothing_keeps_the_last_reading(self):
         entity, c = self._sensor("power")
         self.assertEqual(entity.native_value, 2.43)

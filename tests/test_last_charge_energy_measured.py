@@ -250,6 +250,13 @@ class ChargerInputPowerTests(unittest.TestCase):
         chrg = NS(onBdChrgrAltrCrntInptVol=115, onBdChrgrAltrCrntInptCrnt=75)
         self.assertEqual(self._coordinator()._charger_input_power_kw(chrg), 3.45)
 
+    def test_three_phase(self):
+        # An MG4 (#494): 404 V between phases, 9.0 A per phase.
+        for status, power in ((1, 6.298), (10, 3.636), (13, 3.636)):
+            chrg = NS(onBdChrgrAltrCrntInptVol=202, onBdChrgrAltrCrntInptCrnt=45,
+                      bmsChrgSts=status)
+            self.assertEqual(self._coordinator()._charger_input_power_kw(chrg), power)
+
     def test_none_without_the_cars_scales(self):
         chrg = NS(onBdChrgrAltrCrntInptVol=115, onBdChrgrAltrCrntInptCrnt=75)
         self.assertIsNone(self._coordinator(volts=None)._charger_input_power_kw(chrg))
