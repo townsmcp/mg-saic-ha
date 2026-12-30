@@ -12,7 +12,7 @@ MG India runs on its own servers, not the ones used in other regions. From 2.0.1
  
 Follow the normal configuration steps above and select **India** as your region (also for the Hector Tomahawk EV, not Custom). You will then be asked for your **4-digit iSmart PIN** — the same PIN you use to authorise commands in the iSmart India app. MG India's older server requires this PIN for all remote commands. Only a secure one-way hash of the PIN is stored by the integration; the PIN itself is never saved. When choosing your vehicle you will see its model name with a shortened VIN (e.g. “MG Comet EV (…0001)”) rather than only the raw VIN.
  
-**Set up with the Custom region?** Before 2.0.1-beta13 that was the only way to add a Hector Tomahawk EV. Remove that entry and add the car again with **India**. This creates new entities, so history from the old ones doesn't carry over. The Hector Tomahawk EV's charging sensors don't work with either region yet. A fix for **India** is being tested, so you may prefer to wait for that before switching.
+**Set up with the Custom region?** Before 2.0.1-beta13 that was the only way to add a Hector Tomahawk EV. Remove that entry and add the car again with **India**. This creates new entities, so history from the old ones doesn't carry over. The Hector Tomahawk EV's charging sensors work with **India** from 2.0.1-beta15. They don't work with Custom.
 
 **Use a second MG account.** MG India's newer server allows one login per account, so Home Assistant and the iSMART app are likely to sign each other out. Share the car with a second MG account and use that one in Home Assistant.
 
@@ -22,12 +22,15 @@ Follow the normal configuration steps above and select **India** as your region 
 - State of Charge for BEVs, reported by the ordinary vehicle-status payload
 - Door lock / unlock (with automatic verification — MG India sometimes applies a command without confirming it, and the integration re-checks the vehicle state)
 - Climate control on / off (a Comet's AC does not start while it is plugged in)
-- Windows open / close
-- Sunroof open / close (if equipped)
+- Windows open / close and sunroof open / close (if equipped). From 2.0.1-beta15, if MG doesn't confirm the command, the car is checked again for about 30 seconds before an error is shown
 - Front heated seats (if equipped)
 - Tailgate release
 - Find My Car
 - Charging data for EVs: charging status, plug, voltage, current, power, battery energy, time remaining, completion time, and distance and energy since the last charge
+
+**Wrong readings** *(from 2.0.1-beta15)*. An electric car sometimes sends a battery level of 0, a range that's far too low, or a battery energy of 0. The last good reading is shown instead: for up to 24 hours while the car stays parked, and for the range, up to an hour after a drive. If there isn't a good battery energy reading yet, it shows as unknown.
+
+**Tested on:** a Hector Tomahawk EV and a Comet EV for the changes in 2.0.1-beta15. Nobody has tried them on a ZS EV, Windsor or Gloster yet, so reports from those are especially useful.
  
 ### Not available for India
  

@@ -86,7 +86,7 @@ if CLIENT_INSTALLED:
     sys.modules["mg_saic.backends"].__path__ = [str(PKG_DIR / "backends")]
     INDIA = _load("mg_saic.backends.india", PKG_DIR / "backends" / "india.py")
 
-    from mg_ismart_india_client.models import ChargeStatus
+    from mg_ismart_india_client.models import ChargeStatus, Vehicle
 
 
 # Field names the charging adapter reads off ChargeStatus. Listed here rather
@@ -200,6 +200,48 @@ class TestChargeStatusContract(unittest.TestCase):
         self.assertIsNone(charging.rvsChargeStatus.mileageSinceLastCharge)
         # Pack energy does not depend on any of them.
         self.assertEqual(charging.rvsChargeStatus.packEnergyKwh, 31.75)
+
+    def test_no_battery_energy_or_level_maps_to_none(self):
+        # Client 1.6.2 returns None for a battery energy or level of 0 that
+        # can't be true, when it has no last good reading to show instead.
+        charging = self._map(
+            self._charge(
+                soc=None,
+                battery_energy_kwh=None,
+                power_usage_since_last_charge_kwh=None,
+            )
+        )
+
+        self.assertIsNone(charging.chrgMgmtData.bmsPackSOCDsp)
+        rvs = charging.rvsChargeStatus
+        self.assertIsNone(rvs.packEnergyKwh)
+        self.assertIsNone(rvs.derivedBatteryCapacityKwh)
+        self.assertIsNone(rvs.powerUsageSinceLastCharge)
+        self.assertIsNone(rvs.lastChargeEndingPower)
+        # The rest of the reading still comes through.
+        self.assertEqual(rvs.fuelRangeElec, 852)
+
+    def test_a_hector_tomahawk_ev_counts_as_electric(self):
+        # #570: MG lists it as EV 0, so its charging data was never asked for.
+        # ENGINE 0 tells it from a Hector with an engine.
+        def tomahawk(engine):
+            flags = [
+                {"itemCode": "EV", "itemValue": "0"},
+                {"itemCode": "ENGINE", "itemValue": engine},
+            ]
+            return Vehicle(
+                vin="VIN1",
+                name="Hector",
+                model="Hector Tomahawk",
+                raw={"vehicleModelConfiguration": flags},
+            )
+
+        backend = INDIA.IndiaBackend("user", "password", vin="VIN1")
+        for engine, expected in (("0", "1"), ("1", "0")):
+            with self.subTest(engine=engine):
+                mapped = backend._map_vehicle(tomahawk(engine))
+                flags = {c.itemCode: c.itemValue for c in mapped.vehicleModelConfiguration}
+                self.assertEqual(flags["EV"], expected)
 
 
 if __name__ == "__main__":
